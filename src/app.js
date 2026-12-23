@@ -830,5 +830,30 @@ addEventListener("hashchange", afficher);
 // Après minuit, la séance du jour se met à jour au retour sur la page.
 let jourAffiche = auj();
 document.addEventListener("visibilitychange", () => { if (!document.hidden && auj() !== jourAffiche) { jourAffiche = auj(); if (!location.hash.slice(2)) afficher(); } });
+
+/* Nouvelle version : version.json est écrit par construire.py et publié avec la page. */
+const VERSION = $("meta[name=version]").content;
+const plusRecente = (a, b) => { const [x, y] = a.split(".").map(Number), [z, t] = b.split(".").map(Number); return x > z || (x === z && y > t); };
+let majVue = 0, majRefusee = "";
+async function chercherMaj() {
+  if (!location.protocol.startsWith("http") || document.hidden || Date.now() - majVue < 60000) return;
+  majVue = Date.now();
+  try {
+    const {version} = await (await fetch("version.json?t=" + majVue, {cache: "no-store"})).json();
+    if (/^\d+\.\d+$/.test(version) && plusRecente(version, VERSION) && version !== majRefusee) proposerMaj(version);
+  } catch { /* hors ligne : on réessaiera */ }
+}
+function proposerMaj(version) {
+  const b = el("button", {class: "btn fort", onclick: async () => {
+    b.disabled = true; sauver();
+    try { await fetch(location.pathname, {cache: "reload"}); } catch { /* on recharge quand même */ }
+    location.reload();
+  }}, "Recharger");
+  $("#maj").replaceChildren(el("span", {}, `La version ${version} est en ligne. Ta progression est gardée.`), el("div", {class: "outils"}, b, el("button", {class: "lien", onclick: () => { majRefusee = version; $("#maj").hidden = true; }}, "Plus tard")));
+  $("#maj").hidden = false;
+}
+document.addEventListener("visibilitychange", chercherMaj);
+setInterval(chercherMaj, 600000);
+
 creerCartes(); if (etat.mode) sauver();
-appliquerAffichage(); hauteur(); afficher(); py.demarrer();
+appliquerAffichage(); hauteur(); afficher(); py.demarrer(); chercherMaj();

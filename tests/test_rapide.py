@@ -84,6 +84,7 @@ for code, extrait in [
 
 version, page = construire.assembler()
 verifier("index.html n'est pas à jour : lance construire.py", (RACINE / "index.html").read_text(encoding="utf-8") == page)
+verifier("version.json n'est pas à jour", json.loads((RACINE / "version.json").read_text(encoding="utf-8")) == {"version": version})
 verifier("marqueur {{...}} oublié", "{{LOGO" not in page and "{{V" not in page)
 verifier("tiret cadratin", "\u2014" not in page)
 

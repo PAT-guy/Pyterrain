@@ -27,6 +27,7 @@ les sources ont été reconstituées à partir de la V0.4.
 - `src/moteur.py` : exécute le code de l'élève, le contrôle et explique les erreurs.
 - `src/worker.js` : charge Pyodide 0.29.4 depuis jsDelivr, à part de la page.
 - `src/app.js` : écrans, progression, révision espacée.
+- `version.json` : généré. La page en ligne le lit pour proposer de recharger quand une version plus récente est publiée.
 - `src/logo.svg` : logo et icône d'onglet.
 
 ## S'entraîner (V0.7)
@@ -42,7 +43,7 @@ Pas de score, de niveaux ni de nouveaux modes avant le module 5.
     npm install --no-save playwright pyodide@0.29.4
     node tests/test_navigateur.js
 
-Le second (environ une minute, ou une partie seule avec `parcours`, `affichage` ou `entrainement` en argument) utilise le vrai Pyodide, mais servi en local et non par jsDelivr.
+Le second (environ une minute, ou une partie seule avec `parcours`, `affichage` ou `entrainement`, `maj` en argument) utilise le vrai Pyodide, mais servi en local et non par jsDelivr.
 Si Playwright est déjà installé, n'installer que Pyodide, ou indiquer son dossier avec `PYODIDE=`.
 
 ## Plan validé le 23 décembre 2026

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>PyTerrain</title>
-<meta name="version" content="0.7">
+<meta name="version" content="0.8">
 <meta name="theme-color" content="#131c26">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22%20role=%22img%22%20aria-label=%22PyTerrain%22%3E%3Crect%20width=%22100%22%20height=%22100%22%20rx=%2222%22%20fill=%22%230d141c%22/%3E%3Cpath%20d=%22M25%2013H52a23%2023%200%200%201%200%2046H25Z%20M41%2028V44H51a8%208%200%200%200%200-16Z%22%20fill=%22%23ffc861%22%20fill-rule=%22evenodd%22/%3E%3Cpath%20d=%22M25%2059H41V68H25Z%22%20fill=%22%23ff9d85%22/%3E%3Cpath%20d=%22M25%2068H41V77H25Z%22%20fill=%22%238fdc97%22/%3E%3Cpath%20d=%22M25%2077H41V87H25Z%22%20fill=%22%2386cdf2%22/%3E%3C/svg%3E">
 <style>
@@ -316,9 +316,16 @@ dialog{border:1px solid var(--trait)}
 .ordre button:disabled{opacity:1}
 .ordre code{background:none;padding:0;white-space:pre;overflow-wrap:normal;font-size:calc(16px*var(--t))}
 .ordre-outils .btn{padding:0 12px;font-size:calc(15px*var(--t))}
+
+/* Bandeau de nouvelle version : dans la page, pour ne jamais cacher un bouton. */
+body{display:flex;flex-direction:column}
+#app{flex:1;min-height:0;height:auto}
+#maj{flex:none;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 18px;padding:6px 14px;background:var(--teinte);border-bottom:2px solid var(--action)}
+[data-clavier] #maj{display:none}
 </style>
 </head>
 <body>
+<div id="maj" role="status" hidden></div>
 <div id="app"></div>
 <div id="avis" role="status"></div>
 <dialog id="dlg"><p></p><div><button class="btn" value="non">Annuler</button><button class="btn fort" value="oui">Confirmer</button></div></dialog>
@@ -5857,8 +5864,33 @@ addEventListener("hashchange", afficher);
 // Après minuit, la séance du jour se met à jour au retour sur la page.
 let jourAffiche = auj();
 document.addEventListener("visibilitychange", () => { if (!document.hidden && auj() !== jourAffiche) { jourAffiche = auj(); if (!location.hash.slice(2)) afficher(); } });
+
+/* Nouvelle version : version.json est écrit par construire.py et publié avec la page. */
+const VERSION = $("meta[name=version]").content;
+const plusRecente = (a, b) => { const [x, y] = a.split(".").map(Number), [z, t] = b.split(".").map(Number); return x > z || (x === z && y > t); };
+let majVue = 0, majRefusee = "";
+async function chercherMaj() {
+  if (!location.protocol.startsWith("http") || document.hidden || Date.now() - majVue < 60000) return;
+  majVue = Date.now();
+  try {
+    const {version} = await (await fetch("version.json?t=" + majVue, {cache: "no-store"})).json();
+    if (/^\d+\.\d+$/.test(version) && plusRecente(version, VERSION) && version !== majRefusee) proposerMaj(version);
+  } catch { /* hors ligne : on réessaiera */ }
+}
+function proposerMaj(version) {
+  const b = el("button", {class: "btn fort", onclick: async () => {
+    b.disabled = true; sauver();
+    try { await fetch(location.pathname, {cache: "reload"}); } catch { /* on recharge quand même */ }
+    location.reload();
+  }}, "Recharger");
+  $("#maj").replaceChildren(el("span", {}, `La version ${version} est en ligne. Ta progression est gardée.`), el("div", {class: "outils"}, b, el("button", {class: "lien", onclick: () => { majRefusee = version; $("#maj").hidden = true; }}, "Plus tard")));
+  $("#maj").hidden = false;
+}
+document.addEventListener("visibilitychange", chercherMaj);
+setInterval(chercherMaj, 600000);
+
 creerCartes(); if (etat.mode) sauver();
-appliquerAffichage(); hauteur(); afficher(); py.demarrer();
+appliquerAffichage(); hauteur(); afficher(); py.demarrer(); chercherMaj();
 </script>
 </body>
 </html>

@@ -197,10 +197,31 @@ async function entrainement(b, m, options) {
   dire(m, `${faits.size} programmes remis en ordre, tous différents`, faits.size === 7);
   await c.close();
 }
+
+// Nouvelle version : le bandeau apparaît, se ferme, et recharge vraiment la nouvelle page.
+async function maj(b, m, options) {
+  const c = await b.newContext(options), page = fs.readFileSync(path.join(R, "index.html"), "utf8"), V = page.match(/name="version" content="([^"]+)"/)[1];
+  let enLigne = V, corps = null; await c.route("https://cdn.jsdelivr.net/**", r => r.abort());
+  await c.route(SITE + "**", r => r.request().url().includes("version.json") ? (corps === null ? r.fulfill({json: {version: enLigne}}) : r.fulfill({status: 404, body: corps})) : r.fulfill({body: page.replace(`name="version" content="${V}"`, `name="version" content="${enLigne}"`), contentType: "text/html; charset=utf-8"}));
+  const p = await c.newPage(); p.setDefaultTimeout(8000); p.on("pageerror", e => dire(m, "erreur JavaScript : " + e.message, false));
+  const relire = () => p.evaluate(() => { majVue = 0; return chercherMaj(); }), visible = () => p.locator("#maj").isVisible(), clic = n => p.getByRole("button", {name: n, exact: true}).click();
+  await p.goto(SITE); await p.evaluate(m => { etat.mode = m; etat.libre = {code: "print(42)", maj: 1}; sauver(); location.hash = "#/libre"; }, m); await p.locator(".ed").waitFor();
+  await relire(); const rien = !await visible();
+  enLigne = "0.1"; await relire(); const ancienne = !await visible();
+  corps = "<html>"; await relire(); const panne = !await visible(); corps = null;
+  dire(m, "pas de bandeau : même version, version plus ancienne, réponse illisible", rien && ancienne && panne);
+  const [x, y] = V.split("."); enLigne = `${x}.${+y + 10}`; await relire(); await p.locator("#maj").waitFor();
+  const r = await p.evaluate(controleVisuel); await p.screenshot({path: path.join(CAP, m + "-maj.png")});
+  const bas = await p.evaluate(() => document.querySelector("#app").getBoundingClientRect().bottom <= innerHeight + 1); dire(m, "bandeau visible sans rien cacher " + r.join(" | "), !r.length && bas);
+  await clic("Plus tard"); await relire(); dire(m, "« Plus tard » ne redemande pas", !await visible());
+  enLigne = `${x}.${+y + 11}`; await relire(); await Promise.all([p.waitForEvent("load"), clic("Recharger")]); await p.locator(".ed textarea").waitFor();
+  dire(m, "rechargement : nouvelle version, code gardé", await p.evaluate(() => VERSION) === enLigne && await p.locator(".ed textarea").inputValue() === "print(42)" && !await visible());
+  await c.close();
+}
 (async () => {
   const b = await chromium.launch();
   // node tests/test_navigateur.js entrainement : une seule partie, pour aller plus vite.
-  const parties = Object.entries({parcours, affichage, entrainement}).filter(([n]) => !process.argv[2] || n === process.argv[2]).map(x => x[1]);
+  const parties = Object.entries({parcours, affichage, entrainement, maj}).filter(([n]) => !process.argv[2] || n === process.argv[2]).map(x => x[1]);
   const r = await Promise.allSettled(parties.flatMap(f => [f(b, "pc", {viewport: {width: 1280, height: 800}}), f(b, "tel", devices["Pixel 7"])]));
   for (const x of r) if (x.status === "rejected") dire("", String(x.reason), false);
   await b.close(); console.log(echecs ? `${echecs} échec(s)` : "Tout passe."); process.exit(echecs ? 1 : 0);

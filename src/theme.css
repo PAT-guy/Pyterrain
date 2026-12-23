@@ -82,3 +82,9 @@ dialog{border:1px solid var(--trait)}
 .ordre button:disabled{opacity:1}
 .ordre code{background:none;padding:0;white-space:pre;overflow-wrap:normal;font-size:calc(16px*var(--t))}
 .ordre-outils .btn{padding:0 12px;font-size:calc(15px*var(--t))}
+
+/* Bandeau de nouvelle version : dans la page, pour ne jamais cacher un bouton. */
+body{display:flex;flex-direction:column}
+#app{flex:1;min-height:0;height:auto}
+#maj{flex:none;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 18px;padding:6px 14px;background:var(--teinte);border-bottom:2px solid var(--action)}
+[data-clavier] #maj{display:none}
