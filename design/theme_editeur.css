@@ -1,0 +1,48 @@
+/* Thème « éditeur » : les couleurs du code deviennent celles de l'appli. */
+:root{
+  --fond:#131c26; --carte:#1b2632; --encre:#e8edf2; --doux:#a3b2c0; --trait:#31404f;
+  --action:#ffc861; --sur-action:#241a05; --teinte:#263543;
+  --juste:#8fdc97; --juste-fond:#1b3a2c; --faux:#ff9d85; --faux-fond:#46262a;
+  --code-fond:#0d141c; --code:#e8edf2; --code-doux:#8496a6; --code-faux:#ff9d85;
+  --une:#0d141c; --surligne:#5e4712; --bleu:#86cdf2; --violet:#cfa8f5; color-scheme:dark;
+}
+.jt{color:#ffd58a}.jm{color:#cfa8f5}.jf{color:#86cdf2}.jn{color:#ffab8f}
+.lien,.reglages summary{color:var(--bleu)}
+/* Accueil : la séance du jour est un fichier ouvert dans l'éditeur. */
+.accueil h1{font:700 26px/1.2 var(--mono)}
+.accueil h1::after{content:"_";color:var(--action)}
+.une{position:relative;padding:22px 24px 26px 66px;border:1px solid var(--trait);border-radius:10px;overflow:hidden}
+.une::before{content:"1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9";white-space:pre;position:absolute;inset:0 auto 0 0;width:46px;padding:22px 12px 0 0;text-align:right;font:15px/1.75 var(--mono);color:var(--code-doux);background:#ffffff08;border-right:1px solid var(--trait);overflow:hidden}
+.une>p:first-child{font-family:var(--mono);font-size:15px;color:var(--juste)}
+.une>p:first-child::before{content:"# "}
+.une h2{color:#fff}
+.une .btn{background:var(--action);border-color:var(--action);color:var(--sur-action)}
+.une .ensuite button{color:var(--bleu)}
+.une :focus-visible{outline-color:var(--action)}
+/* Parcours : chaque couche à venir montre déjà sa teinte, puis se remplit. */
+.module:nth-of-type(1){--m:#cfa8f5}.module:nth-of-type(2){--m:#86cdf2}.module:nth-of-type(3){--m:#8fdc97}.module:nth-of-type(4){--m:#ffab8f}
+.module summary h3{color:var(--m)}
+.module summary h3::before{color:var(--m);font-family:var(--mono)}
+.segments i.plein{background:var(--m)}
+.log button:nth-child(1){--v:#c98be0}.log button:nth-child(2){--v:#4cc9e0}.log button:nth-child(3){--v:#93d86a}.log button:nth-child(4){--v:#ffa964}.log button:nth-child(5){--v:#ffe14d}.log button:nth-child(6){--v:#d8c6b4}
+.couche{background:color-mix(in srgb,var(--v) 20%,var(--carte))}
+.couche i{background-color:var(--v)}
+.log button.ici{box-shadow:inset 0 0 0 2px var(--action);background:var(--teinte)}
+.log button.ici:first-child{border-radius:9px 9px 0 0}
+/* Étapes : de vrais onglets d'éditeur. */
+.etapes{padding:0;gap:0;background:var(--code-fond)}
+[data-mode=tel] .etapes{padding:0;gap:0}
+.etapes button{border:0;border-top:3px solid transparent;border-right:1px solid var(--trait);color:var(--doux)}
+.etapes button.fait{border-color:transparent;border-right-color:var(--trait);color:var(--juste)}
+[data-mode=tel] .etapes button.fait{border-top-color:var(--juste)}
+.etapes button[aria-current],[data-mode=tel] .etapes button.fait[aria-current]{border-top-color:var(--action);background:var(--fond);color:var(--action)}
+.haut h1{font-family:var(--mono);font-size:16px}
+.essentiel{border-left:4px solid var(--action);padding-left:14px}
+.point h3{color:var(--bleu)}
+.essai h3{color:var(--juste)}
+.retour.ok{box-shadow:inset 4px 0 var(--juste)}.retour.non{box-shadow:inset 4px 0 var(--faux)}
+.retour,.retour.ok,.retour.non{padding-left:18px}
+#avis{background:var(--action);color:var(--sur-action)}
+dialog{border:1px solid var(--trait)}
+.une::before{box-sizing:border-box;-webkit-mask:linear-gradient(#000 calc(100% - 60px),transparent calc(100% - 16px));mask:linear-gradient(#000 calc(100% - 60px),transparent calc(100% - 16px))}
+.etapes button[aria-current],[data-mode=tel] .etapes button.fait[aria-current]{border-right-color:var(--trait)}
