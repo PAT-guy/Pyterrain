@@ -46,3 +46,6 @@
 dialog{border:1px solid var(--trait)}
 .une::before{box-sizing:border-box;-webkit-mask:linear-gradient(#000 calc(100% - 60px),transparent calc(100% - 16px));mask:linear-gradient(#000 calc(100% - 60px),transparent calc(100% - 16px))}
 .etapes button[aria-current],[data-mode=tel] .etapes button.fait[aria-current]{border-right-color:var(--trait)}
+/* Logo devant le nom, sur l'accueil. */
+.accueil h1{display:flex;align-items:center}
+.accueil h1::before{content:"";width:40px;height:40px;margin-right:12px;background:url("{{LOGO}}") center/contain no-repeat}
