@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100" role="img" aria-label="PyTerrain">
+<rect width="100" height="100" rx="22" fill="#0d141c"/>
+<path d="M25 13H52a23 23 0 0 1 0 46H25Z M41 28V44H51a8 8 0 0 0 0-16Z" fill="#ffc861" fill-rule="evenodd"/>
+<path d="M25 59H41V68H25Z" fill="#ff9d85"/>
+<path d="M25 68H41V77H25Z" fill="#8fdc97"/>
+<path d="M25 77H41V87H25Z" fill="#86cdf2"/>
+</svg>
