@@ -73,3 +73,12 @@ dialog{border:1px solid var(--trait)}
 .reglage button{min-height:44px;padding:0 14px;border:1px solid var(--trait);border-radius:8px;background:var(--carte)}
 .reglage button[aria-pressed=true]{border-color:var(--action);background:var(--action);color:var(--sur-action);font-weight:600}
 .reglages .outils{border-top:1px solid var(--trait);margin-top:14px;padding-top:8px}
+
+/* ---------- S'entraîner ---------- */
+.carte-code{height:140px;display:flex;border-radius:8px;overflow:hidden;background:var(--code-fond);color:var(--code)}
+.ordre{display:grid;gap:6px;width:100%}
+.ordre button{min-height:46px;text-align:left;padding:8px 14px;border:1px solid var(--trait);border-radius:8px;background:var(--code-fond);color:var(--code);overflow-x:auto}
+.ordre button[aria-pressed=true]{outline:3px solid var(--action);outline-offset:-1px}
+.ordre button:disabled{opacity:1}
+.ordre code{background:none;padding:0;white-space:pre;overflow-wrap:normal;font-size:calc(16px*var(--t))}
+.ordre-outils .btn{padding:0 12px;font-size:calc(15px*var(--t))}

@@ -1,6 +1,6 @@
 "use strict";
 const $ = (s, r = document) => r.querySelector(s);
-const {modules: MODULES, lecons: LECONS, reserve: RESERVE, projets: PROJETS, controles: CONTROLES, defis: DEFIS, memos: MEMOS} = JSON.parse($("#contenu").textContent);
+const {modules: MODULES, lecons: LECONS, reserve: RESERVE, projets: PROJETS, controles: CONTROLES, defis: DEFIS, memos: MEMOS, fiches: FICHES} = JSON.parse($("#contenu").textContent);
 const CLE = "pyterrain", DELAI = 5000, ESSAIS_AVANT_SOLUTION = 3;
 const ETAPES = [["cours", "Cours"], ["qcm", "QCM"], ["reparer", "Réparer"], ["ecrire", "Écrire"], ["bilan", "Bilan"]];
 const BUTS = {cours: "Comprends l'idée, puis essaie.", qcm: "Vérifie que tu as compris, sans écrire de code.", reparer: "Trouve ce qui cloche dans un code presque juste.", ecrire: "Écris le programme toi-même.", bilan: "Explique la notion avec tes mots."};
@@ -105,7 +105,11 @@ function serie() {
 /* Révision espacée : une bonne réponse éloigne la carte, une mauvaise la ramène au lendemain. */
 function creerCartes() {
   for (const l of LECONS) if (finie(l)) { etat.lecons[l.id].finie ??= "avant"; l.qcm.forEach((_, i) => etat.cartes[`${l.id}/${i}`] ??= {boite: 1, du: plus(auj(), 1), maj: Date.now()}); }
+  for (const f of fichesOuvertes()) etat.cartes["fiche/" + f.id] ??= {boite: 1, du: plus(auj(), 1), maj: Date.now()};
 }
+// Cartes à écrire : seulement sur les leçons terminées.
+const fichesOuvertes = () => FICHES.filter(f => finie(lecon(f.lecon)));
+const fichesEnCartes = () => fichesOuvertes().map(f => ({type: "fiche", f, c: etat.cartes["fiche/" + f.id]}));
 function noterCarte(c, ok) {
   c.boite = ok ? Math.min(5, c.boite + 1) : 1;
   c.du = plus(auj(), INTERVALLES[c.boite - 1]); c.maj = Date.now();
@@ -114,7 +118,8 @@ function cartesDues() {
   const t = auj(), tri = (a, b) => a.c.boite - b.c.boite || a.c.du.localeCompare(b.c.du);
   const err = etat.erreurs.filter(e => e.du <= t).map(c => ({type: "erreur", c})).sort(tri).slice(0, 2);
   const q = Object.entries(etat.cartes).filter(([k, c]) => c.du <= t && lecon(k.split("/")[0])).map(([k, c]) => ({type: "qcm", k, c})).sort(tri);
-  return [...q.slice(0, 6 - err.length), ...err];
+  const fi = fichesEnCartes().filter(x => x.c.du <= t).sort(tri).slice(0, 2);
+  return [...q.slice(0, 6 - err.length - fi.length), ...fi, ...err];
 }
 /* Carnet d'erreurs */
 function noterErreur(code, e) {
@@ -426,6 +431,10 @@ function ecranAccueil() {
             rang("motif5", "#b9ada0", controleReussi(m.n) ? 100 : 0, "Contrôle sans aide", c?.dernier != null ? `Meilleur score : ${c.meilleur} sur 5` : `15 min, ${SEUIL} sur 5 pour valider`, () => aller(`#/controle/${m.n}`))));
       }),
       el("p", {class: "doux"}, "On avance de haut en bas, comme un forage : chaque étape terminée remplit sa couche.")),
+    LECONS.some(finie) && el("section", {}, el("h2", {style: "margin-bottom:10px"}, "S'entraîner"), el("div", {class: "aides"},
+      outil("Express", "5 questions mélangées, 3 min", () => aller("#/express")),
+      outil("Cartes à écrire", fichesDues().length ? `${fichesDues().length} à revoir aujourd'hui` : "À jour, entraînement libre", () => aller("#/cartes")),
+      outil("Remettre en ordre", "Un programme mélangé, 5 min", () => aller("#/ordre")))),
     el("section", {}, el("h2", {style: "margin-bottom:10px"}, "Besoin d'aide ?"), el("div", {class: "aides"},
       outil("Mémo", "Retrouver une écriture ou un mot", () => ouvrirMemo(courant || MODULES.length)),
       outil("Méthode", "Que faire quand tu bloques", () => aller("#/methode")),
@@ -566,7 +575,7 @@ function ecranRenfort(x) {
 function ecranProjet(n) {
   const p = PROJETS[n];
   ecranExo("Mini-projet", n, {titre: p.titre, intro: "Une étape à la fois. Exécute après chaque ligne importante.", x: p, m: suiviExo("projet-" + n), surReussite: () => noterJour("nouv"),
-    bravo: "Garde ce programme : il prépare celui de mars.",
+    bravo: "Garde ce programme : il prépare ton script final.",
     suite: () => el("div", {class: "outils"}, el("button", {class: "btn", onclick: () => telecharger(`projet_${n}.py`, etat.exos["projet-" + n].code, "text/x-python")}, "Enregistrer en .py"), bAccueil("Continuer", "btn fort"))});
 }
 function ecranDefi(n) {
@@ -578,39 +587,140 @@ function ecranDefi(n) {
 /* Révision */
 let file = null;
 const melanger = t => { for (let i = t.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [t[i], t[k]] = [t[k], t[i]]; } return t; };
-function ecranRevision() {
-  if (!file) file = {cartes: cartesDues(), i: 0, juste: 0};
-  const {cartes, i} = file;
-  if (i >= cartes.length) {
-    const n = cartes.length, r = renforts()[0], juste = file.juste; file = null;
-    if (n) noterJour("rev");
-    return page("Révision", el("h2", {}, n ? `${juste} sur ${n}` : "Rien à réviser aujourd'hui"),
-      el("p", {}, !n ? "Les questions reviennent au bon moment, un peu avant que tu les oublies." : juste === n ? "Tout est retenu : ces questions reviendront plus tard." : "Les questions ratées reviennent demain, les autres plus tard."),
+// Trois séries, un seul écran : la révision du jour, l'express et les cartes à écrire.
+const toutesQcm = () => LECONS.filter(finie).flatMap(l => l.qcm.map((_, i) => ({type: "qcm", k: `${l.id}/${i}`, c: etat.cartes[`${l.id}/${i}`]})));
+const fichesDues = () => fichesEnCartes().filter(x => x.c.du <= auj()).sort((a, b) => a.c.du.localeCompare(b.c.du));
+const SERIES = {
+  revision: {titre: "Révision", tirer: () => cartesDues()},
+  express: {titre: "Express", tirer: () => melanger(toutesQcm()).slice(0, 5)},
+  cartes: {titre: "Cartes à écrire", tirer: () => { const d = fichesDues(); return d.length ? d.slice(0, 8) : melanger(fichesEnCartes()).slice(0, 5); }}
+};
+// S'entraîner en avance ne repousse pas une carte. Se tromper la ramène toujours au lendemain.
+function noterReponse(c, ok) {
+  if (!ok || c.du <= auj()) noterCarte(c, ok);
+  if (ok) file.juste++;
+  file.i++; sauver();
+}
+// Deux codes sont jugés identiques si seuls changent les espaces, le type de guillemets ou les commentaires.
+function normaliser(code) {
+  return code.replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/\t/g, "    ").split("\n").map(l => {
+    let r = "";
+    for (const m of l.trim().matchAll(/("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|(#.*)|([^"'#]+|["'])/g)) {
+      if (m[1]) r += '"' + m[1].slice(1, -1) + '"';
+      else if (m[3]) r += m[3].replace(/\s+/g, " ").replace(/ ?([^\w ]) ?/g, "$1");
+    }
+    return r.trim() && " ".repeat(l.search(/\S/)) + r.trim();
+  }).filter(Boolean).join("\n");
+}
+const memeCode = (a, b) => normaliser(a) === normaliser(b);
+function ecranSerie(mode) {
+  const {titre, tirer} = SERIES[mode];
+  if (!file) file = {mode, cartes: tirer(), i: 0, juste: 0};
+  const {cartes, i} = file, n = cartes.length;
+  if (i >= n) {
+    const r = renforts()[0], juste = file.juste, revision = mode === "revision"; file = null;
+    if (n) noterJour(revision ? "rev" : "actif");
+    return page(titre, el("h2", {}, n ? `${juste} sur ${n}` : revision ? "Rien à réviser aujourd'hui" : "Termine d'abord une leçon"),
+      el("p", {}, !n ? (revision ? "Les questions reviennent au bon moment, un peu avant que tu les oublies." : "L'entraînement porte seulement sur les leçons que tu as terminées.") : juste === n ? "Tout est retenu." : "Ce que tu as raté revient demain."),
       r && el("div", {class: "indice"}, el("p", {style: "margin-bottom:8px"}, `« ${lecon(r.lecon).titre} » t'a résisté. Un exercice de renfort, environ 3 min.`), el("button", {class: "btn", onclick: () => aller(`#/renfort/${r.id}`)}, r.titre)),
-      el("div", {}, bAccueil("Continuer", "btn fort")));
+      el("div", {class: "outils"}, bAccueil("Continuer", "btn fort"), n > 0 && !revision && el("button", {class: "btn", onclick: () => ecranSerie(mode)}, "Encore une série")));
   }
-  const k = cartes[i]; let question, code, options, source;
-  if (k.type === "qcm") {
-    const [id, j] = k.k.split("/"), l = lecon(id), q = l.qcm[j];
+  const x = cartes[i], suite = el("div", {"aria-live": "polite"});
+  const suivant = () => el("button", {class: "btn fort", onclick: () => ecranSerie(mode)}, file.i < n ? "Suivante" : "Voir le résultat");
+  if (x.type === "fiche") {
+    const ed = editeur("", () => {}, () => comparerCode());
+    const boutons = el("div", {class: "outils"}, el("button", {class: "btn fort", onclick: () => comparerCode()}, "Comparer"), el("button", {class: "lien", onclick: () => finir(false, "Voici le code")}, "Je ne sais pas"));
+    const modele = () => [el("p", {}, "Une réponse possible :"), extrait(x.f.reponses[0])];
+    const figer = () => { ed.t.readOnly = true; boutons.remove(); };
+    function finir(ok, tete) {
+      noterReponse(x.c, ok); figer();
+      suite.replaceChildren(el("div", {class: "retour " + (ok ? "ok" : "non"), style: "margin-bottom:12px"}, el("p", {class: "tete"}, tete), !ok && modele()), suivant());
+      suite.lastChild.focus({preventScroll: false});
+    }
+    function comparerCode() {
+      if (ed.t.readOnly) return;
+      if (!ed.t.value.trim()) return ed.t.focus();
+      if (x.f.reponses.some(r => memeCode(r, ed.t.value))) return finir(true, "Exact");
+      // Plusieurs codes peuvent être justes : en cas d'écart, c'est à toi de juger.
+      figer();
+      const juger = ok => { noterReponse(x.c, ok); ecranSerie(mode); };
+      suite.replaceChildren(el("div", {class: "retour non"}, el("p", {class: "tete"}, "Ton code est différent"), modele(), el("p", {}, "Compare lettre par lettre. Ton code ferait-il exactement la même chose ?"),
+        el("div", {class: "outils"}, el("button", {class: "btn", onclick: () => juger(false)}, "Non, à revoir"), el("button", {class: "btn", onclick: () => juger(true)}, "Oui, même résultat"))));
+      suite.scrollIntoView({block: "nearest"});
+    }
+    page(titre, el("p", {class: "doux"}, `Carte ${i + 1} sur ${n} · ${lecon(x.f.lecon).titre}`), el("section", {class: "q", style: "border:0"}, el("h3", {}, fmt(x.f.consigne)), el("div", {class: "carte-code"}, ed.boite), boutons, suite));
+    return ed.t.focus();
+  }
+  let question, code, options, source;
+  if (x.type === "qcm") {
+    const [id, j] = x.k.split("/"), l = lecon(id), q = l.qcm[j];
     question = q.question; code = q.code; source = l.titre; options = q.options.map((o, a) => ({...o, ok: a === q.bonne}));
   } else {
     // Les mauvaises réponses sont choisies pour être forcément fausses sur ce code.
-    const e = k.c, faux = [[/\//, "Python divise par zéro."], [/\[/, "Python cherche une position qui n'existe pas dans une liste."], [/(int|float)\(/, "Python essaie de convertir en nombre un texte qui n'en est pas un."], [/while|for/, "La boucle ne s'arrête jamais."]].filter(([r]) => !r.test(e.code)).slice(0, 2);
+    const e = x.c, faux = [[/\//, "Python divise par zéro."], [/\[/, "Python cherche une position qui n'existe pas dans une liste."], [/(int|float)\(/, "Python essaie de convertir en nombre un texte qui n'en est pas un."], [/while|for/, "La boucle ne s'arrête jamais."]].filter(([r]) => !r.test(e.code)).slice(0, 2);
     question = `Une de tes erreurs. Pourquoi Python s'arrête-t-il à la ligne ${e.ligne} ?`; code = e.code; source = "Carnet d'erreurs";
     options = [{texte: e.aide, retour: `Oui. Message d'origine : ${e.brut}`, ok: true}, ...faux.map(([, t]) => ({texte: t, retour: "Non : rien dans ce code ne provoque cela."}))];
   }
   melanger(options);
-  const suite = el("div", {"aria-live": "polite"});
   const bs = options.map(o => el("button", {class: "opt", onclick: e => {
     bs.forEach((b, a) => { b.disabled = true; if (options[a].ok) b.classList.add("ok"); });
     if (!o.ok) e.currentTarget.classList.add("non");
-    noterCarte(k.c, !!o.ok); if (o.ok) file.juste++; file.i++; sauver();
+    noterReponse(x.c, !!o.ok);
     const bonne = options.find(a => a.ok);
-    suite.replaceChildren(el("div", {class: "retour " + (o.ok ? "ok" : "non"), style: "margin-bottom:12px"}, el("p", {class: "tete"}, o.ok ? "Bonne réponse" : "Pas cette fois"), el("p", {}, fmt(sansOui(o.retour))), !o.ok && k.type === "qcm" && el("p", {}, el("strong", {}, "La bonne réponse : "), fmt(sansOui(bonne.retour)))),
-      el("button", {class: "btn fort", onclick: ecranRevision}, file.i < cartes.length ? "Suivante" : "Voir le résultat"));
+    suite.replaceChildren(el("div", {class: "retour " + (o.ok ? "ok" : "non"), style: "margin-bottom:12px"}, el("p", {class: "tete"}, o.ok ? "Bonne réponse" : "Pas cette fois"), el("p", {}, fmt(sansOui(o.retour))), !o.ok && x.type === "qcm" && el("p", {}, el("strong", {}, "La bonne réponse : "), fmt(sansOui(bonne.retour)))), suivant());
     suite.lastChild.focus({preventScroll: false});
   }}, fmt(o.texte)));
-  page("Révision", el("p", {class: "doux"}, `Question ${i + 1} sur ${cartes.length} · ${source}`), el("section", {class: "q", style: "border:0"}, el("h3", {}, fmt(question)), code && extrait(code), bs, suite));
+  page(titre, el("p", {class: "doux"}, `Question ${i + 1} sur ${n} · ${source}`), el("section", {class: "q", style: "border:0"}, el("h3", {}, fmt(question)), code && extrait(code), bs, suite));
+}
+
+/* Remise en ordre : le programme est exécuté, donc tout ordre qui marche est accepté. */
+const lignesUtiles = code => code.split("\n").filter(l => l.trim() && !l.trim().startsWith("#"));
+const programmes = () => LECONS.filter(finie).flatMap(l => [[l.id + "-reparer", l.reparer], [l.id + "-ecrire", l.ecrire], ...reserveDe(l.id).map(x => [x.id, x])].map(([id, x]) => ({id, x, l})))
+  .filter(p => { const n = lignesUtiles(p.x.solution).length; return n >= 3 && n <= 10; });
+function ecranOrdre() {
+  // D'abord les programmes jamais réussis, puis les plus anciens.
+  const vu = p => etat.exos["ordre-" + p.id] || {}, choix = melanger(programmes()).sort((a, b) => !!vu(a).reussi - !!vu(b).reussi || (vu(a).maj || 0) - (vu(b).maj || 0));
+  if (!choix.length) return page("Remettre en ordre", el("h2", {}, "Termine d'abord une leçon"), el("p", {}, "L'entraînement porte seulement sur les leçons que tu as terminées."), el("div", {}, bAccueil()));
+  const {id, x, l} = choix[0], vraies = lignesUtiles(x.solution).map(t => t.trim());
+  let sel = -1, rates = 0, fini = false;
+  const dispo = vraies.slice(), prog = [];
+  for (let k = 0; k < 20 && dispo.join("\n") === vraies.join("\n"); k++) melanger(dispo);
+  const zProg = el("div", {class: "ordre", role: "group", "aria-label": "Ton programme"}), zDispo = el("div", {class: "ordre", role: "group", "aria-label": "Lignes à placer"});
+  const res = el("div", {"aria-live": "polite"}), titreDispo = el("h3", {}, "Lignes à placer");
+  const action = (nom, f) => el("button", {class: "btn", onclick: () => { f(prog[sel]); dessiner(); }}, nom);
+  const deplacer = d => { const [p] = prog.splice(sel, 1); sel = Math.max(0, Math.min(prog.length, sel + d)); prog.splice(sel, 0, p); };
+  const outils = el("div", {class: "outils ordre-outils"}, action("Monter", () => deplacer(-1)), action("Descendre", () => deplacer(1)),
+    action("Décaler à gauche", p => { p.d = Math.max(0, p.d - 1); }), action("Décaler à droite", p => { p.d = Math.min(4, p.d + 1); }), action("Retirer", p => { dispo.push(p.t); prog.splice(sel, 1); sel = Math.min(sel, prog.length - 1); }));
+  const bVer = el("button", {class: "btn fort", onclick: verifier});
+  function majBouton() {
+    bVer.disabled = fini || (py.etat !== "echec" && (py.etat !== "pret" || dispo.length > 0));
+    bVer.textContent = py.etat === "echec" ? "Relancer Python" : dispo.length ? `Encore ${dispo.length} ligne${dispo.length > 1 ? "s" : ""} à placer` : py.etat === "charge" ? "Python se charge" : "Vérifier";
+  }
+  function dessiner() {
+    zProg.replaceChildren(...(prog.length ? prog.map((p, i) => el("button", {"aria-pressed": !fini && i === sel, disabled: fini, onclick: () => { sel = i; dessiner(); }}, el("code", {}, "    ".repeat(p.d), colorer(p.t)))) : [el("p", {class: "doux"}, "Touche une ligne ci-dessous pour la placer ici.")]));
+    zDispo.replaceChildren(...dispo.map((t, i) => el("button", {onclick: () => {
+      const p = prog[sel], d = p ? p.d + (/:$/.test(p.t) ? 1 : 0) : 0; // la ligne arrive sous celle qui est choisie
+      prog.splice(++sel, 0, {t, d}); dispo.splice(i, 1); dessiner();
+    }}, el("code", {}, colorer(t)))));
+    zDispo.hidden = titreDispo.hidden = !dispo.length; outils.hidden = fini || sel < 0; majBouton();
+  }
+  async function verifier() {
+    if (py.etat === "echec") return py.demarrer();
+    if (py.etat !== "pret" || dispo.length) return;
+    const r = await py.lancer(prog.map(p => "    ".repeat(p.d) + p.t).join("\n"), x.controles, () => {});
+    if (r.controle?.reussi) {
+      fini = true; const m = suiviExo("ordre-" + id); m.reussi = true; m.maj = Date.now(); noterJour("actif"); dessiner();
+      return res.replaceChildren(el("div", {class: "retour ok"}, el("p", {class: "tete"}, "Dans le bon ordre"), el("p", {}, "Explique à voix haute pourquoi chaque ligne est à sa place."), el("div", {class: "outils"}, el("button", {class: "btn fort", onclick: ecranOrdre}, "Un autre programme"), bAccueil())));
+    }
+    rates++;
+    res.replaceChildren(el("div", {class: "retour non"}, el("p", {class: "tete"}, "Pas encore"),
+      el("p", {}, r.interrompu ? "Le programme ne s'arrête pas : une ligne de la boucle est mal placée ou mal décalée." : r.erreur ? [r.erreur.ligne && `Ligne ${r.erreur.ligne} : `, fmt(r.erreur.aide)] : "Le programme s'exécute, mais le résultat n'est pas bon dans tous les cas. Vérifie l'ordre et les décalages."),
+      rates >= 3 && el("details", {}, el("summary", {}, "Voir un ordre qui marche"), extrait(lignesUtiles(x.solution).join("\n")))),
+      ...(r.erreur || r.interrompu ? [] : [comparer("Attendu", x.attendu.join("\n"), "Ton programme affiche", r.sortie)]));
+    res.scrollIntoView({block: "nearest"});
+  }
+  page("Remettre en ordre", el("p", {class: "doux"}, l.titre), el("p", {}, fmt(x.consigne)), sortie(x.attendu), el("h3", {}, "Ton programme"), zProg, outils, titreDispo, zDispo, el("div", {}, bVer), res);
+  py.suivre = majBouton; dessiner();
 }
 
 /* Contrôle : 3 lectures de code et 2 programmes, tirés selon la tentative. */
@@ -685,7 +795,7 @@ function ecranLibre() {
 }
 function afficher() {
   if (py.enCours) py.arreter("stop");
-  if (!location.hash.startsWith("#/revision")) file = null;
+  if (file && location.hash !== "#/" + file.mode) file = null;
   $("#memo").close();
   py.suivre = () => {};
   document.documentElement.dataset.mode = etat.mode || "";
@@ -693,7 +803,8 @@ function afficher() {
   const [, a, b] = location.hash.split("/"), l = LECONS.find(x => x.id === a);
   if (a === "libre") ecranLibre();
   else if (l) ecranLecon(l, ETAPES.some(e => e[0] === b) ? b : "cours");
-  else if (a === "revision") ecranRevision();
+  else if (Object.hasOwn(SERIES, a || "")) ecranSerie(a);
+  else if (a === "ordre") ecranOrdre();
   else if (a === "carnet") ecranCarnet();
   else if (a === "methode") ecranMethode();
   else if (a === "renfort" && RESERVE.some(x => x.id === b)) ecranRenfort(RESERVE.find(x => x.id === b));

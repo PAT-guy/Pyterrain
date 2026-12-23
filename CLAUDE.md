@@ -23,11 +23,18 @@ les sources ont été reconstituées à partir de la V0.4.
 - `src/page.html` : squelette, avec des marqueurs comme `{{STYLE}}`.
 - `src/style.css` : mise en page. `src/theme.css` : thème « éditeur de code », chargé après, avec les réglages d'affichage (thème clair, taille, colonnes).
   Toute taille de texte en pixels s'écrit `calc(16px*var(--t))`, sinon le réglage de taille ne l'atteint pas.
-- `src/contenu.json` : 16 leçons, exercices, projets, contrôles, défis, mémos.
+- `src/contenu.json` : 16 leçons, exercices, projets, contrôles, défis, mémos, 44 cartes à écrire (`fiches`).
 - `src/moteur.py` : exécute le code de l'élève, le contrôle et explique les erreurs.
 - `src/worker.js` : charge Pyodide 0.29.4 depuis jsDelivr, à part de la page.
 - `src/app.js` : écrans, progression, révision espacée.
 - `src/logo.svg` : logo et icône d'onglet.
+
+## S'entraîner (V0.7)
+
+Trois modes sur l'accueil, limités aux leçons terminées : Express (QCM), Cartes à écrire, Remettre en ordre.
+Les cartes suivent les intervalles 1, 2, 4, 8, 16 jours sous la clé `fiche/<id>` : ne pas renommer un identifiant.
+S'entraîner en avance ne repousse pas une carte, se tromper la ramène au lendemain.
+Pas de score, de niveaux ni de nouveaux modes avant le module 5.
 
 ## Tests
 
@@ -35,7 +42,7 @@ les sources ont été reconstituées à partir de la V0.4.
     npm install --no-save playwright pyodide@0.29.4
     node tests/test_navigateur.js
 
-Le second (environ une minute) utilise le vrai Pyodide, mais servi en local et non par jsDelivr.
+Le second (environ une minute, ou une partie seule avec `parcours`, `affichage` ou `entrainement` en argument) utilise le vrai Pyodide, mais servi en local et non par jsDelivr.
 Si Playwright est déjà installé, n'installer que Pyodide, ou indiquer son dossier avec `PYODIDE=`.
 
 ## Plan validé le 23 décembre 2026
@@ -57,5 +64,4 @@ Refusé pour l'instant : badges, comptes, synchronisation, nouveau design, exerc
 ## Reste à faire
 
 - Demandé le 23 décembre 2026, pas commencé : version anglaise complète (leçons, exercices, erreurs, menus).
-- Le message de réussite des mini-projets parle d'un programme « de mars », alors que l'objectif est fin février.
 - Jamais testé : vrai téléphone, Safari, Firefox.

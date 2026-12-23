@@ -45,6 +45,32 @@ for l in C["lecons"]:
     for q in l["qcm"]:
         verifier(l["id"] + " : bonne réponse hors limites", 0 <= q["bonne"] < len(q["options"]))
 
+# Cartes : toutes les réponses acceptées doivent faire la même chose, sur plusieurs valeurs.
+lecons = {l["id"] for l in C["lecons"]}
+verifier("cartes : identifiants en double", len({f["id"] for f in C["fiches"]}) == len(C["fiches"]))
+verifier("cartes : leçon sans carte", {f["lecon"] for f in C["fiches"]} == lecons)
+for f in C["fiches"]:
+    for n, x, ville, ok in [(7, 3, "Lyon", True), (-2, 12, "Brest", False), (150, 9, "Nice", True), (5, 0, "Lyon", False)]:
+        effets = []
+        for rep in f["reponses"]:
+            if rep == "break":
+                continue
+            avant = dict(n=n, x=x, ville=ville, ok=ok, a=n, b=x, age=n + 11, prix="35", masse="2.5", total=4, c=2, eau=n, t=[4, 8, n])
+            ns, texte, err = moteur["_jouer"]("\n".join(f"{k} = {v!r}" for k, v in avant.items()) + "\n" + rep)
+            verifier(f"{f['id']} : réponse en erreur {rep!r}", err is None)
+            effets.append((texte, {k: v for k, v in ns.items() if not k.startswith("__")}))
+        verifier(f"{f['id']} : réponses non équivalentes", all(e == effets[0] for e in effets))
+
+# Remise en ordre : la solution doit marcher sans ses commentaires ni ses lignes vides.
+nb_ordre = 0
+for nom, x in exercices[:64]:
+    code = [l for l in x["solution"].split("\n") if l.strip() and not l.strip().startswith("#")]
+    if 3 <= len(code) <= 10:
+        nb_ordre += 1
+        r = jouer("\n".join(code), x["controles"])
+        verifier(f"{nom} : remise en ordre impossible", r["controle"] and r["controle"]["reussi"])
+        verifier(f"{nom} : décalage qui n'est pas de 4 espaces", all((len(l) - len(l.lstrip())) % 4 == 0 for l in code))
+
 # Extraits de l'explication attendue pour les erreurs de débutant.
 for code, extrait in [
     ('print("a)', "guillemet"), ('print("a"', "jamais fermé"), ("if 3 > 2\n    print(1)", "Il manque `:`"),
@@ -61,6 +87,6 @@ verifier("index.html n'est pas à jour : lance construire.py", (RACINE / "index.
 verifier("marqueur {{...}} oublié", "{{LOGO" not in page and "{{V" not in page)
 verifier("tiret cadratin", "\u2014" not in page)
 
-print(f"V{version} : {len(exercices)} exercices, {len(echecs)} échec(s)")
+print(f"V{version} : {len(exercices)} exercices, {len(C['fiches'])} cartes, {nb_ordre} programmes à ordonner, {len(echecs)} échec(s)")
 print("\n".join("  ÉCHEC " + e for e in echecs))
 sys.exit(bool(echecs))
