@@ -15,6 +15,10 @@
   {
    "n": 4,
    "titre": "Listes"
+  },
+  {
+   "n": 5,
+   "titre": "Du fichier au graphique"
   }
  ],
  "lecons": [
@@ -2605,6 +2609,753 @@
      null
     ]
    ]
+  },
+  {
+   "id": "m5-l1",
+   "module": 5,
+   "titre": "Lire un fichier",
+   "essentiel": "Un programme peut lire un fichier rangé à côté de lui, puis travailler sur son contenu.",
+   "titres": [
+    "Fichier et dossier",
+    "Ouvrir et lire",
+    "Découper en lignes",
+    "Le bon nom, au bon endroit"
+   ],
+   "notion": [
+    "Un fichier a un nom et une extension : `notes.txt`, `meteo.csv`, `script.py`. Il est rangé dans un dossier. Le chemin est son adresse complète, dossiers compris.",
+    "`open(\"notes.txt\").read()` ouvre le fichier et renvoie tout son contenu, sous la forme d'un seul texte.",
+    "`texte.splitlines()` découpe ce texte en une liste, une ligne par élément. Tu retrouves alors tout ce que tu sais faire avec les listes.",
+    "Si tu donnes seulement un nom, Python cherche dans le dossier où le programme est lancé. Un nom mal écrit ou un fichier rangé ailleurs donne `FileNotFoundError`."
+   ],
+   "exemple": "texte = open(\"notes.txt\").read()\nprint(texte)\n\nlignes = texte.splitlines()\nprint(len(lignes))\nprint(lignes[0])",
+   "fichiers": {
+    "notes.txt": "sable\nargile\ncalcaire\n"
+   },
+   "essai": "Prédis l'affichage à partir du fichier `notes.txt` montré dans le cours. Change ensuite le nom du fichier dans le code : quelle erreur obtiens-tu ?",
+   "anatomie": [
+    [
+     "open(",
+     null
+    ],
+    [
+     "\"notes.txt\"",
+     "Nom du fichier"
+    ],
+    [
+     ")",
+     null
+    ],
+    [
+     ".read()",
+     "Lit tout"
+    ],
+    [
+     ".splitlines()",
+     "Découpe en lignes"
+    ]
+   ],
+   "qcm": [
+    {
+     "question": "Que renvoie `open(\"notes.txt\").read()` ?",
+     "code": null,
+     "options": [
+      {
+       "texte": "Une liste de lignes",
+       "retour": "Pas encore : c'est `splitlines()` qui fabrique la liste."
+      },
+      {
+       "texte": "Un seul texte, avec tout le contenu",
+       "retour": "Oui : un seul texte, retours à la ligne compris."
+      },
+      {
+       "texte": "Le nom du fichier",
+       "retour": "Le nom, c'est toi qui le donnes. `read()` renvoie le contenu."
+      }
+     ],
+     "bonne": 1
+    },
+    {
+     "question": "Python affiche `FileNotFoundError`. Que vérifies-tu en premier ?",
+     "code": null,
+     "options": [
+      {
+       "texte": "Le nom du fichier et le dossier où il est rangé",
+       "retour": "Oui : c'est presque toujours l'un des deux."
+      },
+      {
+       "texte": "Le contenu du fichier",
+       "retour": "Python n'a pas pu l'ouvrir : le contenu n'est pas en cause."
+      },
+      {
+       "texte": "L'installation de Python",
+       "retour": "Si Python affiche cette erreur, c'est qu'il fonctionne."
+      }
+     ],
+     "bonne": 0
+    },
+    {
+     "question": "Le fichier contient trois lignes : a, b et c. Qu'affiche ce code ?",
+     "code": "lignes = open(\"lettres.txt\").read().splitlines()\nprint(lignes[-1])",
+     "options": [
+      {
+       "texte": "`a`",
+       "retour": "L'indice 0 donnerait `a`."
+      },
+      {
+       "texte": "`b`",
+       "retour": "L'indice 1 donnerait `b`."
+      },
+      {
+       "texte": "`c`",
+       "retour": "Oui : -1 désigne la dernière ligne."
+      }
+     ],
+     "bonne": 2
+    }
+   ],
+   "reparer": {
+    "consigne": "Le programme doit afficher le nombre de lignes du fichier, puis la première. Il contient deux erreurs.",
+    "code": "texte = open(\"course.txt\").read()\nlignes = texte\nprint(len(lignes))\nprint(lignes[0])",
+    "attendu": [
+     "4",
+     "pain"
+    ],
+    "fichiers": {
+     "courses.txt": "pain\nlait\npommes\nriz\n"
+    },
+    "controles": [
+     [
+      "lignes == ['4', 'pain']",
+      "L'affichage ne correspond pas à ce qui est demandé."
+     ],
+     [
+      "rejouer_fichier('courses.txt', 'sel\\neau\\n') == ['2', 'sel']",
+      "Correct avec ce fichier, mais faux si son contenu change. Calcule les résultats à partir du fichier, sans les écrire à la main."
+     ]
+    ],
+    "indices": [
+     "Compare le nom du fichier dans le code et celui affiché dans l'énoncé.",
+     "Une fois le fichier ouvert, `len` compte les lettres. Il manque le découpage en lignes.",
+     "Écris `open(\"courses.txt\")`, puis `lignes = texte.splitlines()`."
+    ],
+    "solution": "texte = open(\"courses.txt\").read()\nlignes = texte.splitlines()\nprint(len(lignes))\nprint(lignes[0])"
+   },
+   "ecrire": {
+    "consigne": "Lis le fichier `roches.txt`. Affiche le nombre de lignes, puis la dernière ligne.",
+    "code": "# Lis le fichier, découpe-le, puis affiche",
+    "attendu": [
+     "5",
+     "craie"
+    ],
+    "fichiers": {
+     "roches.txt": "granite\nbasalte\nmarne\ngypse\ncraie\n"
+    },
+    "controles": [
+     [
+      "lignes == ['5', 'craie']",
+      "L'affichage ne correspond pas à ce qui est demandé."
+     ],
+     [
+      "rejouer_fichier('roches.txt', 'schiste\\ngneiss\\n') == ['2', 'gneiss']",
+      "Correct avec ce fichier, mais faux si son contenu change. Calcule les résultats à partir du fichier, sans les écrire à la main."
+     ]
+    ],
+    "indices": [
+     "Il faut trois étapes : lire, découper, afficher.",
+     "`open(...).read()` donne le texte, `splitlines()` donne la liste.",
+     "Pour finir : `print(len(lignes))` puis `print(lignes[-1])`."
+    ],
+    "solution": "texte = open(\"roches.txt\").read()\nlignes = texte.splitlines()\nprint(len(lignes))\nprint(lignes[-1])"
+   },
+   "retenir": "`open(nom).read()` donne un texte, `.splitlines()` en fait une liste de lignes.",
+   "oral": {
+    "question": "Pourquoi un programme peut-il marcher dans un dossier et pas dans un autre ?",
+    "modele": "Parce que je lui donne seulement le nom du fichier. Python le cherche dans le dossier où le programme est lancé. Si le fichier est ailleurs, il ne le trouve pas."
+   },
+   "ordi": {
+    "titre": "lance ton premier programme",
+    "but": "Compte 20 à 30 minutes, installation comprise. C'est l'étape la plus pénible du module, et on ne la fait qu'une fois.",
+    "etapes": [
+     "Va sur `python.org/downloads`, télécharge Python et installe-le. Sous Windows, si une case « Add python.exe to PATH » apparaît, coche-la.",
+     "Crée un dossier `pyterrain` dans tes documents. Enregistre dedans les deux fichiers ci-dessous.",
+     "Ouvre un terminal dans ce dossier. Sous Windows : ouvre le dossier, clique dans la barre d'adresse, tape `cmd`, puis Entrée. Sur Mac : ouvre l'application Terminal, tape `cd` suivi d'une espace, fais glisser le dossier dans la fenêtre, puis Entrée.",
+     "Lance le programme. Sous Windows : `py premier.py`. Sur Mac : `python3 premier.py`.",
+     "Ajoute une ligne à `notes.txt`, enregistre et relance. Le nombre affiché doit changer.",
+     "Pour modifier un programme, ouvre-le avec IDLE, l'éditeur fourni avec Python."
+    ],
+    "nom": "premier.py",
+    "code": "texte = open(\"notes.txt\").read()\nlignes = texte.splitlines()\nprint(len(lignes))\nprint(lignes[0])\n",
+    "fichiers": {
+     "notes.txt": "sable\nargile\ncalcaire\n"
+    }
+   }
+  },
+  {
+   "id": "m5-l2",
+   "module": 5,
+   "titre": "Ouvrir un tableau CSV",
+   "essentiel": "`pandas` lit un fichier CSV et en fait un tableau, dont tu peux prendre une colonne.",
+   "titres": [
+    "Importer un outil",
+    "Lire le CSV",
+    "Choisir une colonne",
+    "Les CSV français"
+   ],
+   "notion": [
+    "`pandas` est un outil à ajouter à Python pour travailler sur des tableaux. `import pandas as pd` le charge et lui donne un nom court : `pd`.",
+    "Un CSV est un tableau écrit en texte : la première ligne donne le nom des colonnes, les autres les données. `df = pd.read_csv(\"meteo.csv\")` le range dans `df`.",
+    "`df[\"pluie\"]` donne une seule colonne. Le nom doit être exact, majuscules et accents compris. `len(df)` donne le nombre de lignes de données.",
+    "En France, les colonnes sont souvent séparées par des points-virgules. Ajoute alors `sep=\";\"`. Si les nombres s'écrivent avec une virgule, ajoute aussi `decimal=\",\"`."
+   ],
+   "exemple": "import pandas as pd\n\ndf = pd.read_csv(\"meteo.csv\")\nprint(df)\nprint(len(df))\n\nfor t in df[\"temperature\"]:\n    print(t)",
+   "fichiers": {
+    "meteo.csv": "jour,temperature,pluie\n1,12,0\n2,14,3\n3,11,12\n4,9,20\n5,13,0\n6,16,0\n"
+   },
+   "essai": "Prédis surtout la fin : combien vaut `len(df)`, et quelles valeurs affiche la boucle ? La colonne de gauche, qui part de 0, est ajoutée par `pandas` pour numéroter les lignes.",
+   "anatomie": [
+    [
+     "df",
+     "Le tableau"
+    ],
+    [
+     " = ",
+     null
+    ],
+    [
+     "pd",
+     "pandas"
+    ],
+    [
+     ".read_csv(",
+     null
+    ],
+    [
+     "\"meteo.csv\"",
+     "Le fichier"
+    ],
+    [
+     ")",
+     null
+    ]
+   ],
+   "qcm": [
+    {
+     "question": "Un CSV a une ligne de titres et 10 lignes de données. Que vaut `len(df)` ?",
+     "code": null,
+     "options": [
+      {
+       "texte": "11",
+       "retour": "La ligne de titres donne les noms des colonnes, elle n'est pas comptée."
+      },
+      {
+       "texte": "10",
+       "retour": "Oui : seules les lignes de données comptent."
+      },
+      {
+       "texte": "Le nombre de colonnes",
+       "retour": "`len` compte les lignes du tableau."
+      }
+     ],
+     "bonne": 1
+    },
+    {
+     "question": "Python affiche `KeyError: 'Pluie'`. La colonne s'appelle `pluie`. Quel est le problème ?",
+     "code": null,
+     "options": [
+      {
+       "texte": "La majuscule",
+       "retour": "Oui : `Pluie` et `pluie` sont deux noms différents."
+      },
+      {
+       "texte": "Il manque `import pandas`",
+       "retour": "L'erreur serait alors un `NameError` sur `pd`."
+      },
+      {
+       "texte": "Le fichier est introuvable",
+       "retour": "Ce serait un `FileNotFoundError`."
+      }
+     ],
+     "bonne": 0
+    },
+    {
+     "question": "Le fichier commence par `ville;altitude`. Comment le lire ?",
+     "code": null,
+     "options": [
+      {
+       "texte": "`pd.read_csv(\"villes.csv\")`",
+       "retour": "Par défaut, `pandas` attend des virgules : il ne verrait qu'une seule colonne."
+      },
+      {
+       "texte": "`pd.read_csv(\"villes.csv\", decimal=\";\")`",
+       "retour": "`decimal` concerne l'écriture des nombres, pas la séparation des colonnes."
+      },
+      {
+       "texte": "`pd.read_csv(\"villes.csv\", sep=\";\")`",
+       "retour": "Oui : `sep` indique le séparateur de colonnes."
+      }
+     ],
+     "bonne": 2
+    }
+   ],
+   "reparer": {
+    "consigne": "Le programme doit afficher le nombre de forages, puis chaque profondeur. Il contient deux erreurs.",
+    "code": "import pandas as pd\n\ndf = pd.read_csv(\"forages.csv\")\nprint(len(df))\nfor p in df[\"Profondeur\"]:\n    print(p)",
+    "attendu": [
+     "4",
+     "12",
+     "20",
+     "8",
+     "30"
+    ],
+    "fichiers": {
+     "forages.csv": "nom;profondeur\nF1;12\nF2;20\nF3;8\nF4;30\n"
+    },
+    "controles": [
+     [
+      "lignes == ['4', '12', '20', '8', '30']",
+      "L'affichage ne correspond pas à ce qui est demandé."
+     ],
+     [
+      "rejouer_fichier('forages.csv', 'nom;profondeur\\nA;40\\nB;10\\nC;16\\n') == ['3', '40', '10', '16']",
+      "Correct avec ce fichier, mais faux si son contenu change. Calcule les résultats à partir du fichier, sans les écrire à la main."
+     ]
+    ],
+    "indices": [
+     "Regarde la première ligne du fichier, caractère par caractère.",
+     "Les colonnes sont séparées par des points-virgules, et le nom de la colonne n'a pas de majuscule.",
+     "Ajoute `sep=\";\"` dans `read_csv` et écris `df[\"profondeur\"]`."
+    ],
+    "solution": "import pandas as pd\n\ndf = pd.read_csv(\"forages.csv\", sep=\";\")\nprint(len(df))\nfor p in df[\"profondeur\"]:\n    print(p)"
+   },
+   "ecrire": {
+    "consigne": "Lis `villes.csv`. Affiche le nombre de villes, puis le nom de chaque ville.",
+    "code": "# Commence par importer pandas",
+    "attendu": [
+     "3",
+     "Lyon",
+     "Brest",
+     "Gap"
+    ],
+    "fichiers": {
+     "villes.csv": "ville,altitude\nLyon,173\nBrest,52\nGap,750\n"
+    },
+    "controles": [
+     [
+      "lignes == ['3', 'Lyon', 'Brest', 'Gap']",
+      "L'affichage ne correspond pas à ce qui est demandé."
+     ],
+     [
+      "rejouer_fichier('villes.csv', 'ville,altitude\\nNice,10\\nLille,20\\n') == ['2', 'Nice', 'Lille']",
+      "Correct avec ce fichier, mais faux si son contenu change. Calcule les résultats à partir du fichier, sans les écrire à la main."
+     ]
+    ],
+    "indices": [
+     "La première ligne est toujours la même : l'import de `pandas`.",
+     "Range le tableau dans `df`, puis utilise `len(df)`.",
+     "Parcours la colonne : `for v in df[\"ville\"]:`, puis `print(v)`."
+    ],
+    "solution": "import pandas as pd\n\ndf = pd.read_csv(\"villes.csv\")\nprint(len(df))\nfor v in df[\"ville\"]:\n    print(v)"
+   },
+   "retenir": "`pd.read_csv(nom)` lit le tableau, `df[\"colonne\"]` en prend une colonne. Pense à `sep=\";\"` pour les fichiers français.",
+   "oral": {
+    "question": "Tu ouvres un CSV et `pandas` ne voit qu'une seule colonne. Que s'est-il passé ?",
+    "modele": "Le séparateur n'est pas une virgule. J'ouvre le fichier avec un éditeur de texte pour voir le vrai séparateur, souvent un point-virgule, et j'ajoute sep=\";\"."
+   },
+   "ordi": {
+    "titre": "lis un vrai tableau",
+    "but": "Tu installes `pandas` et `matplotlib` une fois pour toutes. Compte environ 10 minutes.",
+    "etapes": [
+     "Ouvre un terminal dans ton dossier `pyterrain`, comme à la leçon précédente.",
+     "Installe les deux outils. Sous Windows : `py -m pip install pandas matplotlib`. Sur Mac : `python3 -m pip install pandas matplotlib`.",
+     "Enregistre `meteo.csv` et `tableau.py` dans le dossier.",
+     "Lance `py tableau.py`, ou `python3 tableau.py` sur Mac.",
+     "Ouvre `meteo.csv` avec un éditeur de texte, ajoute un septième jour, enregistre et relance."
+    ],
+    "nom": "tableau.py",
+    "code": "import pandas as pd\n\ndf = pd.read_csv(\"meteo.csv\")\nprint(df)\nprint(len(df))\n",
+    "fichiers": {
+     "meteo.csv": "jour,temperature,pluie\n1,12,0\n2,14,3\n3,11,12\n4,9,20\n5,13,0\n6,16,0\n"
+    }
+   }
+  },
+  {
+   "id": "m5-l3",
+   "module": 5,
+   "titre": "Calculer et filtrer",
+   "essentiel": "Une colonne sait donner sa moyenne ou son minimum, et un filtre garde les lignes qui t'intéressent.",
+   "titres": [
+    "Résumer une colonne",
+    "Arrondir",
+    "Filtrer les lignes",
+    "Calculer sur le filtre"
+   ],
+   "notion": [
+    "Une colonne se résume avec un point : `df[\"pluie\"].mean()` pour la moyenne, `.min()`, `.max()` et `.sum()` pour la somme.",
+    "`round(x, 1)` arrondit `x` à un chiffre après la virgule. C'est utile pour une moyenne.",
+    "`df[df[\"pluie\"] > 0]` garde seulement les lignes où la condition est vraie. Le `df` écrit deux fois est normal : l'intérieur pose la question, l'extérieur garde les lignes.",
+    "Le résultat est un nouveau tableau. Range-le dans une variable, puis utilise `len`, une colonne ou une moyenne, comme d'habitude. `df` ne change pas."
+   ],
+   "exemple": "import pandas as pd\n\ndf = pd.read_csv(\"meteo.csv\")\nprint(df[\"temperature\"].mean())\nprint(df[\"temperature\"].max())\n\nhumides = df[df[\"pluie\"] > 0]\nprint(len(humides))\nprint(round(humides[\"temperature\"].mean(), 1))\nprint(len(df))",
+   "fichiers": {
+    "meteo.csv": "jour,temperature,pluie\n1,12,0\n2,14,3\n3,11,12\n4,9,20\n5,13,0\n6,16,0\n"
+   },
+   "essai": "Prédis les cinq lignes avec le fichier `meteo.csv`. Remplace ensuite `> 0` par `== 0` : combien de jours secs ?",
+   "anatomie": [
+    [
+     "df[",
+     "Garde les lignes"
+    ],
+    [
+     "df[\"pluie\"]",
+     "La colonne"
+    ],
+    [
+     " > 0",
+     "La condition"
+    ],
+    [
+     "]",
+     null
+    ]
+   ],
+   "qcm": [
+    {
+     "question": "Que contient `df[df[\"age\"] >= 18]` ?",
+     "code": null,
+     "options": [
+      {
+       "texte": "La colonne `age`",
+       "retour": "Ce serait `df[\"age\"]`, sans condition."
+      },
+      {
+       "texte": "Les lignes où l'âge est d'au moins 18",
+       "retour": "Oui : toutes les colonnes, mais seulement ces lignes."
+      },
+      {
+       "texte": "`True` ou `False`",
+       "retour": "C'est ce que donne la condition seule. Le `df[...]` autour garde les lignes."
+      }
+     ],
+     "bonne": 1
+    },
+    {
+     "question": "Comment obtenir la plus petite valeur de la colonne `prix` ?",
+     "code": null,
+     "options": [
+      {
+       "texte": "`df.min(\"prix\")`",
+       "retour": "On choisit d'abord la colonne, puis on lui demande son minimum."
+      },
+      {
+       "texte": "`df[\"prix\"].min`",
+       "retour": "Il manque les parenthèses : le calcul n'est pas lancé."
+      },
+      {
+       "texte": "`df[\"prix\"].min()`",
+       "retour": "Oui : la colonne, un point, puis la fonction avec ses parenthèses."
+      }
+     ],
+     "bonne": 2
+    },
+    {
+     "question": "Après `chauds = df[df[\"temperature\"] > 20]`, que devient `df` ?",
+     "code": null,
+     "options": [
+      {
+       "texte": "Il ne change pas",
+       "retour": "Oui : le filtre fabrique un nouveau tableau."
+      },
+      {
+       "texte": "Il perd les jours froids",
+       "retour": "`df` reste entier, c'est `chauds` qui est réduit."
+      },
+      {
+       "texte": "Il est effacé",
+       "retour": "Un filtre n'efface rien."
+      }
+     ],
+     "bonne": 0
+    }
+   ],
+   "reparer": {
+    "consigne": "Le programme doit garder les forages de plus de 15 m, puis afficher leur nombre et leur profondeur moyenne.",
+    "code": "import pandas as pd\n\ndf = pd.read_csv(\"forages.csv\")\ngrands = df[\"profondeur\"] > 15\nprint(len(grands))\nprint(grands[\"profondeur\"].mean())",
+    "attendu": [
+     "2",
+     "25.0"
+    ],
+    "fichiers": {
+     "forages.csv": "nom,profondeur\nF1,12\nF2,20\nF3,8\nF4,30\n"
+    },
+    "controles": [
+     [
+      "lignes == ['2', '25.0']",
+      "L'affichage ne correspond pas à ce qui est demandé."
+     ],
+     [
+      "rejouer_fichier('forages.csv', 'nom,profondeur\\nA,40\\nB,10\\nC,16\\n') == ['2', '28.0']",
+      "Correct avec ce fichier, mais faux si son contenu change. Calcule les résultats à partir du fichier, sans les écrire à la main."
+     ]
+    ],
+    "indices": [
+     "Le nombre affiché est celui de tous les forages : rien n'a été filtré.",
+     "`df[\"profondeur\"] > 15` pose seulement la question. Il faut encore garder les lignes.",
+     "Écris `grands = df[df[\"profondeur\"] > 15]`."
+    ],
+    "solution": "import pandas as pd\n\ndf = pd.read_csv(\"forages.csv\")\ngrands = df[df[\"profondeur\"] > 15]\nprint(len(grands))\nprint(grands[\"profondeur\"].mean())"
+   },
+   "ecrire": {
+    "consigne": "Avec `meteo.csv`, affiche la pluie totale, la température la plus haute, puis le nombre de jours sans pluie.",
+    "code": "import pandas as pd\n\ndf = pd.read_csv(\"meteo.csv\")\n",
+    "attendu": [
+     "35",
+     "16",
+     "3"
+    ],
+    "fichiers": {
+     "meteo.csv": "jour,temperature,pluie\n1,12,0\n2,14,3\n3,11,12\n4,9,20\n5,13,0\n6,16,0\n"
+    },
+    "controles": [
+     [
+      "lignes == ['35', '16', '3']",
+      "L'affichage ne correspond pas à ce qui est demandé."
+     ],
+     [
+      "rejouer_fichier('meteo.csv', 'jour,temperature,pluie\\n1,10,5\\n2,20,0\\n3,15,0\\n4,7,1\\n') == ['6', '20', '2']",
+      "Correct avec ce fichier, mais faux si son contenu change. Calcule les résultats à partir du fichier, sans les écrire à la main."
+     ]
+    ],
+    "indices": [
+     "Les deux premiers résultats viennent chacun d'une colonne entière.",
+     "Pour les jours sans pluie, il faut un filtre avec `== 0`, puis `len`.",
+     "`secs = df[df[\"pluie\"] == 0]`, puis `print(len(secs))`."
+    ],
+    "solution": "import pandas as pd\n\ndf = pd.read_csv(\"meteo.csv\")\nprint(df[\"pluie\"].sum())\nprint(df[\"temperature\"].max())\nsecs = df[df[\"pluie\"] == 0]\nprint(len(secs))"
+   },
+   "retenir": "`df[\"col\"].mean()` résume une colonne. `df[df[\"col\"] > 5]` garde les lignes où la condition est vraie.",
+   "oral": {
+    "question": "Comment calcules-tu la température moyenne des jours de pluie ?",
+    "modele": "Je filtre d'abord les lignes où la pluie dépasse 0 et je range le résultat dans une variable. Je prends ensuite la colonne température de ce nouveau tableau et je demande sa moyenne."
+   },
+   "ordi": {
+    "titre": "pose une question à un vrai fichier",
+    "but": "Cette fois, les données viennent de toi. Compte environ 15 minutes.",
+    "etapes": [
+     "Dans un tableur, prépare un petit tableau de 8 à 10 lignes avec au moins une colonne de nombres : dépenses, trajets, notes.",
+     "Enregistre-le au format CSV dans ton dossier `pyterrain`, sous le nom `perso.csv`.",
+     "Ouvre-le avec un éditeur de texte pour voir le séparateur et le nom exact des colonnes.",
+     "Écris `calcul.py` : lis le fichier, affiche une moyenne et le nombre de lignes au-dessus d'une limite de ton choix.",
+     "Vérifie un des résultats à la main."
+    ]
+   }
+  },
+  {
+   "id": "m5-l4",
+   "module": 5,
+   "titre": "Tracer un graphique",
+   "visuel": true,
+   "essentiel": "`matplotlib` transforme deux colonnes en courbe, avec un titre, des axes nommés et une image enregistrée.",
+   "titres": [
+    "Tracer la courbe",
+    "Nommer",
+    "Enregistrer",
+    "Des barres pour comparer"
+   ],
+   "notion": [
+    "`import matplotlib.pyplot as plt` charge l'outil de dessin. `plt.plot(x, y)` trace une courbe : d'abord l'axe horizontal, puis l'axe vertical.",
+    "Un graphique sans légende ne veut rien dire. `plt.title(\"...\")` donne le titre, `plt.xlabel(\"...\")` et `plt.ylabel(\"...\")` nomment les axes. Mets l'unité, comme `Pluie (mm)`.",
+    "`plt.savefig(\"courbe.png\")` enregistre l'image à côté du programme. Écris cette ligne en dernier, quand tout est dessiné.",
+    "Une courbe montre une évolution dans le temps. Pour comparer des villes ou des forages, remplace `plt.plot` par `plt.bar`, qui dessine des barres."
+   ],
+   "exemple": "import pandas as pd\nimport matplotlib.pyplot as plt\n\ndf = pd.read_csv(\"meteo.csv\")\n\nplt.plot(df[\"jour\"], df[\"temperature\"])\nplt.title(\"Température sur six jours\")\nplt.xlabel(\"Jour\")\nplt.ylabel(\"Température (°C)\")\nplt.savefig(\"temperature.png\")",
+   "fichiers": {
+    "meteo.csv": "jour,temperature,pluie\n1,12,0\n2,14,3\n3,11,12\n4,9,20\n5,13,0\n6,16,0\n"
+   },
+   "essai": "Exécute et retrouve chaque ligne du code sur l'image. Trace ensuite la pluie, sans oublier de changer le titre et l'axe vertical.",
+   "anatomie": [
+    [
+     "plt",
+     "matplotlib"
+    ],
+    [
+     ".plot(",
+     null
+    ],
+    [
+     "df[\"jour\"]",
+     "Axe horizontal"
+    ],
+    [
+     ", ",
+     null
+    ],
+    [
+     "df[\"pluie\"]",
+     "Axe vertical"
+    ],
+    [
+     ")",
+     null
+    ]
+   ],
+   "qcm": [
+    {
+     "question": "Tu veux le mois en bas et le niveau à gauche. Qu'écris-tu ?",
+     "code": null,
+     "options": [
+      {
+       "texte": "`plt.plot(df[\"mois\"], df[\"niveau\"])`",
+       "retour": "Oui : l'horizontal d'abord, le vertical ensuite."
+      },
+      {
+       "texte": "`plt.plot(df[\"niveau\"], df[\"mois\"])`",
+       "retour": "Les deux axes seraient inversés."
+      },
+      {
+       "texte": "`plt.plot(\"mois\", \"niveau\")`",
+       "retour": "Ce sont deux textes, pas les colonnes du tableau."
+      }
+     ],
+     "bonne": 0
+    },
+    {
+     "question": "Où placer `plt.savefig(\"courbe.png\")` ?",
+     "code": null,
+     "options": [
+      {
+       "texte": "Juste après les imports",
+       "retour": "Il n'y a encore rien à enregistrer."
+      },
+      {
+       "texte": "Avant le titre",
+       "retour": "L'image serait enregistrée sans son titre."
+      },
+      {
+       "texte": "À la fin, quand tout est dessiné",
+       "retour": "Oui : l'image contient ce qui a été dessiné avant."
+      }
+     ],
+     "bonne": 2
+    },
+    {
+     "question": "Quel dessin pour comparer la population de cinq villes ?",
+     "code": null,
+     "options": [
+      {
+       "texte": "Une courbe, avec `plt.plot`",
+       "retour": "Relier des villes par un trait suggère une évolution qui n'existe pas."
+      },
+      {
+       "texte": "Des barres, avec `plt.bar`",
+       "retour": "Oui : chaque ville a sa barre."
+      },
+      {
+       "texte": "Aucun, c'est impossible",
+       "retour": "`plt.bar` accepte des noms sur l'axe horizontal."
+      }
+     ],
+     "bonne": 1
+    }
+   ],
+   "reparer": {
+    "consigne": "La courbe doit montrer le niveau de la nappe en fonction du mois, avec un titre. Le programme contient deux erreurs, et Python n'en signale aucune.",
+    "code": "import pandas as pd\nimport matplotlib.pyplot as plt\n\ndf = pd.read_csv(\"nappe.csv\")\n\nplt.plot(df[\"niveau\"], df[\"mois\"])\nplt.title = \"Niveau de la nappe\"\nplt.xlabel(\"Mois\")\nplt.ylabel(\"Niveau (m)\")",
+    "attendu": [],
+    "fichiers": {
+     "nappe.csv": "mois,niveau\n1,8.2\n2,8.9\n3,9.4\n4,9.1\n5,8.3\n6,7.5\n"
+    },
+    "controles": [
+     [
+      "g is not None and g['courbes'] >= 1",
+      "Aucune courbe n'est tracée. Utilise `plt.plot(...)`."
+     ],
+     [
+      "g['x'] == [1.0, 2.0, 3.0, 4.0, 5.0, 6.0] and g['y'] == [8.2, 8.9, 9.4, 9.1, 8.3, 7.5]",
+      "La courbe ne passe pas par les bons points. Dans `plt.plot(a, b)`, `a` est l'axe horizontal et `b` l'axe vertical."
+     ],
+     [
+      "g['titre'] != ''",
+      "Le graphique n'a pas de titre. Utilise `plt.title(...)`, avec des parenthèses."
+     ],
+     [
+      "g['nom_x'] != '' and g['nom_y'] != ''",
+      "Il manque le nom d'un axe. Utilise `plt.xlabel(...)` et `plt.ylabel(...)`."
+     ],
+     [
+      "regraphe('nappe.csv', 'mois,niveau\\n1,5.0\\n2,6.5\\n3,4.0\\n')['y'] == [5.0, 6.5, 4.0]",
+      "Correct avec ce fichier, mais faux si son contenu change. Trace les colonnes du tableau, sans recopier les valeurs."
+     ]
+    ],
+    "indices": [
+     "Exécute et regarde l'image : que montre l'axe horizontal ? Où est le titre ?",
+     "L'axe horizontal s'écrit en premier dans `plt.plot`. Et compare la ligne du titre avec celle de `plt.xlabel`.",
+     "Écris `plt.plot(df[\"mois\"], df[\"niveau\"])` et `plt.title(\"Niveau de la nappe\")`."
+    ],
+    "solution": "import pandas as pd\nimport matplotlib.pyplot as plt\n\ndf = pd.read_csv(\"nappe.csv\")\n\nplt.plot(df[\"mois\"], df[\"niveau\"])\nplt.title(\"Niveau de la nappe\")\nplt.xlabel(\"Mois\")\nplt.ylabel(\"Niveau (m)\")",
+    "visuel": "Une courbe avec les mois de 1 à 6 en bas, le niveau à gauche, et un titre."
+   },
+   "ecrire": {
+    "consigne": "Trace la pluie en fonction du jour. Ajoute un titre et un nom à chaque axe, puis enregistre l'image sous le nom `pluie.png`.",
+    "code": "import pandas as pd\nimport matplotlib.pyplot as plt\n\ndf = pd.read_csv(\"meteo.csv\")\n",
+    "attendu": [],
+    "fichiers": {
+     "meteo.csv": "jour,temperature,pluie\n1,12,0\n2,14,3\n3,11,12\n4,9,20\n5,13,0\n6,16,0\n"
+    },
+    "controles": [
+     [
+      "g is not None and g['courbes'] >= 1",
+      "Aucune courbe n'est tracée. Utilise `plt.plot(...)`."
+     ],
+     [
+      "g['x'] == [1.0, 2.0, 3.0, 4.0, 5.0, 6.0] and g['y'] == [0.0, 3.0, 12.0, 20.0, 0.0, 0.0]",
+      "La courbe ne passe pas par les bons points. Dans `plt.plot(a, b)`, `a` est l'axe horizontal et `b` l'axe vertical."
+     ],
+     [
+      "g['titre'] != ''",
+      "Le graphique n'a pas de titre. Utilise `plt.title(...)`, avec des parenthèses."
+     ],
+     [
+      "g['nom_x'] != '' and g['nom_y'] != ''",
+      "Il manque le nom d'un axe. Utilise `plt.xlabel(...)` et `plt.ylabel(...)`."
+     ],
+     [
+      "cree('pluie.png')",
+      "L'image `pluie.png` n'a pas été enregistrée. Utilise `plt.savefig(...)` avec ce nom exact."
+     ],
+     [
+      "regraphe('meteo.csv', 'jour,temperature,pluie\\n1,10,5\\n2,20,0\\n3,15,0\\n4,7,1\\n')['y'] == [5.0, 0.0, 0.0, 1.0]",
+      "Correct avec ce fichier, mais faux si son contenu change. Trace les colonnes du tableau, sans recopier les valeurs."
+     ]
+    ],
+    "indices": [
+     "Il faut cinq lignes qui commencent par `plt.`.",
+     "Dans l'ordre : `plot`, `title`, `xlabel`, `ylabel`, `savefig`.",
+     "La première est `plt.plot(df[\"jour\"], df[\"pluie\"])`, la dernière `plt.savefig(\"pluie.png\")`."
+    ],
+    "solution": "import pandas as pd\nimport matplotlib.pyplot as plt\n\ndf = pd.read_csv(\"meteo.csv\")\n\nplt.plot(df[\"jour\"], df[\"pluie\"])\nplt.title(\"Pluie sur six jours\")\nplt.xlabel(\"Jour\")\nplt.ylabel(\"Pluie (mm)\")\nplt.savefig(\"pluie.png\")",
+    "visuel": "Une courbe de la pluie, avec un titre, deux axes nommés et l'image `pluie.png` enregistrée."
+   },
+   "retenir": "`plt.plot(x, y)` trace, `title`, `xlabel` et `ylabel` nomment, `savefig` enregistre en dernier.",
+   "oral": {
+    "question": "Que doit contenir un graphique pour être compris sans explication ?",
+    "modele": "Un titre qui dit ce qu'on regarde, un nom et une unité sur chaque axe, et un type de dessin adapté : une courbe pour une évolution, des barres pour une comparaison."
+   },
+   "ordi": {
+    "titre": "obtiens ta première image",
+    "but": "C'est exactement ce que tu devras savoir faire fin février. Compte environ 10 minutes.",
+    "etapes": [
+     "Enregistre `courbe.py` dans ton dossier `pyterrain`, à côté de `meteo.csv`.",
+     "Lance `py courbe.py`, ou `python3 courbe.py` sur Mac. Rien ne s'affiche : c'est normal.",
+     "Ouvre le dossier : l'image `temperature.png` vient d'apparaître.",
+     "Pour voir le graphique dans une fenêtre, ajoute `plt.show()` tout à la fin, après `savefig`.",
+     "Refais la même chose avec ton fichier `perso.csv`, sans regarder le modèle."
+    ],
+    "nom": "courbe.py",
+    "code": "import pandas as pd\nimport matplotlib.pyplot as plt\n\ndf = pd.read_csv(\"meteo.csv\")\n\nplt.plot(df[\"jour\"], df[\"temperature\"])\nplt.title(\"Température sur six jours\")\nplt.xlabel(\"Jour\")\nplt.ylabel(\"Température (°C)\")\nplt.savefig(\"temperature.png\")\n",
+    "fichiers": {
+     "meteo.csv": "jour,temperature,pluie\n1,12,0\n2,14,3\n3,11,12\n4,9,20\n5,13,0\n6,16,0\n"
+    }
+   }
   }
  ],
  "reserve": [
@@ -3501,6 +4252,257 @@
     "Affiche `ecart`, puis `ecart > 10`."
    ],
    "solution": "valeurs = [12, 30, 25]\necart = max(valeurs) - min(valeurs)\nprint(ecart)\nprint(ecart > 10)"
+  },
+  {
+   "id": "m5-l1-r1",
+   "lecon": "m5-l1",
+   "titre": "Compter les sables",
+   "consigne": "Affiche combien de lignes du fichier valent exactement `sable`.",
+   "code": "lignes = open(\"couches.txt\").read().splitlines()\n",
+   "attendu": [
+    "3"
+   ],
+   "fichiers": {
+    "couches.txt": "sable\nargile\nsable\nmarne\nsable\n"
+   },
+   "controles": [
+    [
+     "lignes == ['3']",
+     "L'affichage ne correspond pas à ce qui est demandé."
+    ],
+    [
+     "rejouer_fichier('couches.txt', 'argile\\nsable\\n') == ['1']",
+     "Correct avec ce fichier, mais faux si son contenu change. Calcule les résultats à partir du fichier, sans les écrire à la main."
+    ]
+   ],
+   "indices": [
+    "Une fois découpé, le fichier est une liste ordinaire.",
+    "Pars d'un compteur à 0 et parcours les lignes.",
+    "Dans la boucle : `if c == \"sable\":`, puis `n += 1`."
+   ],
+   "solution": "lignes = open(\"couches.txt\").read().splitlines()\nn = 0\nfor c in lignes:\n    if c == \"sable\":\n        n += 1\nprint(n)"
+  },
+  {
+   "id": "m5-l1-r2",
+   "lecon": "m5-l1",
+   "titre": "Additionner un fichier",
+   "consigne": "Chaque ligne contient un nombre entier. Affiche leur somme.",
+   "code": "lignes = open(\"nombres.txt\").read().splitlines()\n",
+   "attendu": [
+    "50"
+   ],
+   "fichiers": {
+    "nombres.txt": "12\n30\n8\n"
+   },
+   "controles": [
+    [
+     "lignes == ['50']",
+     "L'affichage ne correspond pas à ce qui est demandé."
+    ],
+    [
+     "rejouer_fichier('nombres.txt', '5\\n6\\n') == ['11']",
+     "Correct avec ce fichier, mais faux si son contenu change. Calcule les résultats à partir du fichier, sans les écrire à la main."
+    ]
+   ],
+   "indices": [
+    "Un fichier ne contient que du texte, même quand on y voit des nombres.",
+    "Convertis chaque ligne avec `int` avant d'additionner.",
+    "Dans la boucle : `total += int(x)`."
+   ],
+   "solution": "lignes = open(\"nombres.txt\").read().splitlines()\ntotal = 0\nfor x in lignes:\n    total += int(x)\nprint(total)"
+  },
+  {
+   "id": "m5-l2-r1",
+   "lecon": "m5-l2",
+   "titre": "Point-virgule",
+   "consigne": "Affiche le nom de chaque forage du fichier.",
+   "code": "",
+   "attendu": [
+    "F1",
+    "F2",
+    "F3",
+    "F4"
+   ],
+   "fichiers": {
+    "forages.csv": "nom;profondeur\nF1;12\nF2;20\nF3;8\nF4;30\n"
+   },
+   "controles": [
+    [
+     "lignes == ['F1', 'F2', 'F3', 'F4']",
+     "L'affichage ne correspond pas à ce qui est demandé."
+    ],
+    [
+     "rejouer_fichier('forages.csv', 'nom;profondeur\\nA;40\\nB;10\\nC;16\\n') == ['A', 'B', 'C']",
+     "Correct avec ce fichier, mais faux si son contenu change. Calcule les résultats à partir du fichier, sans les écrire à la main."
+    ]
+   ],
+   "indices": [
+    "Regarde le séparateur dans le fichier.",
+    "Ajoute `sep=\";\"` dans `read_csv`.",
+    "Termine par une boucle sur `df[\"nom\"]`."
+   ],
+   "solution": "import pandas as pd\n\ndf = pd.read_csv(\"forages.csv\", sep=\";\")\nfor n in df[\"nom\"]:\n    print(n)"
+  },
+  {
+   "id": "m5-l2-r2",
+   "lecon": "m5-l2",
+   "titre": "Les villes hautes",
+   "consigne": "Affiche l'altitude de chaque ville, mais seulement si elle dépasse 100.",
+   "code": "import pandas as pd\n\ndf = pd.read_csv(\"villes.csv\")\n",
+   "attendu": [
+    "173",
+    "750"
+   ],
+   "fichiers": {
+    "villes.csv": "ville,altitude\nLyon,173\nBrest,52\nGap,750\n"
+   },
+   "controles": [
+    [
+     "lignes == ['173', '750']",
+     "L'affichage ne correspond pas à ce qui est demandé."
+    ],
+    [
+     "rejouer_fichier('villes.csv', 'ville,altitude\\nNice,10\\nPau,207\\n') == ['207']",
+     "Correct avec ce fichier, mais faux si son contenu change. Calcule les résultats à partir du fichier, sans les écrire à la main."
+    ]
+   ],
+   "indices": [
+    "Parcours la colonne `altitude`.",
+    "Ajoute un `if` dans la boucle.",
+    "`for a in df[\"altitude\"]:`, puis `if a > 100:`, puis `print(a)`."
+   ],
+   "solution": "import pandas as pd\n\ndf = pd.read_csv(\"villes.csv\")\nfor a in df[\"altitude\"]:\n    if a > 100:\n        print(a)"
+  },
+  {
+   "id": "m5-l3-r1",
+   "lecon": "m5-l3",
+   "titre": "L'écart",
+   "consigne": "Affiche l'écart entre la température la plus haute et la plus basse.",
+   "code": "import pandas as pd\n\ndf = pd.read_csv(\"meteo.csv\")\n",
+   "attendu": [
+    "7"
+   ],
+   "fichiers": {
+    "meteo.csv": "jour,temperature,pluie\n1,12,0\n2,14,3\n3,11,12\n4,9,20\n5,13,0\n6,16,0\n"
+   },
+   "controles": [
+    [
+     "lignes == ['7']",
+     "L'affichage ne correspond pas à ce qui est demandé."
+    ],
+    [
+     "rejouer_fichier('meteo.csv', 'jour,temperature,pluie\\n1,10,5\\n2,20,0\\n3,15,0\\n4,7,1\\n') == ['13']",
+     "Correct avec ce fichier, mais faux si son contenu change. Calcule les résultats à partir du fichier, sans les écrire à la main."
+    ]
+   ],
+   "indices": [
+    "Range la colonne dans une variable pour ne pas la réécrire.",
+    "Il te faut `.max()` et `.min()`.",
+    "`print(t.max() - t.min())`."
+   ],
+   "solution": "import pandas as pd\n\ndf = pd.read_csv(\"meteo.csv\")\nt = df[\"temperature\"]\nprint(t.max() - t.min())"
+  },
+  {
+   "id": "m5-l3-r2",
+   "lecon": "m5-l3",
+   "titre": "Les jours doux",
+   "consigne": "Garde les jours à plus de 12 degrés. Affiche leur nombre, puis la pluie totale de ces jours.",
+   "code": "import pandas as pd\n\ndf = pd.read_csv(\"meteo.csv\")\n",
+   "attendu": [
+    "3",
+    "3"
+   ],
+   "fichiers": {
+    "meteo.csv": "jour,temperature,pluie\n1,12,0\n2,14,3\n3,11,12\n4,9,20\n5,13,0\n6,16,0\n"
+   },
+   "controles": [
+    [
+     "lignes == ['3', '3']",
+     "L'affichage ne correspond pas à ce qui est demandé."
+    ],
+    [
+     "rejouer_fichier('meteo.csv', 'jour,temperature,pluie\\n1,10,5\\n2,20,0\\n3,15,0\\n4,7,1\\n') == ['2', '0']",
+     "Correct avec ce fichier, mais faux si son contenu change. Calcule les résultats à partir du fichier, sans les écrire à la main."
+    ]
+   ],
+   "indices": [
+    "Le filtre porte sur la température, le calcul sur la pluie.",
+    "Range le tableau filtré dans `doux`.",
+    "`doux = df[df[\"temperature\"] > 12]`, puis `doux[\"pluie\"].sum()`."
+   ],
+   "solution": "import pandas as pd\n\ndf = pd.read_csv(\"meteo.csv\")\ndoux = df[df[\"temperature\"] > 12]\nprint(len(doux))\nprint(doux[\"pluie\"].sum())"
+  },
+  {
+   "id": "m5-l4-r1",
+   "lecon": "m5-l4",
+   "titre": "Des barres",
+   "consigne": "Compare la profondeur des forages avec des barres : les noms en bas, les profondeurs à gauche. Ajoute un titre.",
+   "code": "import pandas as pd\nimport matplotlib.pyplot as plt\n\ndf = pd.read_csv(\"forages.csv\")\n",
+   "attendu": [],
+   "fichiers": {
+    "forages.csv": "nom,profondeur\nF1,12\nF2,20\nF3,8\nF4,30\n"
+   },
+   "controles": [
+    [
+     "g is not None and len(g['barres']) > 0",
+     "Aucune barre n'est dessinée. Utilise `plt.bar(...)`."
+    ],
+    [
+     "g['barres'] == [12.0, 20.0, 8.0, 30.0] and g['noms'] == ['F1', 'F2', 'F3', 'F4']",
+     "Les barres ne correspondent pas : mets les noms en premier, les profondeurs ensuite."
+    ],
+    [
+     "g['titre'] != ''",
+     "Le graphique n'a pas de titre. Utilise `plt.title(...)`."
+    ],
+    [
+     "regraphe('forages.csv', 'nom,profondeur\\nA,40\\nB,10\\nC,16\\n')['barres'] == [40.0, 10.0, 16.0]",
+     "Correct avec ce fichier, mais faux si son contenu change. Trace les colonnes du tableau."
+    ]
+   ],
+   "indices": [
+    "`plt.bar` s'utilise comme `plt.plot`.",
+    "Les noms d'abord, les profondeurs ensuite.",
+    "`plt.bar(df[\"nom\"], df[\"profondeur\"])`, puis `plt.title(...)`."
+   ],
+   "solution": "import pandas as pd\nimport matplotlib.pyplot as plt\n\ndf = pd.read_csv(\"forages.csv\")\nplt.bar(df[\"nom\"], df[\"profondeur\"])\nplt.title(\"Profondeur des forages\")",
+   "visuel": "Quatre barres, une par forage, avec un titre."
+  },
+  {
+   "id": "m5-l4-r2",
+   "lecon": "m5-l4",
+   "titre": "Tracer une partie",
+   "consigne": "Trace la température des trois premiers jours seulement, avec un titre. Utilise un filtre sur la colonne `jour`.",
+   "code": "import pandas as pd\nimport matplotlib.pyplot as plt\n\ndf = pd.read_csv(\"meteo.csv\")\n",
+   "attendu": [],
+   "fichiers": {
+    "meteo.csv": "jour,temperature,pluie\n1,12,0\n2,14,3\n3,11,12\n4,9,20\n5,13,0\n6,16,0\n"
+   },
+   "controles": [
+    [
+     "g is not None and g['courbes'] >= 1",
+     "Aucune courbe n'est tracée. Utilise `plt.plot(...)`."
+    ],
+    [
+     "g['x'] == [1.0, 2.0, 3.0] and g['y'] == [12.0, 14.0, 11.0]",
+     "La courbe ne montre pas les trois premiers jours. Trace les colonnes du tableau filtré."
+    ],
+    [
+     "g['titre'] != ''",
+     "Le graphique n'a pas de titre. Utilise `plt.title(...)`."
+    ],
+    [
+     "regraphe('meteo.csv', 'jour,temperature,pluie\\n1,10,5\\n2,20,0\\n3,15,0\\n4,7,1\\n')['y'] == [10.0, 20.0, 15.0]",
+     "Correct avec ce fichier, mais faux si son contenu change. Trace les colonnes du tableau filtré."
+    ]
+   ],
+   "indices": [
+    "Filtre d'abord, trace ensuite.",
+    "Le tableau filtré se range dans une nouvelle variable.",
+    "`debut = df[df[\"jour\"] <= 3]`, puis trace les colonnes de `debut`."
+   ],
+   "solution": "import pandas as pd\nimport matplotlib.pyplot as plt\n\ndf = pd.read_csv(\"meteo.csv\")\ndebut = df[df[\"jour\"] <= 3]\nplt.plot(debut[\"jour\"], debut[\"temperature\"])\nplt.title(\"Température des trois premiers jours\")",
+   "visuel": "Une courbe qui s'arrête au jour 3, avec un titre."
   }
  ],
  "projets": {
@@ -3627,7 +4629,7 @@
   },
   "4": {
    "titre": "Lire un log de forage",
-   "consigne": "Un forage traverse plusieurs couches, décrites par deux listes qui se correspondent, de haut en bas. Reconstitue les profondeurs et résume le forage. C'est une version réduite de ton projet de mars.",
+   "consigne": "Un forage traverse plusieurs couches, décrites par deux listes qui se correspondent, de haut en bas. Reconstitue les profondeurs et résume le forage. C'est une version réduite de ton projet final.",
    "code": "roches = [\"sable\", \"argile\", \"sable\", \"calcaire\"]\nepaisseurs = [3, 5, 2, 10]\n\n# Ton programme",
    "attendu": [
     "0 à 3 m : sable",
@@ -3664,6 +4666,67 @@
     "Affiche l'épaisseur cumulée de sable : `Sable : 5 m`.",
     "Affiche `Couche la plus épaisse : 10 m`."
    ]
+  },
+  "5": {
+   "titre": "Le niveau de la nappe",
+   "etapes": [
+    "Lis le fichier. Attention au séparateur.",
+    "Affiche `Mesures : 12`.",
+    "Affiche la moyenne arrondie à un chiffre : `Moyenne : 7.6 m`.",
+    "Affiche le nombre de mois où le niveau est inférieur à 7 : `Mois bas : 4`.",
+    "Trace le niveau en fonction du mois, avec un titre et des axes nommés, et enregistre `nappe.png`."
+   ],
+   "consigne": "Un piézomètre mesure le niveau d'une nappe d'eau souterraine, une fois par mois. Les données de ce fichier sont inventées. Résume l'année, puis trace-la.",
+   "code": "# Ton programme",
+   "attendu": [
+    "Mesures : 12",
+    "Moyenne : 7.6 m",
+    "Mois bas : 4"
+   ],
+   "fichiers": {
+    "piezo.csv": "mois;niveau\n1;8.2\n2;8.9\n3;9.4\n4;9.1\n5;8.3\n6;7.5\n7;6.8\n8;6.1\n9;5.9\n10;6.4\n11;7.2\n12;7.9\n"
+   },
+   "controles": [
+    [
+     "lignes == ['Mesures : 12', 'Moyenne : 7.6 m', 'Mois bas : 4']",
+     "L'affichage ne correspond pas à ce qui est demandé."
+    ],
+    [
+     "g is not None and g['courbes'] >= 1",
+     "Aucune courbe n'est tracée. Utilise `plt.plot(...)`."
+    ],
+    [
+     "g['x'] == [1.0, 2.0, 3.0, 4.0, 5.0, 6.0, 7.0, 8.0, 9.0, 10.0, 11.0, 12.0] and g['y'] == [8.2, 8.9, 9.4, 9.1, 8.3, 7.5, 6.8, 6.1, 5.9, 6.4, 7.2, 7.9]",
+     "La courbe ne passe pas par les bons points. Dans `plt.plot(a, b)`, `a` est l'axe horizontal et `b` l'axe vertical."
+    ],
+    [
+     "g['titre'] != ''",
+     "Le graphique n'a pas de titre. Utilise `plt.title(...)`, avec des parenthèses."
+    ],
+    [
+     "g['nom_x'] != '' and g['nom_y'] != ''",
+     "Il manque le nom d'un axe. Utilise `plt.xlabel(...)` et `plt.ylabel(...)`."
+    ],
+    [
+     "cree('nappe.png')",
+     "L'image `nappe.png` n'a pas été enregistrée. Utilise `plt.savefig(...)` avec ce nom exact."
+    ],
+    [
+     "regraphe('piezo.csv', 'mois;niveau\\n1;5.0\\n2;8.0\\n3;6.5\\n')['y'] == [5.0, 8.0, 6.5]",
+     "Correct avec ce fichier, mais faux si son contenu change. Trace les colonnes du tableau, sans recopier les valeurs."
+    ],
+    [
+     "rejouer_fichier('piezo.csv', 'mois;niveau\\n1;5.0\\n2;8.0\\n3;6.5\\n') == ['Mesures : 3', 'Moyenne : 6.5 m', 'Mois bas : 2']",
+     "Correct avec ce fichier, mais faux si son contenu change. Calcule les résultats à partir du fichier, sans les écrire à la main."
+    ]
+   ],
+   "indices": [
+    "Avance étape par étape et exécute à chaque fois. Commence par lire le fichier et afficher `len(df)`.",
+    "`str(...)` transforme un nombre en texte pour le coller avec `+`. La moyenne s'arrondit avec `round(..., 1)`.",
+    "`bas = df[df[\"niveau\"] < 7]`, puis `len(bas)`. Le graphique suit le modèle de la leçon 4."
+   ],
+   "solution": "import pandas as pd\nimport matplotlib.pyplot as plt\n\ndf = pd.read_csv(\"piezo.csv\", sep=\";\")\n\nprint(\"Mesures : \" + str(len(df)))\nprint(\"Moyenne : \" + str(round(df[\"niveau\"].mean(), 1)) + \" m\")\nbas = df[df[\"niveau\"] < 7]\nprint(\"Mois bas : \" + str(len(bas)))\n\nplt.plot(df[\"mois\"], df[\"niveau\"])\nplt.title(\"Niveau de la nappe sur un an\")\nplt.xlabel(\"Mois\")\nplt.ylabel(\"Niveau (m)\")\nplt.savefig(\"nappe.png\")",
+   "visuel": "Et une courbe du niveau sur 12 mois, enregistrée sous `nappe.png`."
   }
  },
  "controles": {
@@ -4106,6 +5169,190 @@
      "solution": "t = [1, 2, 3, 4]\na = t[0]\nt[0] = t[-1]\nt[-1] = a\nprint(t)"
     }
    ]
+  },
+  "5": {
+   "predire": [
+    {
+     "lecon": "m5-l1",
+     "code": "lignes = open(\"mots.txt\").read().splitlines()\nprint(len(lignes))\nprint(lignes[-1])",
+     "fichiers": {
+      "mots.txt": "sel\neau\nfer\n"
+     },
+     "attendu": [
+      "3",
+      "fer"
+     ]
+    },
+    {
+     "lecon": "m5-l2",
+     "code": "import pandas as pd\n\ndf = pd.read_csv(\"prix.csv\")\nprint(len(df))\nfor n in df[\"note\"]:\n    print(n)",
+     "fichiers": {
+      "prix.csv": "prix,note\n10,3\n25,5\n40,4\n"
+     },
+     "attendu": [
+      "3",
+      "3",
+      "5",
+      "4"
+     ]
+    },
+    {
+     "lecon": "m5-l3",
+     "code": "import pandas as pd\n\ndf = pd.read_csv(\"prix.csv\")\nprint(df[\"prix\"].max())\nprint(df[\"note\"].mean())",
+     "fichiers": {
+      "prix.csv": "prix,note\n10,3\n25,5\n40,4\n"
+     },
+     "attendu": [
+      "40",
+      "4.0"
+     ]
+    },
+    {
+     "lecon": "m5-l3",
+     "code": "import pandas as pd\n\ndf = pd.read_csv(\"prix.csv\")\nchers = df[df[\"prix\"] > 20]\nprint(len(chers))\nprint(chers[\"note\"].min())",
+     "fichiers": {
+      "prix.csv": "prix,note\n10,3\n25,5\n40,4\n"
+     },
+     "attendu": [
+      "2",
+      "4"
+     ]
+    },
+    {
+     "lecon": "m5-l1",
+     "code": "texte = open(\"mots.txt\").read()\nfor m in texte.splitlines():\n    if m != \"eau\":\n        print(m)",
+     "fichiers": {
+      "mots.txt": "sel\neau\nfer\n"
+     },
+     "attendu": [
+      "sel",
+      "fer"
+     ]
+    }
+   ],
+   "coder": [
+    {
+     "lecon": "m5-l2",
+     "consigne": "Affiche chaque prix du fichier. Attention au séparateur.",
+     "code": "",
+     "attendu": [
+      "10",
+      "25",
+      "40"
+     ],
+     "fichiers": {
+      "prix.csv": "prix;note\n10;3\n25;5\n40;4\n"
+     },
+     "controles": [
+      [
+       "lignes == ['10', '25', '40']",
+       "L'affichage ne correspond pas à ce qui est demandé."
+      ],
+      [
+       "rejouer_fichier('prix.csv', 'prix;note\\n7;1\\n') == ['7']",
+       "Correct avec ce fichier, mais faux si son contenu change. Calcule les résultats à partir du fichier, sans les écrire à la main."
+      ]
+     ],
+     "indices": [],
+     "solution": "import pandas as pd\n\ndf = pd.read_csv(\"prix.csv\", sep=\";\")\nfor p in df[\"prix\"]:\n    print(p)"
+    },
+    {
+     "lecon": "m5-l4",
+     "consigne": "Trace le niveau en fonction du mois, avec un titre et un nom sur chaque axe.",
+     "code": "",
+     "attendu": [],
+     "fichiers": {
+      "nappe.csv": "mois,niveau\n1,8.2\n2,8.9\n3,9.4\n4,9.1\n5,8.3\n6,7.5\n"
+     },
+     "controles": [
+      [
+       "g is not None and g['courbes'] >= 1",
+       "Aucune courbe n'est tracée. Utilise `plt.plot(...)`."
+      ],
+      [
+       "g['x'] == [1.0, 2.0, 3.0, 4.0, 5.0, 6.0] and g['y'] == [8.2, 8.9, 9.4, 9.1, 8.3, 7.5]",
+       "La courbe ne passe pas par les bons points. Dans `plt.plot(a, b)`, `a` est l'axe horizontal et `b` l'axe vertical."
+      ],
+      [
+       "g['titre'] != ''",
+       "Le graphique n'a pas de titre. Utilise `plt.title(...)`, avec des parenthèses."
+      ],
+      [
+       "g['nom_x'] != '' and g['nom_y'] != ''",
+       "Il manque le nom d'un axe. Utilise `plt.xlabel(...)` et `plt.ylabel(...)`."
+      ],
+      [
+       "regraphe('nappe.csv', 'mois,niveau\\n1,5.0\\n2,6.5\\n3,4.0\\n')['y'] == [5.0, 6.5, 4.0]",
+       "Correct avec ce fichier, mais faux si son contenu change. Trace les colonnes du tableau, sans recopier les valeurs."
+      ]
+     ],
+     "indices": [],
+     "solution": "import pandas as pd\nimport matplotlib.pyplot as plt\n\ndf = pd.read_csv(\"nappe.csv\")\n\nplt.plot(df[\"mois\"], df[\"niveau\"])\nplt.title(\"Niveau de la nappe\")\nplt.xlabel(\"Mois\")\nplt.ylabel(\"Niveau (m)\")",
+     "visuel": "Une courbe de six points, avec un titre et des axes nommés."
+    },
+    {
+     "lecon": "m5-l3",
+     "consigne": "Affiche le nombre de lignes dont la note est d'au moins 4, puis le prix moyen de ces lignes.",
+     "code": "",
+     "attendu": [
+      "2",
+      "32.5"
+     ],
+     "fichiers": {
+      "prix.csv": "prix,note\n10,3\n25,5\n40,4\n"
+     },
+     "controles": [
+      [
+       "lignes == ['2', '32.5']",
+       "L'affichage ne correspond pas à ce qui est demandé."
+      ],
+      [
+       "rejouer_fichier('prix.csv', 'prix,note\\n8,4\\n6,2\\n') == ['1', '8.0']",
+       "Correct avec ce fichier, mais faux si son contenu change. Calcule les résultats à partir du fichier, sans les écrire à la main."
+      ]
+     ],
+     "indices": [],
+     "solution": "import pandas as pd\n\ndf = pd.read_csv(\"prix.csv\")\nbons = df[df[\"note\"] >= 4]\nprint(len(bons))\nprint(bons[\"prix\"].mean())"
+    },
+    {
+     "lecon": "m5-l4",
+     "consigne": "Trace la pluie en fonction du jour, avec un titre et un nom sur chaque axe, puis enregistre l'image sous le nom `pluie.png`.",
+     "code": "",
+     "attendu": [],
+     "fichiers": {
+      "meteo.csv": "jour,temperature,pluie\n1,12,0\n2,14,3\n3,11,12\n4,9,20\n5,13,0\n6,16,0\n"
+     },
+     "controles": [
+      [
+       "g is not None and g['courbes'] >= 1",
+       "Aucune courbe n'est tracée. Utilise `plt.plot(...)`."
+      ],
+      [
+       "g['x'] == [1.0, 2.0, 3.0, 4.0, 5.0, 6.0] and g['y'] == [0.0, 3.0, 12.0, 20.0, 0.0, 0.0]",
+       "La courbe ne passe pas par les bons points. Dans `plt.plot(a, b)`, `a` est l'axe horizontal et `b` l'axe vertical."
+      ],
+      [
+       "g['titre'] != ''",
+       "Le graphique n'a pas de titre. Utilise `plt.title(...)`, avec des parenthèses."
+      ],
+      [
+       "g['nom_x'] != '' and g['nom_y'] != ''",
+       "Il manque le nom d'un axe. Utilise `plt.xlabel(...)` et `plt.ylabel(...)`."
+      ],
+      [
+       "cree('pluie.png')",
+       "L'image `pluie.png` n'a pas été enregistrée. Utilise `plt.savefig(...)` avec ce nom exact."
+      ],
+      [
+       "regraphe('meteo.csv', 'jour,temperature,pluie\\n1,10,5\\n2,20,0\\n3,15,0\\n4,7,1\\n')['y'] == [5.0, 0.0, 0.0, 1.0]",
+       "Correct avec ce fichier, mais faux si son contenu change. Trace les colonnes du tableau, sans recopier les valeurs."
+      ]
+     ],
+     "indices": [],
+     "solution": "import pandas as pd\nimport matplotlib.pyplot as plt\n\ndf = pd.read_csv(\"meteo.csv\")\n\nplt.plot(df[\"jour\"], df[\"pluie\"])\nplt.title(\"Pluie sur six jours\")\nplt.xlabel(\"Jour\")\nplt.ylabel(\"Pluie (mm)\")\nplt.savefig(\"pluie.png\")",
+     "visuel": "Une courbe de six points, enregistrée sous `pluie.png`."
+    }
+   ]
   }
  },
  "defis": {
@@ -4224,6 +5471,51 @@
    ],
    "indices": [],
    "solution": "mesures = [12, -999, 15, 9, -999]\nvalides = []\nfor m in mesures:\n    if m != -999:\n        valides.append(m)\nprint(len(mesures) - len(valides))\nprint(valides)\nprint(sum(valides) / len(valides))"
+  },
+  "5": {
+   "titre": "Nettoyer puis tracer",
+   "consigne": "Dans ce fichier, -999 signale une mesure ratée. Affiche le nombre de mesures ratées, puis la moyenne des mesures valides. Trace ensuite les mesures valides en fonction de l'heure, avec un titre et des axes nommés.",
+   "code": "",
+   "attendu": [
+    "2",
+    "13.5"
+   ],
+   "fichiers": {
+    "debits.csv": "heure,debit\n0,12\n1,-999\n2,15\n3,9\n4,-999\n5,18\n"
+   },
+   "controles": [
+    [
+     "lignes == ['2', '13.5']",
+     "L'affichage ne correspond pas à ce qui est demandé."
+    ],
+    [
+     "g is not None and g['courbes'] >= 1",
+     "Aucune courbe n'est tracée. Utilise `plt.plot(...)`."
+    ],
+    [
+     "g['x'] == [0.0, 2.0, 3.0, 5.0] and g['y'] == [12.0, 15.0, 9.0, 18.0]",
+     "La courbe ne passe pas par les bons points. Dans `plt.plot(a, b)`, `a` est l'axe horizontal et `b` l'axe vertical."
+    ],
+    [
+     "g['titre'] != ''",
+     "Le graphique n'a pas de titre. Utilise `plt.title(...)`, avec des parenthèses."
+    ],
+    [
+     "g['nom_x'] != '' and g['nom_y'] != ''",
+     "Il manque le nom d'un axe. Utilise `plt.xlabel(...)` et `plt.ylabel(...)`."
+    ],
+    [
+     "regraphe('debits.csv', 'heure,debit\\n0,4\\n1,6\\n2,-999\\n')['y'] == [4.0, 6.0]",
+     "Correct avec ce fichier, mais faux si son contenu change. Trace les colonnes du tableau, sans recopier les valeurs."
+    ],
+    [
+     "rejouer_fichier('debits.csv', 'heure,debit\\n0,4\\n1,6\\n2,-999\\n') == ['1', '5.0']",
+     "Correct avec ce fichier, mais faux si son contenu change. Calcule les résultats à partir du fichier, sans les écrire à la main."
+    ]
+   ],
+   "indices": [],
+   "solution": "import pandas as pd\nimport matplotlib.pyplot as plt\n\ndf = pd.read_csv(\"debits.csv\")\nvalides = df[df[\"debit\"] != -999]\nprint(len(df) - len(valides))\nprint(valides[\"debit\"].mean())\nplt.plot(valides[\"heure\"], valides[\"debit\"])\nplt.title(\"Débit mesuré\")\nplt.xlabel(\"Heure\")\nplt.ylabel(\"Débit (L/s)\")",
+   "visuel": "Et une courbe des quatre mesures valides."
   }
  },
  "memos": {
@@ -4401,8 +5693,16 @@
     "Un bloc exécuté plusieurs fois"
    ],
    [
+    "Chemin",
+    "L'adresse d'un fichier, dossiers compris"
+   ],
+   [
     "Condition",
     "Une question dont la réponse est `True` ou `False`"
+   ],
+   [
+    "CSV",
+    "Un tableau enregistré en texte, une ligne par rangée"
    ],
    [
     "Exécuter",
@@ -4429,12 +5729,78 @@
     "Les règles d'écriture de Python"
    ],
    [
+    "Tableau",
+    "Des lignes et des colonnes nommées, rangées dans `df`"
+   ],
+   [
     "Type",
     "La nature d'une valeur : texte, entier, liste..."
    ],
    [
     "Variable",
     "Un nom qui désigne une valeur"
+   ]
+  ],
+  "5": [
+   [
+    "texte = open(\"a.txt\").read()",
+    "Lit tout un fichier"
+   ],
+   [
+    "texte.splitlines()",
+    "Liste des lignes"
+   ],
+   [
+    "import pandas as pd",
+    "Charge pandas"
+   ],
+   [
+    "df = pd.read_csv(\"a.csv\")",
+    "Lit un tableau"
+   ],
+   [
+    "pd.read_csv(\"a.csv\", sep=\";\")",
+    "CSV à points-virgules"
+   ],
+   [
+    "df[\"prix\"]",
+    "Une colonne"
+   ],
+   [
+    "len(df)",
+    "Nombre de lignes"
+   ],
+   [
+    "df[\"prix\"].mean()",
+    "Moyenne. Aussi `min`, `max`, `sum`"
+   ],
+   [
+    "round(x, 1)",
+    "Un chiffre après la virgule"
+   ],
+   [
+    "df[df[\"prix\"] > 5]",
+    "Garde les lignes où c'est vrai"
+   ],
+   [
+    "import matplotlib.pyplot as plt",
+    "Charge l'outil de dessin"
+   ],
+   [
+    "plt.plot(x, y)",
+    "Courbe : horizontal, vertical"
+   ],
+   [
+    "plt.bar(noms, y)",
+    "Barres"
+   ],
+   [
+    "plt.title(\"Titre\")",
+    "Titre. Aussi `xlabel`, `ylabel`"
+   ],
+   [
+    "plt.savefig(\"a.png\")",
+    "Enregistre, en dernier"
    ]
   ]
  },
@@ -4482,6 +5848,18 @@
   {"id": "m4-l4-f1", "lecon": "m4-l4", "consigne": "Affiche les deux premiers éléments de la liste `t`, avec une tranche.", "reponses": ["print(t[:2])", "print(t[0:2])"]},
   {"id": "m4-l4-f2", "lecon": "m4-l4", "consigne": "Affiche la moyenne des nombres de la liste `t`.", "reponses": ["print(sum(t) / len(t))"]},
   {"id": "m4-l4-f3", "lecon": "m4-l4", "consigne": "Affiche une copie triée de la liste `t`, sans modifier `t`.", "reponses": ["print(sorted(t))"]},
-  {"id": "m4-l4-f4", "lecon": "m4-l4", "consigne": "Affiche l'écart entre le plus grand et le plus petit nombre de la liste `t`.", "reponses": ["print(max(t) - min(t))"]}
+  {"id": "m4-l4-f4", "lecon": "m4-l4", "consigne": "Affiche l'écart entre le plus grand et le plus petit nombre de la liste `t`.", "reponses": ["print(max(t) - min(t))"]},
+  {"id": "m5-l1-f1", "lecon": "m5-l1", "consigne": "Lis tout le fichier `notes.txt` et range son contenu dans `texte`.", "reponses": ["texte = open(\"notes.txt\").read()"]},
+  {"id": "m5-l1-f2", "lecon": "m5-l1", "consigne": "Découpe `texte` en lignes et range la liste dans `lignes`.", "reponses": ["lignes = texte.splitlines()"]},
+  {"id": "m5-l2-f1", "lecon": "m5-l2", "consigne": "Importe `pandas` sous son nom court habituel.", "reponses": ["import pandas as pd"]},
+  {"id": "m5-l2-f2", "lecon": "m5-l2", "consigne": "Lis `meteo.csv`, séparé par des virgules, et range le tableau dans `df`.", "reponses": ["df = pd.read_csv(\"meteo.csv\")"]},
+  {"id": "m5-l2-f3", "lecon": "m5-l2", "consigne": "Lis `forages.csv`, séparé par des points-virgules, et range le tableau dans `df`.", "reponses": ["df = pd.read_csv(\"forages.csv\", sep=\";\")"]},
+  {"id": "m5-l3-f1", "lecon": "m5-l3", "consigne": "Affiche la moyenne de la colonne `pluie` du tableau `df`.", "reponses": ["print(df[\"pluie\"].mean())"]},
+  {"id": "m5-l3-f2", "lecon": "m5-l3", "consigne": "Range dans `humides` les lignes de `df` où la colonne `pluie` dépasse 0.", "reponses": ["humides = df[df[\"pluie\"] > 0]"]},
+  {"id": "m5-l3-f3", "lecon": "m5-l3", "consigne": "Affiche la plus grande valeur de la colonne `pluie` du tableau `df`.", "reponses": ["print(df[\"pluie\"].max())"]},
+  {"id": "m5-l4-f1", "lecon": "m5-l4", "consigne": "Importe l'outil de dessin de `matplotlib` sous son nom court habituel.", "reponses": ["import matplotlib.pyplot as plt", "from matplotlib import pyplot as plt"]},
+  {"id": "m5-l4-f2", "lecon": "m5-l4", "consigne": "Trace la colonne `pluie` de `df` en fonction de la colonne `jour`.", "reponses": ["plt.plot(df[\"jour\"], df[\"pluie\"])"]},
+  {"id": "m5-l4-f3", "lecon": "m5-l4", "consigne": "Donne au graphique le titre `Pluie`.", "reponses": ["plt.title(\"Pluie\")"]},
+  {"id": "m5-l4-f4", "lecon": "m5-l4", "consigne": "Enregistre le graphique sous le nom `pluie.png`.", "reponses": ["plt.savefig(\"pluie.png\")"]}
  ]
 }

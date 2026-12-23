@@ -170,6 +170,7 @@ function fusionner(b) {
     const x = b.lecons[l.id]; if (!x) continue;
     const s = suivi(l.id);
     s.cours ||= !!x.cours;
+    if (x.ordi) s.ordi = true;
     if (String(x.bilan || "").length > s.bilan.length) s.bilan = String(x.bilan);
     for (const i in x.qcm || {}) if (!s.qcm[i]?.juste) s.qcm[i] = {juste: !!x.qcm[i].juste, essais: +x.qcm[i].essais || 0};
     for (const k of ["reparer", "ecrire"]) if (x.ex?.[k]) fusionnerExo(suiviEx(l.id, k), x.ex[k]);
@@ -191,17 +192,18 @@ function fusionner(b) {
 
 /* ---------- Python ---------- */
 const py = {
-  etat: "charge", debut: 0, w: null, enCours: null, suivre: () => {},
+  etat: "charge", outils: false, debut: 0, w: null, enCours: null, suivre: () => {},
   demarrer() {
     this.w?.terminate();
     const url = URL.createObjectURL(new Blob([$("#worker-js").textContent], {type: "text/javascript"}));
     const w = this.w = new Worker(url);
-    this.debut = Date.now(); this.passer("charge");
+    this.outils = false; this.debut = Date.now(); this.passer("charge");
     w.onmessage = ({data: m}) => {
       if (w !== this.w) return;
       if (m.type === "pret") this.passer("pret");
       else if (m.type === "echec") this.passer("echec");
       else if (m.type === "sortie") this.enCours?.sortie(m.texte);
+      else if (m.type === "outils") { this.outils = true; this.chrono(); }
       else if (m.type === "fin") this.finir(m.res);
     };
     w.onerror = () => { if (w === this.w) this.passer("echec"); };
@@ -210,11 +212,16 @@ const py = {
   passer(e) { this.etat = e; this.suivre(); },
   finir(res) { const c = this.enCours; if (!c) return; clearTimeout(c.t); this.enCours = null; if (this.etat === "occupe") this.passer("pret"); c.ok(res); },
   arreter(cause) { this.finir({interrompu: cause}); this.demarrer(); },
-  lancer(code, controles, sortie) {
+  chrono() { const c = this.enCours; if (c) c.t = setTimeout(() => this.arreter("temps"), DELAI); },
+  // pandas et matplotlib ne se chargent que si le code en a besoin, et une seule fois.
+  aCharger(code) { return !this.outils && /\b(pandas|matplotlib|numpy)\b/.test(code); },
+  lancer(code, controles, sortie, fichiers) {
     return new Promise(ok => {
-      this.enCours = {ok, sortie, t: setTimeout(() => this.arreter("temps"), DELAI)};
+      const outils = this.aCharger(code);
+      this.enCours = {ok, sortie};
+      if (!outils) this.chrono();
       this.passer("occupe");
-      this.w.postMessage({type: "run", code, controles});
+      this.w.postMessage({type: "run", code, controles, fichiers, outils});
     });
   }
 };
@@ -272,8 +279,15 @@ function decaler(t, sens) {
   if (a === b) { const p = Math.max(d, a - (bloc.length - neuf.length)); t.setSelectionRange(p, p); } else t.setSelectionRange(d, d + neuf.length);
 }
 
+/* ---------- Fichiers et graphiques ---------- */
+const ATTENTE = "Chargement des outils de données. La première fois, cela peut prendre une minute.";
+const voirFichiers = f => Object.entries(f || {}).map(([nom, texte]) => el("div", {class: "sortie"}, el("span", {}, `Fichier ${nom}`), el("pre", {}, texte.trimEnd()),
+  el("button", {class: "lien", onclick: () => telecharger(nom, texte, "text/csv")}, "Enregistrer ce fichier")));
+const resultatAttendu = x => [x.attendu.length > 0 && sortie(x.attendu), x.visuel && el("p", {}, fmt(x.visuel))];
+const image = r => r.image && el("img", {class: "graphe", alt: "Graphique dessiné par ton programme", src: "data:image/png;base64," + r.image});
+
 /* ---------- Atelier ---------- */
-function atelier({code, depart, surChange, exercice, surResultat, predire, unique, apres}) {
+function atelier({code, depart, surChange, exercice, fichiers, surResultat, predire, unique, apres}) {
   let aPredire = !!predire, fige = false;
   const res = el("div", {class: "res", "aria-live": "polite"});
   const accueil = () => res.replaceChildren(el("p", {class: "doux"}, unique ? "Exécute autant que tu veux. Une seule validation compte : vérifie avant." : exercice ? "Exécute pour essayer autant que tu veux. Valide quand tu penses avoir juste." : "Le résultat s'affichera ici. Appuie sur Exécuter."));
@@ -293,8 +307,10 @@ function atelier({code, depart, surChange, exercice, surResultat, predire, uniqu
     if (aPredire && ed.t.value === depart) return demanderPrediction();
     const source = ed.t.value, pre = el("pre");
     ed.marquer(null); ed.t.blur();
-    res.replaceChildren(pre);
-    const r = await py.lancer(source, valider ? exercice.controles : null, t => pre.textContent += t);
+    const attente = py.aCharger(source) && el("p", {class: "doux"}, ATTENTE);
+    res.replaceChildren(...[attente, pre].filter(Boolean));
+    const r = await py.lancer(source, valider ? exercice.controles : null, t => pre.textContent += t, fichiers || exercice?.fichiers);
+    if (attente) attente.remove();
     if (r.interrompu) {
       res.append(el("p", {class: "retour non"}, r.interrompu === "stop" ? "Arrêté. Python redémarre." : "Arrêté après 5 secondes : une boucle ne se termine sans doute jamais. Python redémarre, ton code est conservé."));
     } else if (r.erreur) {
@@ -306,12 +322,13 @@ function atelier({code, depart, surChange, exercice, surResultat, predire, uniqu
     } else if (valider) {
       const c = r.controle;
       if (!c.reussi) {
-        res.replaceChildren(el("div", {class: "retour non"}, el("p", {class: "tete"}, "Pas encore"), el("p", {}, fmt(c.message))), comparer("Attendu", exercice.attendu.join("\n"), "Ton programme affiche", r.sortie));
+        res.replaceChildren(el("div", {class: "retour non"}, el("p", {class: "tete"}, "Pas encore"), el("p", {}, fmt(c.message))), ...(exercice.attendu.length ? [comparer("Attendu", exercice.attendu.join("\n"), "Ton programme affiche", r.sortie)] : []));
       }
     } else if (prediction != null && prediction.trim()) {
       const ok = memeTexte(prediction, r.sortie);
       res.replaceChildren(el("div", {class: "retour " + (ok ? "ok" : "non")}, el("p", {class: "tete"}, ok ? "Bien prédit" : "Il y a un écart"), el("p", {}, ok ? "Tu lis ce code comme Python." : "Cherche pourquoi la ligne surlignée diffère avant de continuer.")), comparer("Ta prédiction", prediction, "Python affiche", r.sortie));
-    } else if (!r.sortie) res.replaceChildren(el("p", {class: "doux"}, "Le code s'est exécuté sans rien afficher. Il manque peut-être un print()."));
+    } else if (!r.sortie && !r.image) res.replaceChildren(el("p", {class: "doux"}, "Le code s'est exécuté sans rien afficher. Il manque peut-être un print()."));
+    if (r.image) res.append(image(r));
     if (valider) { if (unique && !r.erreur && !r.interrompu) fige = true; surResultat(!!r.controle?.reussi, source, res, r); py.suivre(); }
     if (apres && !r.erreur && !r.interrompu) res.append(el("div", {}, apres()));
     res.scrollTop = 0;
@@ -408,7 +425,7 @@ function ecranAccueil() {
     nouv && !j.nouv && el("p", {class: "ensuite"}, "Ensuite : ", el("button", {onclick: nouv.aller}, nom))];
   else if (nouv && !j.nouv) une = [el("p", {}, j.rev ? "Séance du jour, étape 2 sur 2" : "Séance du jour"), el("h2", {}, nom), el("p", {}, `${genre}, ${nouv.duree}`), bPrincipal(nouv.commence ? "Reprendre" : "Commencer", nouv.aller)];
   else if (nouv) une = [el("p", {}, "Séance du jour"), el("h2", {}, "C'est fait pour aujourd'hui"), el("p", {}, "Reviens demain : c'est la régularité qui compte."), el("p", {class: "ensuite"}, "Envie de continuer ? ", el("button", {onclick: nouv.aller}, nom))];
-  else une = [el("p", {}, "Parcours terminé"), el("h2", {}, "Les quatre modules sont validés"), el("p", {}, "Garde le rythme avec les révisions en attendant la suite.")];
+  else une = [el("p", {}, "Parcours terminé"), el("h2", {}, "À toi : ton propre script"), el("p", {}, "Choisis un CSV qui t'intéresse. Sur ton ordinateur, écris un programme qui le lit, calcule et trace un graphique, puis mets-le sur GitHub.")];
   const courant = MODULES.find(m => !controleReussi(m.n))?.n;
   let ici = false;
   const rang = (motif, couleur, h, titre, detail, action) => {
@@ -497,7 +514,7 @@ function panneauExo({but, titre, x, m, intro, sansAide, bravo, suite, surReussit
     }});
   const d = double(el("div", {class: "texte"}, but, el("h2", {}, titre), intro && el("p", {class: "doux"}, intro), el("p", {}, fmt(x.consigne)),
     x.etapes && el("ol", {class: "etapes-projet"}, x.etapes.map(t => el("li", {}, fmt(t)))),
-    el("h3", {}, "Résultat attendu"), sortie(x.attendu), el("h3", {}, sansAide ? "Pas d'indice" : "Si tu bloques"), aide), at);
+    voirFichiers(x.fichiers), el("h3", {}, "Résultat attendu"), resultatAttendu(x), el("h3", {}, sansAide ? "Pas d'indice" : "Si tu bloques"), aide), at);
   return d;
 }
 const ecranExo = (titre, memo, o) => app.replaceChildren(haut(titre, memo), el("main", {class: "corps"}, panneauExo(o)));
@@ -517,8 +534,8 @@ function ecranLecon(l, etape) {
   const but = el("p", {class: "but"}, el("strong", {}, `Étape ${idx + 1} sur 5. `), BUTS[etape]);
   if (etape === "cours") {
     const versQcm = cls => el("button", {class: "btn " + cls, onclick: () => { s.cours = true; sauver(); suite(); }}, "Passer au QCM");
-    const at = atelier({code: l.exemple, depart: l.exemple, predire: true, surChange() {}, apres: () => versQcm("fort vers-code")});
-    corps = double(el("div", {class: "texte"}, but, el("h2", {}, l.titre), el("p", {class: "essentiel"}, fmt(l.essentiel)), anatomie(l.anatomie),
+    const at = atelier({code: l.exemple, depart: l.exemple, fichiers: l.fichiers, predire: !l.visuel, surChange() {}, apres: () => versQcm("fort vers-code")});
+    corps = double(el("div", {class: "texte"}, but, el("h2", {}, l.titre), el("p", {class: "essentiel"}, fmt(l.essentiel)), anatomie(l.anatomie), voirFichiers(l.fichiers),
       l.notion.map((p, i) => el("section", {class: "point"}, el("h3", {}, l.titres[i]), el("p", {class: /`[^`]{10,}`/.test(p) ? "code-long" : null}, fmt(p)))),
       el("section", {class: "essai"}, el("h3", {}, "À toi d'essayer"), el("p", {class: /`[^`]{10,}`/.test(l.essai) ? "code-long" : null}, fmt(l.essai))),
       el("div", {class: "pied"}, versQcm("fort-pc"))), at, "texte", "Cours", "Essayer le code");
@@ -556,7 +573,7 @@ function ecranLecon(l, etape) {
       but, el("h2", {}, reste.length ? "Bilan" : "Leçon terminée"),
       reste.length ? el("p", {class: "retour non"}, `Il te reste : ${reste.join(", ")}.`) : el("p", {class: "doux"}, "Ses questions reviendront demain, puis de plus en plus rarement."),
       el("div", {class: "retenir"}, el("h3", {}, "À retenir"), el("p", {}, fmt(l.retenir))),
-      el("h3", {}, "Explique avec tes mots"), el("p", {}, fmt(l.oral.question)), t, el("div", {}, b), modele,
+      el("h3", {}, "Explique avec tes mots"), el("p", {}, fmt(l.oral.question)), t, el("div", {}, b), modele, l.ordi && surOrdinateur(l, s),
       !reste.length && aFaire.length && el("div", {class: "indice"}, el("p", {style: "margin-bottom:8px"}, fragile(l) ? "Un exercice t'a résisté. Refais-en un du même genre tant que c'est frais." : "Envie de t'entraîner encore sur cette notion ?"),
         el("button", {class: fragile(l) ? "btn fort" : "btn", onclick: () => aller(`#/renfort/${aFaire[0].id}`)}, `Renfort : ${aFaire[0].titre}`)),
       el("div", {}, bAccueil())));
@@ -566,6 +583,13 @@ function ecranLecon(l, etape) {
       suite: () => bSuite(etape === "reparer" ? "Écrire mon propre code" : "Terminer la leçon")});
   }
   app.replaceChildren(haut(l.titre, l.module), nav, el("main", {class: "corps"}, corps));
+}
+// Module 5 : chaque leçon se termine par le même travail, hors de l'appli.
+function surOrdinateur(l, s) {
+  const b = el("button", {class: "btn", "aria-pressed": s.ordi, onclick: () => { s.ordi = !s.ordi; sauver(); maj(); }}), maj = () => { b.textContent = s.ordi ? "Fait sur mon ordinateur ✓" : "Je l'ai fait sur mon ordinateur"; b.setAttribute("aria-pressed", !!s.ordi); };
+  maj();
+  return el("section", {class: "retenir ordi"}, el("h3", {}, "Sur ton ordinateur : " + l.ordi.titre), el("p", {}, fmt(l.ordi.but)), el("ol", {class: "etapes-projet"}, l.ordi.etapes.map(t => el("li", {}, fmt(t)))),
+    voirFichiers(l.ordi.fichiers), l.ordi.code && [extrait(l.ordi.code), el("button", {class: "lien", onclick: () => telecharger(l.ordi.nom, l.ordi.code, "text/x-python")}, `Enregistrer ${l.ordi.nom}`)], el("div", {}, b));
 }
 function ecranRenfort(x) {
   const m = suiviExo(x.id);
@@ -707,19 +731,20 @@ function ecranOrdre() {
   async function verifier() {
     if (py.etat === "echec") return py.demarrer();
     if (py.etat !== "pret" || dispo.length) return;
-    const r = await py.lancer(prog.map(p => "    ".repeat(p.d) + p.t).join("\n"), x.controles, () => {});
+    if (py.aCharger(x.solution)) res.replaceChildren(el("p", {class: "doux"}, ATTENTE));
+    const r = await py.lancer(prog.map(p => "    ".repeat(p.d) + p.t).join("\n"), x.controles, () => {}, x.fichiers);
     if (r.controle?.reussi) {
       fini = true; const m = suiviExo("ordre-" + id); m.reussi = true; m.maj = Date.now(); noterJour("actif"); dessiner();
-      return res.replaceChildren(el("div", {class: "retour ok"}, el("p", {class: "tete"}, "Dans le bon ordre"), el("p", {}, "Explique à voix haute pourquoi chaque ligne est à sa place."), el("div", {class: "outils"}, el("button", {class: "btn fort", onclick: ecranOrdre}, "Un autre programme"), bAccueil())));
+      return res.replaceChildren(el("div", {class: "retour ok"}, el("p", {class: "tete"}, "Dans le bon ordre"), el("p", {}, "Explique à voix haute pourquoi chaque ligne est à sa place."), image(r), el("div", {class: "outils"}, el("button", {class: "btn fort", onclick: ecranOrdre}, "Un autre programme"), bAccueil())));
     }
     rates++;
     res.replaceChildren(el("div", {class: "retour non"}, el("p", {class: "tete"}, "Pas encore"),
       el("p", {}, r.interrompu ? "Le programme ne s'arrête pas : une ligne de la boucle est mal placée ou mal décalée." : r.erreur ? [r.erreur.ligne && `Ligne ${r.erreur.ligne} : `, fmt(r.erreur.aide)] : "Le programme s'exécute, mais le résultat n'est pas bon dans tous les cas. Vérifie l'ordre et les décalages."),
       rates >= 3 && el("details", {}, el("summary", {}, "Voir un ordre qui marche"), extrait(lignesUtiles(x.solution).join("\n")))),
-      ...(r.erreur || r.interrompu ? [] : [comparer("Attendu", x.attendu.join("\n"), "Ton programme affiche", r.sortie)]));
+      ...(r.erreur || r.interrompu || !x.attendu.length ? [] : [comparer("Attendu", x.attendu.join("\n"), "Ton programme affiche", r.sortie)]));
     res.scrollIntoView({block: "nearest"});
   }
-  page("Remettre en ordre", el("p", {class: "doux"}, l.titre), el("p", {}, fmt(x.consigne)), sortie(x.attendu), el("h3", {}, "Ton programme"), zProg, outils, titreDispo, zDispo, el("div", {}, bVer), res);
+  page("Remettre en ordre", el("p", {class: "doux"}, l.titre), el("p", {}, fmt(x.consigne)), voirFichiers(x.fichiers), resultatAttendu(x), el("h3", {}, "Ton programme"), zProg, outils, titreDispo, zDispo, el("div", {}, bVer), res);
   py.suivre = majBouton; dessiner();
 }
 
@@ -756,7 +781,7 @@ function ecranControle(n) {
       const ok = memeTexte(t.value, x.attendu.join("\n")); repondre(ok); t.disabled = true; b.remove();
       suite.replaceChildren(el("p", {class: "retour " + (ok ? "ok" : "non"), style: "margin-bottom:12px"}, ok ? "Exact." : "Non. Python affiche :"), !ok && el("div", {style: "margin-bottom:12px"}, sortie(x.attendu)) || "", bSuiv());
     }}, "Valider ma réponse");
-    return page(titre, el("h2", {}, "Qu'affiche ce code ?"), extrait(x.code), t, el("div", {}, b), suite);
+    return page(titre, el("h2", {}, "Qu'affiche ce code ?"), voirFichiers(x.fichiers), extrait(x.code), t, el("div", {}, b), suite);
   }
   const at = atelier({code: c.cours.code ?? x.code, depart: x.code, exercice: x, unique: true, surChange: v => { c.cours.code = v; sauver(); },
     surResultat(ok, source, res, r) {
@@ -764,7 +789,7 @@ function ecranControle(n) {
       delete c.cours.code; repondre(ok);
       res.prepend(el("div", {class: "retour " + (ok ? "ok" : "non")}, el("p", {style: "margin-bottom:10px"}, ok ? "Juste." : "Raté pour cette fois."), bSuiv()));
     }});
-  app.replaceChildren(haut(titre), el("main", {class: "corps"}, double(el("div", {class: "texte"}, el("h2", {}, "Écris le programme"), el("p", {}, fmt(x.consigne)), el("h3", {}, "Résultat attendu"), sortie(x.attendu)), at)));
+  app.replaceChildren(haut(titre), el("main", {class: "corps"}, double(el("div", {class: "texte"}, el("h2", {}, "Écris le programme"), el("p", {}, fmt(x.consigne)), voirFichiers(x.fichiers), el("h3", {}, "Résultat attendu"), resultatAttendu(x)), at)));
 }
 
 function ecranCarnet() {
