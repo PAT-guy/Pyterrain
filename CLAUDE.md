@@ -23,9 +23,9 @@ les sources ont été reconstituées à partir de la V0.4.
 - `src/page.html` : squelette, avec des marqueurs comme `{{STYLE}}`.
 - `src/style.css` : mise en page. `src/theme.css` : thème « éditeur de code », chargé après, avec les réglages d'affichage (thème clair, taille, colonnes).
   Toute taille de texte en pixels s'écrit `calc(16px*var(--t))`, sinon le réglage de taille ne l'atteint pas.
-- `src/contenu.json` : 16 leçons, exercices, projets, contrôles, défis, mémos, 44 cartes à écrire (`fiches`).
+- `src/contenu.json` : 20 leçons, exercices, projets, contrôles, défis, mémos, 56 cartes à écrire (`fiches`).
 - `src/moteur.py` : exécute le code de l'élève, le contrôle et explique les erreurs.
-- `src/worker.js` : charge Pyodide 0.29.4 depuis jsDelivr, à part de la page.
+- `src/worker.js` : charge Pyodide 0.29.4 depuis jsDelivr, à part de la page. `pandas` et `matplotlib` ne sont chargés que si le code les utilise, avant le chronomètre de 5 secondes.
 - `src/app.js` : écrans, progression, révision espacée.
 - `version.json` : généré. La page en ligne le lit pour proposer de recharger quand une version plus récente est publiée.
 - `src/logo.svg` : logo et icône d'onglet.
@@ -35,21 +35,22 @@ les sources ont été reconstituées à partir de la V0.4.
 Trois modes sur l'accueil, limités aux leçons terminées : Express (QCM), Cartes à écrire, Remettre en ordre.
 Les cartes suivent les intervalles 1, 2, 4, 8, 16 jours sous la clé `fiche/<id>` : ne pas renommer un identifiant.
 S'entraîner en avance ne repousse pas une carte, se tromper la ramène au lendemain.
-Pas de score, de niveaux ni de nouveaux modes avant le module 5.
+Pas de score ni de nouveaux modes pour l'instant.
 
 ## Tests
 
+    python3 -m pip install pandas matplotlib
     python3 tests/test_rapide.py
     npm install --no-save playwright pyodide@0.29.4
     node tests/test_navigateur.js
 
-Le second (environ une minute, ou une partie seule avec `parcours`, `affichage` ou `entrainement`, `maj` en argument) utilise le vrai Pyodide, mais servi en local et non par jsDelivr.
+Le second (environ une minute, ou une partie seule avec `parcours`, `affichage` ou `entrainement`, `donnees`, `maj` en argument) utilise le vrai Pyodide, mais servi en local et non par jsDelivr.
+Les parties `parcours`, `entrainement` et `donnees` ont besoin des fichiers `.whl` de `pandas`, `matplotlib` et leurs dépendances dans le dossier de Pyodide : les prendre dans `pyodide-0.29.4.tar.bz2`, publié sur le GitHub de Pyodide (400 Mo).
 Si Playwright est déjà installé, n'installer que Pyodide, ou indiquer son dossier avec `PYODIDE=`.
 
 ## Plan validé le 23 décembre 2026
 
-Priorité : un module 5, « Du fichier au graphique », à construire quand l'utilisateur aura terminé
-le module 2, et au plus tard le 15 janvier 2027. D'ici là, seulement des corrections de bugs.
+Priorité : le module 5, « Du fichier au graphique ». Construit en avance dans la V0.9, à la demande de l'utilisateur.
 
 1. Sortir de l'appli : fichier, dossier, chemin ; installer Python et lancer un `.py`.
 2. Lire un CSV : `read_csv`, choisir une colonne.
@@ -58,11 +59,12 @@ le module 2, et au plus tard le 15 janvier 2027. D'ici là, seulement des correc
 
 Chaque leçon finit par un exercice sur l'ordinateur. Le projet final se fait hors de l'appli et va sur GitHub.
 Cinq ou six commandes de `pandas` et `matplotlib`, pas un cours complet.
-Technique : charger ces bibliothèques avant le chronomètre de 5 secondes, et savoir afficher une image.
+Technique : un exercice peut avoir `fichiers` (nom et contenu) et `visuel` (graphique attendu, décrit). Contrôles disponibles : `g` (graphique), `cree(nom)`, `rejouer_fichier(nom, contenu)`, `regraphe(nom, contenu)`.
 Calendrier : module 5 du 15 janvier au 5 février, puis script personnel jusqu'au 28 février.
 Refusé pour l'instant : badges, comptes, synchronisation, nouveau design, exercices en plus sur les modules 1 à 4.
 
 ## Reste à faire
 
+- Suite proposée après février, pas validée : fonctions, dictionnaires et données sales, puis SQL comme deuxième langage.
 - Demandé le 23 décembre 2026, pas commencé : version anglaise complète (leçons, exercices, erreurs, menus).
 - Jamais testé : vrai téléphone, Safari, Firefox.

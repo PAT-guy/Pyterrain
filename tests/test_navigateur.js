@@ -31,7 +31,7 @@ async function parcours(b, m, options) {
   await c.route("https://cdn.jsdelivr.net/**", r => {
     if (panne) return r.abort();
     const n = r.request().url().split("/full/")[1];
-    return r.fulfill({body: fs.readFileSync(path.join(P, n)), contentType: TYPES[path.extname(n)], headers: {"access-control-allow-origin": "*"}});
+    return r.fulfill({body: fs.readFileSync(path.join(P, n)), contentType: TYPES[path.extname(n)] || "application/octet-stream", headers: {"access-control-allow-origin": "*"}});
   });
   await c.route(SITE + "**", r => r.fulfill({body: fs.readFileSync(path.join(R, "index.html")), contentType: "text/html; charset=utf-8"}));
   const p = await c.newPage(); p.setDefaultTimeout(15000);
@@ -48,7 +48,7 @@ async function parcours(b, m, options) {
   for (const l of D.lecons) {
     await va(l.id + "/cours"); await p.locator("h1", {hasText: l.titre}).waitFor(); await pret();
     if (l.id === "m2-l3") await visuel("cours");
-    await versCode(); await clic(/^Exécuter/); await clic("Exécuter sans prédire"); await p.locator(".res pre").first().waitFor(); await pret();
+    await versCode(); await clic(/^Exécuter/); if (!l.visuel) await clic("Exécuter sans prédire"); await p.locator(l.visuel ? ".res .graphe" : ".res pre").first().waitFor({timeout: 40000}); await pret();
     if (m === "tel") await p.locator(".onglets button").first().click();
     await clic("Passer au QCM");
     for (const [i, q] of l.qcm.entries()) await p.locator("section.q").nth(i).locator(".opt").nth(q.bonne).click();
@@ -57,9 +57,10 @@ async function parcours(b, m, options) {
     await clic("Écrire mon propre code"); await p.locator("h2", {hasText: "À toi d'écrire"}).waitFor(); await reussir(l.ecrire);
     if (l.id === "m2-l3") await visuel("reussi");
     await clic("Terminer la leçon"); await p.locator("h2", {hasText: "Leçon terminée"}).waitFor();
+    if (l.id === "m5-l1") await visuel("ordinateur");
   }
   await visuel("bilan");
-  dire(m, "16 leçons terminées", await p.evaluate(() => LECONS.every(finie)));
+  dire(m, `${D.lecons.length} leçons terminées`, await p.evaluate(() => LECONS.every(finie)));
   for (const n in D.projets) {
     await va("projet/" + n); await p.locator("h2", {hasText: D.projets[n].titre}).waitFor(); await reussir(D.projets[n]);
     await va("defi/" + n); await p.locator("h2", {hasText: D.defis[n].titre}).waitFor(); await reussir(D.defis[n]);
@@ -119,7 +120,7 @@ async function affichage(b, m, options) {
   for (const theme of ["clair", "sombre"]) for (const taille of ["petit", "normal", "grand"]) {
     await p.evaluate(a => { etat.affichage = a; appliquerAffichage(); }, {theme, taille, colonnes: "normal"});
     const mauvais = [];
-    for (const h of ["", "m1-l1/cours", "m1-l1/qcm", "m1-l1/reparer", "m1-l1/bilan", "controle/1", "projet/2", "defi/1", "revision", "express", "cartes", "ordre", "carnet", "methode", "libre"]) {
+    for (const h of ["", "m1-l1/cours", "m1-l1/qcm", "m1-l1/reparer", "m1-l1/bilan", "m5-l1/bilan", "m5-l2/cours", "m5-l4/ecrire", "projet/5", "controle/1", "projet/2", "defi/1", "revision", "express", "cartes", "ordre", "carnet", "methode", "libre"]) {
       await p.evaluate(h => { location.hash = "#/" + h; }, h); await p.waitForTimeout(40);
       if (!h) await p.evaluate(() => document.querySelectorAll("details").forEach(d => { d.open = true; }));
       if (m === "tel" && h === "libre") { const x = await p.evaluate(() => parseFloat(getComputedStyle(document.querySelector(".ed textarea")).fontSize)); if (x < 16) mauvais.push("éditeur trop petit"); }
@@ -128,7 +129,7 @@ async function affichage(b, m, options) {
       const r = await p.evaluate(controleVisuel); if (r.length) mauvais.push(h + " : " + r.join(" | "));
       if (["", "m1-l1/cours"].includes(h)) await p.screenshot({path: path.join(CAP, `${m}-${theme}-${taille}-${h ? "cours" : "accueil"}.png`)});
     }
-    dire(m, `15 écrans, thème ${theme}, taille ${taille} ${mauvais.join(" ; ")}`, !mauvais.length);
+    dire(m, `19 écrans, thème ${theme}, taille ${taille} ${mauvais.join(" ; ")}`, !mauvais.length);
   }
   await c.close();
 }
@@ -136,7 +137,7 @@ async function affichage(b, m, options) {
 // S'entraîner : express, cartes à écrire et remise en ordre, avec de vrais clics.
 async function entrainement(b, m, options) {
   const c = await b.newContext(options);
-  await c.route("https://cdn.jsdelivr.net/**", r => { const n = r.request().url().split("/full/")[1]; return r.fulfill({body: fs.readFileSync(path.join(P, n)), contentType: TYPES[path.extname(n)], headers: {"access-control-allow-origin": "*"}}); });
+  await c.route("https://cdn.jsdelivr.net/**", r => { const n = r.request().url().split("/full/")[1]; return r.fulfill({body: fs.readFileSync(path.join(P, n)), contentType: TYPES[path.extname(n)] || "application/octet-stream", headers: {"access-control-allow-origin": "*"}}); });
   await c.route(SITE + "**", r => r.fulfill({body: fs.readFileSync(path.join(R, "index.html")), contentType: "text/html; charset=utf-8"}));
   const p = await c.newPage(); p.setDefaultTimeout(15000); p.on("pageerror", e => dire(m, "erreur JavaScript : " + e.message, false));
   const clic = n => p.getByRole("button", {name: n}).filter({visible: true}).first().click(), va = h => p.evaluate(h => { location.hash = "#/" + h; }, h);
@@ -198,6 +199,31 @@ async function entrainement(b, m, options) {
   await c.close();
 }
 
+// Module 5 : fichiers, pandas, graphiques, et ce qui se passe quand cela tourne mal.
+async function donnees(b, m, options) {
+  const c = await b.newContext({...options, acceptDownloads: true}); let panne = true, lent = 0;
+  await c.route("https://cdn.jsdelivr.net/**", async r => { const n = r.request().url().split("/full/")[1]; if (n.endsWith(".whl") && panne) return r.abort(); if (n.startsWith("pandas") && lent) await new Promise(ok => setTimeout(ok, lent)); return r.fulfill({body: fs.readFileSync(path.join(P, n)), contentType: TYPES[path.extname(n)] || "application/octet-stream", headers: {"access-control-allow-origin": "*"}}); });
+  await c.route(SITE + "**", r => r.fulfill({body: fs.readFileSync(path.join(R, "index.html")), contentType: "text/html; charset=utf-8"}));
+  const p = await c.newPage(); p.setDefaultTimeout(30000); p.on("pageerror", e => dire(m, "erreur JavaScript : " + e.message, false));
+  const clic = n => p.getByRole("button", {name: n}).filter({visible: true}).first().click(), pret = () => p.waitForFunction(() => py.etat === "pret");
+  const visuel = async nom => { const r = await p.evaluate(controleVisuel); dire(m, "visuel " + nom + " " + r.join(" | "), !r.length); await p.screenshot({path: path.join(CAP, `${m}-${nom}.png`)}); };
+  const code = async s => { if (m === "tel") await p.locator(".onglets button", {hasText: "Code"}).click(); await p.locator(".ed textarea").fill(s); await pret(); };
+  await p.goto(SITE); await p.evaluate(m => { etat.mode = m; sauver(); location.hash = "#/m5-l4/ecrire"; }, m); await p.locator("h2", {hasText: "À toi d'écrire"}).waitFor();
+  const x = D.lecons.at(-1).ecrire, ok = p.locator(".res .retour.ok"), non = p.locator(".res .retour.non");
+  await code(x.solution); await clic("Valider"); await p.locator(".res", {hasText: "n'ont pas pu se charger"}).waitFor(); dire(m, "outils bloqués : message clair", true);
+  // Un chargement plus long que les 5 secondes du chronomètre ne doit pas être interrompu.
+  panne = false; lent = 6500; await pret(); await clic("Valider"); await p.locator(".res", {hasText: "Chargement des outils"}).waitFor(); await ok.waitFor(); lent = 0;
+  dire(m, "chargement lent non interrompu, graphique affiché", await p.locator(".graphe").evaluate(i => i.complete && i.naturalWidth > 300)); await p.locator(".graphe").scrollIntoViewIfNeeded(); await visuel("graphique");
+  const t = Date.now(); await code(x.solution + "\n"); await clic("Valider"); await ok.waitFor(); await pret(); dire(m, `validation suivante en ${Date.now() - t} ms`, Date.now() - t < 4000);
+  await code(x.solution.replace(/plt.title.*\n/, "")); await clic("Valider"); await non.waitFor(); dire(m, "titre manquant signalé, image montrée", (await non.textContent()).includes("titre") && await p.locator(".graphe").count() === 1); await visuel("graphique-refuse");
+  await code("import pandas as pd\nwhile True:\n    x = 1"); await clic(/^Exécuter/); await p.locator(".res", {hasText: "Arrêté après 5 secondes"}).waitFor(); await pret();
+  await code(x.solution); await clic("Valider"); await ok.waitFor(); dire(m, "boucle infinie, puis outils rechargés", true);
+  await p.evaluate(() => { location.hash = "#/m5-l2/bilan"; }); await p.locator(".ordi").waitFor();
+  for (const [i, nom] of ["meteo.csv", "tableau.py"].entries()) { const [f] = await Promise.all([p.waitForEvent("download"), clic(i ? "Enregistrer tableau.py" : "Enregistrer ce fichier")]); const o = D.lecons[17].ordi; dire(m, "téléchargement " + nom, f.suggestedFilename() === nom && fs.readFileSync(await f.path(), "utf8") === (i ? o.code : o.fichiers[nom])); }
+  await clic("Je l'ai fait sur mon ordinateur"); await p.reload(); await p.getByRole("button", {name: /Fait sur mon ordinateur/}).waitFor(); dire(m, "étape sur l'ordinateur gardée", true);
+  await c.close();
+}
+
 // Nouvelle version : le bandeau apparaît, se ferme, et recharge vraiment la nouvelle page.
 async function maj(b, m, options) {
   const c = await b.newContext(options), page = fs.readFileSync(path.join(R, "index.html"), "utf8"), V = page.match(/name="version" content="([^"]+)"/)[1];
@@ -221,7 +247,7 @@ async function maj(b, m, options) {
 (async () => {
   const b = await chromium.launch();
   // node tests/test_navigateur.js entrainement : une seule partie, pour aller plus vite.
-  const parties = Object.entries({parcours, affichage, entrainement, maj}).filter(([n]) => !process.argv[2] || n === process.argv[2]).map(x => x[1]);
+  const parties = Object.entries({parcours, affichage, entrainement, donnees, maj}).filter(([n]) => !process.argv[2] || n === process.argv[2]).map(x => x[1]);
   const r = await Promise.allSettled(parties.flatMap(f => [f(b, "pc", {viewport: {width: 1280, height: 800}}), f(b, "tel", devices["Pixel 7"])]));
   for (const x of r) if (x.status === "rejected") dire("", String(x.reason), false);
   await b.close(); console.log(echecs ? `${echecs} échec(s)` : "Tout passe."); process.exit(echecs ? 1 : 0);

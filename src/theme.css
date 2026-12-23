@@ -88,3 +88,10 @@ body{display:flex;flex-direction:column}
 #app{flex:1;min-height:0;height:auto}
 #maj{flex:none;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 18px;padding:6px 14px;background:var(--teinte);border-bottom:2px solid var(--action)}
 [data-clavier] #maj{display:none}
+
+/* ---------- Module 5 ---------- */
+.module:nth-of-type(5){--m:#ffd25e}[data-theme=clair] .module:nth-of-type(5){--m:#7d5a00}
+.graphe{display:block;width:100%;max-width:560px;height:auto;border-radius:8px;background:#fff}
+.sortie .lien{font-size:calc(15px*var(--t));padding:0}
+.ordi{display:grid;gap:10px;justify-items:start}
+.ordi .sortie{background:var(--carte)}

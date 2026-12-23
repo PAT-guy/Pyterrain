@@ -1,4 +1,7 @@
-import ast, builtins, difflib, io, json, re, sys, time
+import ast, base64, builtins, difflib, io, json, os, re, sys, tempfile, time
+
+# Les graphiques sont dessinés en image, sans ouvrir de fenêtre.
+os.environ["MPLBACKEND"] = "Agg"
 
 LIMITE = 20000
 
@@ -32,13 +35,54 @@ class Sortie(io.TextIOBase):
             self.direct("".join(self.tampon))
         self.tampon, self.t = [], time.monotonic()
 
-def _jouer(source, direct=None, valeurs=None):
+# Chaque essai part d'un dossier qui ne contient que les fichiers de l'exercice.
+DOSSIER = tempfile.mkdtemp()
+_plt, _plt_neuf = None, {}
+
+def preparer_outils():
+    """Importe pandas et matplotlib avant le chronomètre : le premier import est lent."""
+    global _plt, _plt_neuf
+    import pandas, matplotlib.pyplot as plt
+    plt.show = lambda *a, **k: None
+    plt.close(plt.figure())
+    _plt, _plt_neuf = plt, {k: v for k, v in vars(plt).items() if callable(v) and not k.startswith("_")}
+
+def _remettre_a_neuf(fichiers):
+    for nom in os.listdir(DOSSIER):
+        os.remove(os.path.join(DOSSIER, nom))
+    for nom, texte in (fichiers or {}).items():
+        with open(os.path.join(DOSSIER, nom), "w", encoding="utf-8") as f:
+            f.write(texte)
+    if _plt:
+        vars(_plt).update(_plt_neuf)  # répare un `plt.title = ...` écrit par erreur
+        _plt.close("all")
+
+def _graphe():
+    """Résumé du graphique en cours, pour les contrôles. None si rien n'est dessiné."""
+    if not _plt or not _plt.get_fignums() or not _plt.gcf().axes:
+        return None
+    a = _plt.gca()
+    traces = [([float(x) for x in l.get_xdata()], [float(y) for y in l.get_ydata()]) for l in a.lines]
+    return {"courbes": len(traces), "x": traces[0][0] if traces else [], "y": traces[0][1] if traces else [],
+            "barres": [float(b.get_height()) for b in a.patches], "noms": [t.get_text() for t in a.get_xticklabels()] if a.patches else [],
+            "titre": a.get_title().strip(), "nom_x": a.get_xlabel().strip(), "nom_y": a.get_ylabel().strip()}
+
+def _image():
+    if not _plt or not _plt.get_fignums() or not _plt.gcf().axes:
+        return None
+    tampon = io.BytesIO()
+    _plt.gcf().savefig(tampon, format="png", dpi=110, bbox_inches="tight")
+    return base64.b64encode(tampon.getvalue()).decode()
+
+def _jouer(source, direct=None, valeurs=None, fichiers=None):
     """Exécute le code dans un espace neuf : rien ne survit d'un essai à l'autre."""
     ns = {"__name__": "__main__"}
     sortie = Sortie(direct)
     vrai, vrai_input = sys.stdout, builtins.input
-    erreur = None
+    erreur, dossier = None, os.getcwd()
+    _remettre_a_neuf(fichiers)
     try:
+        os.chdir(DOSSIER)
         arbre = ast.parse(source, "<code>")
         reste = dict(valeurs or {})
         for n in arbre.body:
@@ -56,6 +100,7 @@ def _jouer(source, direct=None, valeurs=None):
         erreur = e
     finally:
         sys.stdout, builtins.input = vrai, vrai_input
+        os.chdir(dossier)
         sortie.vider()
     return ns, "".join(sortie.morceaux), erreur
 
@@ -88,6 +133,15 @@ def _expliquer(e, ns, texte):
         return "`input()` ne fonctionne pas ici. Écris la valeur directement dans une variable."
     if t in ("TypeError", "AttributeError") and "NoneType" in m:
         return "Ici, une valeur est `None`, c'est-à-dire rien. Cause fréquente : `t = t.append(2)`. `append` modifie la liste mais ne renvoie rien : écris seulement `t.append(2)`."
+    if t == "NameError" and getattr(e, "name", "") in ("pd", "plt"):
+        return {"pd": "`pd` n'existe pas encore. Écris `import pandas as pd` tout en haut du programme.",
+                "plt": "`plt` n'existe pas encore. Écris `import matplotlib.pyplot as plt` tout en haut du programme."}[e.name]
+    if t == "FileNotFoundError":
+        return "Python ne trouve pas ce fichier. Vérifie son nom, lettre par lettre, et qu'il est dans le même dossier que ton programme."
+    if t == "KeyError" and "pandas" in sys.modules:
+        return f"Il n'y a pas de colonne ou de clé `{e.args[0]!r}`. Vérifie l'orthographe : majuscules et accents comptent."
+    if t == "ValueError" and "same first dimension" in m:
+        return "Les deux séries n'ont pas la même longueur. Pour tracer une courbe, il faut une valeur verticale pour chaque valeur horizontale."
     if t == "NameError":
         nom = getattr(e, "name", None) or "?"
         p = _proche(nom, ns)
@@ -153,9 +207,10 @@ def _expliquer(e, ns, texte):
         "ModuleNotFoundError": "Ce module n'est pas disponible ici, ou son nom est mal écrit.",
     }.get(t, "Python s'est arrêté sur cette ligne. Lis le message d'origine ci-dessous.")
 
-def executer(source, controles_json="null", direct=None):
-    ns, texte, e = _jouer(source, direct)
-    res = {"sortie": texte, "erreur": None, "controle": None}
+def executer(source, controles_json="null", direct=None, fichiers_json="null"):
+    fichiers = json.loads(fichiers_json) or {}
+    ns, texte, e = _jouer(source, direct, None, fichiers)
+    res = {"sortie": texte, "erreur": None, "controle": None, "image": None}
     if e is not None:
         n = _ligne_erreur(e)
         src = source.splitlines()
@@ -163,12 +218,20 @@ def executer(source, controles_json="null", direct=None):
         brut = type(e).__name__ + (": " + (e.msg if isinstance(e, SyntaxError) else str(e)) if str(e) else "")
         res["erreur"] = {"ligne": n, "texte": ligne.strip(), "brut": brut, "aide": _expliquer(e, ns, ligne)}
         return json.dumps(res)
+    graphe, crees = _graphe(), os.listdir(DOSSIER)
+    res["image"] = _image()
     controles = json.loads(controles_json)
     if controles is not None:
         def rejouer(**valeurs):
-            _, t, err = _jouer(source, None, valeurs)
+            _, t, err = _jouer(source, None, valeurs, fichiers)
             return ["ERREUR"] if err else _lignes(t)
-        env = {"lignes": _lignes(texte), "v": ns.get, "rejouer": rejouer}
+        def rejouer_fichier(nom, contenu, **valeurs):
+            _, t, err = _jouer(source, None, valeurs, {**fichiers, nom: contenu})
+            return ["ERREUR"] if err else _lignes(t)
+        def regraphe(nom, contenu):
+            rejouer_fichier(nom, contenu)
+            return _graphe()
+        env = {"lignes": _lignes(texte), "v": ns.get, "rejouer": rejouer, "rejouer_fichier": rejouer_fichier, "regraphe": regraphe, "g": graphe, "cree": crees.__contains__}
         res["controle"] = {"reussi": True, "message": ""}
         for expr, message in controles:
             try:
