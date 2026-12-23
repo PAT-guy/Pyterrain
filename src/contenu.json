@@ -1,0 +1,4441 @@
+{
+ "modules": [
+  {
+   "n": 1,
+   "titre": "Premiers pas"
+  },
+  {
+   "n": 2,
+   "titre": "Conditions"
+  },
+  {
+   "n": 3,
+   "titre": "Boucles"
+  },
+  {
+   "n": 4,
+   "titre": "Listes"
+  }
+ ],
+ "lecons": [
+  {
+   "id": "m1-l1",
+   "module": 1,
+   "titre": "Afficher du texte",
+   "notion": [
+    "Un programme est une liste d'ordres. Python les exécute un par un, de haut en bas.",
+    "L'ordre `print()` affiche ce que tu mets entre ses parenthèses. Un texte s'écrit entre guillemets : ils disent à Python « ceci est du texte, ne cherche pas à le comprendre ».",
+    "Chaque `print()` va à la ligne. Une ligne qui commence par `#` est un commentaire : Python l'ignore, elle sert aux humains.",
+    "Python distingue majuscules et minuscules : `Print` n'existe pas, `print` oui."
+   ],
+   "exemple": "# Mon premier programme\nprint(\"Bonjour\")\nprint(\"Je suis la deuxième ligne\")",
+   "essai": "Exécute, puis change un texte. Ensuite, enlève un guillemet exprès et lis l'erreur : tu en verras souvent, autant faire connaissance.",
+   "qcm": [
+    {
+     "question": "Qu'affiche ce code ?",
+     "code": "print(\"2 + 3\")",
+     "options": [
+      {
+       "texte": "`5`",
+       "retour": "Ce serait le cas sans les guillemets. Ici Python voit un texte et le recopie tel quel."
+      },
+      {
+       "texte": "`2 + 3`",
+       "retour": "Exact : entre guillemets, c'est du texte. Python le recopie sans calculer."
+      },
+      {
+       "texte": "Une erreur",
+       "retour": "Rien d'interdit ici : un texte peut contenir des chiffres et des signes."
+      }
+     ],
+     "bonne": 1
+    },
+    {
+     "question": "Quelle ligne affiche le mot Bonjour ?",
+     "code": null,
+     "options": [
+      {
+       "texte": "`print(Bonjour)`",
+       "retour": "Sans guillemets, Python cherche quelque chose nommé Bonjour et ne le trouve pas."
+      },
+      {
+       "texte": "`Print(\"Bonjour\")`",
+       "retour": "La majuscule suffit à tout casser : `Print` n'existe pas."
+      },
+      {
+       "texte": "`print(\"Bonjour\")`",
+       "retour": "Oui : minuscule, parenthèses, guillemets."
+      }
+     ],
+     "bonne": 2
+    },
+    {
+     "question": "Combien de lignes ce code affiche-t-il ?",
+     "code": "print(\"A\")\n# print(\"B\")\nprint(\"C\")",
+     "options": [
+      {
+       "texte": "Deux",
+       "retour": "Oui : A et C. La ligne qui commence par # est ignorée."
+      },
+      {
+       "texte": "Trois",
+       "retour": "La deuxième ligne commence par # : c'est un commentaire, Python ne l'exécute pas."
+      },
+      {
+       "texte": "Une",
+       "retour": "Il y a deux `print()` actifs, et chacun va à la ligne."
+      }
+     ],
+     "bonne": 0
+    }
+   ],
+   "reparer": {
+    "consigne": "Ce programme devrait afficher Départ puis Arrivée. Il contient deux erreurs.",
+    "code": "print(\"Départ)\nPrint(\"Arrivée\")",
+    "attendu": [
+     "Départ",
+     "Arrivée"
+    ],
+    "controles": [
+     [
+      "lignes == [\"Départ\", \"Arrivée\"]",
+      "Le code s'exécute, mais l'affichage n'est pas celui demandé."
+     ]
+    ],
+    "indices": [
+     "Une erreur par ligne. Exécute : Python s'arrête sur la première.",
+     "Ligne 1, compte les guillemets. Ligne 2, regarde la première lettre.",
+     "Ajoute `\"` après Départ, et écris `print` en minuscules."
+    ],
+    "solution": "print(\"Départ\")\nprint(\"Arrivée\")"
+   },
+   "ecrire": {
+    "consigne": "Affiche ces trois lignes, dans cet ordre : Bonjour, puis Je code en Python, puis Au travail.",
+    "code": "# Écris ton code sous cette ligne",
+    "attendu": [
+     "Bonjour",
+     "Je code en Python",
+     "Au travail"
+    ],
+    "controles": [
+     [
+      "len(lignes) == 3",
+      "Il faut exactement trois lignes affichées, donc trois `print()`."
+     ],
+     [
+      "lignes == [\"Bonjour\", \"Je code en Python\", \"Au travail\"]",
+      "Compare lettre par lettre : majuscules, espaces et ordre comptent."
+     ]
+    ],
+    "indices": [
+     "Il faut un `print()` par ligne à afficher.",
+     "Chaque texte se met entre guillemets, à l'intérieur des parenthèses.",
+     "La première ligne est `print(\"Bonjour\")`. Fais pareil pour les deux autres."
+    ],
+    "solution": "print(\"Bonjour\")\nprint(\"Je code en Python\")\nprint(\"Au travail\")"
+   },
+   "retenir": "`print(\"texte\")` affiche un texte. Python lit de haut en bas et ne pardonne ni un guillemet oublié, ni une majuscule en trop.",
+   "oral": {
+    "question": "Explique à quelqu'un qui n'a jamais codé à quoi servent les guillemets dans `print(\"Bonjour\")`.",
+    "modele": "Les guillemets délimitent un texte. Sans eux, Python croirait que Bonjour est un nom qu'il doit connaître, et s'arrêterait avec une erreur."
+   },
+   "essentiel": "`print()` affiche à l'écran ce que tu lui donnes.",
+   "titres": [
+    "Un programme, c'est quoi ?",
+    "Afficher un texte",
+    "Une ligne par print",
+    "Attention aux majuscules"
+   ],
+   "anatomie": [
+    [
+     "print",
+     "L'ordre : affiche"
+    ],
+    [
+     "(",
+     null
+    ],
+    [
+     "\"Bonjour\"",
+     "Le texte à afficher, entre guillemets"
+    ],
+    [
+     ")",
+     null
+    ]
+   ]
+  },
+  {
+   "id": "m1-l2",
+   "module": 1,
+   "titre": "Ranger dans une variable",
+   "notion": [
+    "Une variable est une étiquette collée sur une valeur. `ville = \"Lyon\"` colle l'étiquette ville sur le texte Lyon.",
+    "Le signe `=` ne veut pas dire « est égal à » comme en maths. Il veut dire « range la valeur de droite sous le nom de gauche ».",
+    "Pour utiliser la valeur, on écrit le nom sans guillemets : `print(ville)` affiche Lyon, `print(\"ville\")` affiche le mot ville.",
+    "Un nom ne contient ni espace ni tiret et ne commence pas par un chiffre. On écrit `age_max`."
+   ],
+   "exemple": "ville = \"Lyon\"\nprint(ville)\n\nville = \"Brest\"\nprint(ville)",
+   "essai": "Avant d'exécuter, prédis les deux lignes affichées. Ajoute ensuite une variable `pays` et affiche-la.",
+   "qcm": [
+    {
+     "question": "Qu'affiche ce code ?",
+     "code": "x = 5\nx = 8\nprint(x)",
+     "options": [
+      {
+       "texte": "`5`",
+       "retour": "La deuxième ligne a remplacé 5. L'ancienne valeur est perdue."
+      },
+      {
+       "texte": "`8`",
+       "retour": "Oui : une variable ne garde que la dernière valeur rangée."
+      },
+      {
+       "texte": "`5` puis `8`",
+       "retour": "Il n'y a qu'un seul `print()`, donc une seule ligne affichée."
+      }
+     ],
+     "bonne": 1
+    },
+    {
+     "question": "La variable `age` vaut 21. Quelle ligne affiche 21 ?",
+     "code": null,
+     "options": [
+      {
+       "texte": "`print(age)`",
+       "retour": "Oui : sans guillemets, Python va chercher la valeur."
+      },
+      {
+       "texte": "`print(\"age\")`",
+       "retour": "Avec les guillemets, on affiche le mot age."
+      },
+      {
+       "texte": "`print(Age)`",
+       "retour": "`Age` et `age` sont deux noms différents pour Python."
+      }
+     ],
+     "bonne": 0
+    },
+    {
+     "question": "Quel nom de variable est valide ?",
+     "code": null,
+     "options": [
+      {
+       "texte": "`2e_ville`",
+       "retour": "Un nom ne peut pas commencer par un chiffre."
+      },
+      {
+       "texte": "`ma ville`",
+       "retour": "Une espace coupe le nom en deux."
+      },
+      {
+       "texte": "`ville_2`",
+       "retour": "Oui : lettres, chiffres et tirets bas, sans chiffre au début."
+      }
+     ],
+     "bonne": 2
+    }
+   ],
+   "reparer": {
+    "consigne": "Ce programme devrait afficher Lina puis Rennes. Corrige-le sans changer les deux premières lignes.",
+    "code": "prenom = \"Lina\"\nville = \"Rennes\"\nprint(\"prenom\")\nprint(vile)",
+    "attendu": [
+     "Lina",
+     "Rennes"
+    ],
+    "controles": [
+     [
+      "lignes == [\"Lina\", \"Rennes\"]",
+      "L'affichage n'est pas encore Lina puis Rennes."
+     ],
+     [
+      "rejouer(prenom=\"Zoé\", ville=\"Metz\") == [\"Zoé\", \"Metz\"]",
+      "Tu as écrit les textes directement dans `print()`. Affiche les variables : si leur valeur change, l'affichage doit suivre."
+     ]
+    ],
+    "indices": [
+     "La ligne 3 ne plante pas, mais elle affiche autre chose que prévu.",
+     "Des guillemets autour d'un nom de variable en font un simple mot. Et relis l'orthographe de la ligne 4.",
+     "Écris `print(prenom)`, puis `print(ville)` avec deux l."
+    ],
+    "solution": "prenom = \"Lina\"\nville = \"Rennes\"\nprint(prenom)\nprint(ville)"
+   },
+   "ecrire": {
+    "consigne": "Crée une variable `livre` qui contient le texte Dune et une variable `pages` qui contient le nombre 412. Affiche ensuite les deux valeurs, une par ligne.",
+    "code": "# Crée les deux variables, puis affiche-les",
+    "attendu": [
+     "Dune",
+     "412"
+    ],
+    "controles": [
+     [
+      "v(\"livre\") == \"Dune\"",
+      "La variable `livre` doit exister et contenir exactement le texte Dune."
+     ],
+     [
+      "v(\"pages\") == 412",
+      "La variable `pages` doit contenir le nombre 412, sans guillemets."
+     ],
+     [
+      "lignes == [\"Dune\", \"412\"]",
+      "Affiche la valeur de `livre`, puis celle de `pages`, et rien d'autre."
+     ],
+     [
+      "rejouer(livre=\"Germinal\", pages=500) == [\"Germinal\", \"500\"]",
+      "Affiche les variables elles-mêmes, pas leur valeur recopiée à la main."
+     ]
+    ],
+    "indices": [
+     "Il te faut quatre lignes : deux pour ranger, deux pour afficher.",
+     "Un texte prend des guillemets, un nombre n'en prend pas.",
+     "Commence par `livre = \"Dune\"`, puis `pages = 412`. Affiche avec `print(livre)`."
+    ],
+    "solution": "livre = \"Dune\"\npages = 412\nprint(livre)\nprint(pages)"
+   },
+   "retenir": "`nom = valeur` range une valeur. On la retrouve en écrivant le nom sans guillemets. Une nouvelle valeur efface l'ancienne.",
+   "oral": {
+    "question": "Quelle différence entre `print(ville)` et `print(\"ville\")` ?",
+    "modele": "Le premier affiche la valeur rangée dans la variable ville. Le second affiche le mot ville, parce que les guillemets en font un texte."
+   },
+   "essentiel": "Une variable est une étiquette collée sur une valeur, pour la retrouver plus tard.",
+   "titres": [
+    "Coller une étiquette",
+    "Le signe = range",
+    "Avec ou sans guillemets",
+    "Bien choisir un nom"
+   ],
+   "anatomie": [
+    [
+     "ville",
+     "Le nom que tu choisis"
+    ],
+    [
+     " ",
+     null
+    ],
+    [
+     "=",
+     "Range la valeur de droite sous le nom de gauche"
+    ],
+    [
+     " ",
+     null
+    ],
+    [
+     "\"Lyon\"",
+     "La valeur rangée"
+    ]
+   ]
+  },
+  {
+   "id": "m1-l3",
+   "module": 1,
+   "titre": "Calculer",
+   "notion": [
+    "Python calcule avec `+`, `-`, `*` et `/`. Les priorités sont celles des maths : multiplications et divisions d'abord, parenthèses pour forcer l'ordre.",
+    "Les nombres à virgule s'écrivent avec un point : `3.5`. La division `/` donne toujours un nombre à virgule : `10 / 2` vaut `5.0`.",
+    "Deux opérations utiles pour partager : `//` donne le nombre de paquets complets, `%` donne le reste. Avec 17 œufs et des boîtes de 6, `17 // 6` vaut 2 boîtes et `17 % 6` vaut 5 œufs restants."
+   ],
+   "exemple": "oeufs = 17\nboites = oeufs // 6\nreste = oeufs % 6\nprint(boites)\nprint(reste)",
+   "essai": "Mets 24 œufs, prédis les deux résultats, puis exécute.",
+   "qcm": [
+    {
+     "question": "Que vaut `2 + 3 * 4` ?",
+     "code": null,
+     "options": [
+      {
+       "texte": "`20`",
+       "retour": "Il faudrait écrire `(2 + 3) * 4`. La multiplication passe avant l'addition."
+      },
+      {
+       "texte": "`14`",
+       "retour": "Oui : 3 * 4 d'abord, puis + 2."
+      },
+      {
+       "texte": "`24`",
+       "retour": "Le calcul est 3 * 4, soit 12, puis + 2."
+      }
+     ],
+     "bonne": 1
+    },
+    {
+     "question": "Qu'affiche `print(10 / 2)` ?",
+     "code": null,
+     "options": [
+      {
+       "texte": "`5.0`",
+       "retour": "Oui : `/` donne toujours un nombre à virgule, même si le résultat tombe juste."
+      },
+      {
+       "texte": "`5`",
+       "retour": "La valeur est la bonne, mais `/` produit toujours un nombre à virgule. `10 // 2` donnerait 5."
+      },
+      {
+       "texte": "`10 / 2`",
+       "retour": "Il faudrait des guillemets pour afficher le calcul lui-même."
+      }
+     ],
+     "bonne": 0
+    },
+    {
+     "question": "Que vaut `23 % 5` ?",
+     "code": null,
+     "options": [
+      {
+       "texte": "`4`",
+       "retour": "4 est le nombre de paquets complets, donc `23 // 5`."
+      },
+      {
+       "texte": "`4.6`",
+       "retour": "C'est la division ordinaire `23 / 5`."
+      },
+      {
+       "texte": "`3`",
+       "retour": "Oui : 4 paquets de 5 font 20, il reste 3."
+      }
+     ],
+     "bonne": 2
+    }
+   ],
+   "reparer": {
+    "consigne": "Ce programme calcule la moyenne de 12 et 16. Il devrait afficher 14.0. Python ne signale aucune erreur, et pourtant le résultat est faux.",
+    "code": "note_1 = 12\nnote_2 = 16\nmoyenne = note_1 + note_2 / 2\nprint(moyenne)",
+    "attendu": [
+     "14.0"
+    ],
+    "controles": [
+     [
+      "lignes == [\"14.0\"]",
+      "La moyenne de 12 et 16 doit donner 14.0."
+     ],
+     [
+      "rejouer(note_1=10, note_2=20) == [\"15.0\"]",
+      "Le résultat doit rester juste avec d'autres notes : utilise les variables dans le calcul."
+     ]
+    ],
+    "indices": [
+     "Exécute et compare avec un calcul de tête. Qu'est-ce que Python divise par 2 ?",
+     "La division passe avant l'addition : seule `note_2` est divisée.",
+     "Mets l'addition entre parenthèses : `(note_1 + note_2) / 2`."
+    ],
+    "solution": "note_1 = 12\nnote_2 = 16\nmoyenne = (note_1 + note_2) / 2\nprint(moyenne)"
+   },
+   "ecrire": {
+    "consigne": "Un film dure 200 minutes. Calcule et affiche le nombre d'heures complètes, puis le nombre de minutes restantes.",
+    "code": "minutes_total = 200\n# Calcule les heures, puis les minutes restantes",
+    "attendu": [
+     "3",
+     "20"
+    ],
+    "controles": [
+     [
+      "lignes == [\"3\", \"20\"]",
+      "200 minutes font 3 heures complètes et 20 minutes. Affiche les deux nombres, un par ligne."
+     ],
+     [
+      "rejouer(minutes_total=135) == [\"2\", \"15\"]",
+      "Avec 135 minutes, on doit obtenir 2 puis 15. Pars de `minutes_total` au lieu d'écrire le résultat."
+     ]
+    ],
+    "indices": [
+     "C'est le même problème que les œufs, avec des boîtes de 60.",
+     "`//` donne les heures complètes, `%` donne ce qui reste.",
+     "Écris `heures = minutes_total // 60`. Pour les minutes, même ligne avec `%`."
+    ],
+    "solution": "minutes_total = 200\nheures = minutes_total // 60\nminutes = minutes_total % 60\nprint(heures)\nprint(minutes)"
+   },
+   "retenir": "`//` compte les paquets complets, `%` donne le reste, `/` donne un nombre à virgule. Un code sans erreur peut donner un résultat faux : vérifie avec un cas que tu sais calculer.",
+   "oral": {
+    "question": "Le programme de moyenne ne plantait pas, et il était faux. Comment t'en apercevoir sans que Python te le dise ?",
+    "modele": "Je teste avec des valeurs dont je connais la réponse. La moyenne de 12 et 16 est 14. Si j'obtiens 20, l'ordre des calculs est faux et il manque des parenthèses."
+   },
+   "essentiel": "Python calcule comme une calculatrice, avec deux opérations en plus pour partager en paquets.",
+   "titres": [
+    "Les opérations",
+    "Les nombres à virgule",
+    "Paquets et reste"
+   ],
+   "anatomie": [
+    [
+     "reste",
+     null
+    ],
+    [
+     " = ",
+     null
+    ],
+    [
+     "17",
+     "Ce qu'on partage"
+    ],
+    [
+     " ",
+     null
+    ],
+    [
+     "%",
+     "Donne le reste. Avec // on aurait le nombre de paquets"
+    ],
+    [
+     " ",
+     null
+    ],
+    [
+     "6",
+     "La taille d'un paquet"
+    ]
+   ]
+  },
+  {
+   "id": "m1-l4",
+   "module": 1,
+   "titre": "Texte ou nombre",
+   "notion": [
+    "Chaque valeur a un type. `\"20\"` est un texte (`str`), `20` un entier (`int`), `20.0` un nombre à virgule (`float`). Ils se ressemblent à l'écran, mais pas pour Python.",
+    "Avec des nombres, `+` additionne. Avec des textes, `+` colle : `\"20\" + \"1\"` donne `\"201\"`. Mélanger les deux provoque une erreur.",
+    "On convertit avec `int()`, `float()` ou `str()`. `type(x)` indique le type.",
+    "C'est un piège quotidien : les valeurs lues dans un fichier arrivent toujours sous forme de texte."
+   ],
+   "exemple": "a = \"20\"\nb = 20\nprint(a + a)\nprint(b + b)\nprint(type(a))\nprint(int(a) + b)",
+   "essai": "Prédis les quatre lignes avant d'exécuter. Ajoute ensuite `print(a + b)` et lis l'erreur.",
+   "qcm": [
+    {
+     "question": "Qu'affiche `print(\"5\" + \"3\")` ?",
+     "code": null,
+     "options": [
+      {
+       "texte": "`8`",
+       "retour": "Les guillemets en font des textes : `+` les colle au lieu de les additionner."
+      },
+      {
+       "texte": "`53`",
+       "retour": "Oui : deux textes collés bout à bout."
+      },
+      {
+       "texte": "Une erreur",
+       "retour": "Deux textes se collent sans problème. L'erreur vient quand on mélange texte et nombre."
+      }
+     ],
+     "bonne": 1
+    },
+    {
+     "question": "Quel est le type de `3.0` ?",
+     "code": null,
+     "options": [
+      {
+       "texte": "`int`",
+       "retour": "Le point suffit à en faire un nombre à virgule, même si la partie décimale est nulle."
+      },
+      {
+       "texte": "`str`",
+       "retour": "Il n'y a pas de guillemets, ce n'est pas un texte."
+      },
+      {
+       "texte": "`float`",
+       "retour": "Oui : un nombre avec un point est un `float`."
+      }
+     ],
+     "bonne": 2
+    },
+    {
+     "question": "`mesure` contient le texte `\"12.5\"`. Comment obtenir le nombre ?",
+     "code": null,
+     "options": [
+      {
+       "texte": "`float(mesure)`",
+       "retour": "Oui : `float()` lit un nombre avec un point."
+      },
+      {
+       "texte": "`int(mesure)`",
+       "retour": "`int()` refuse le texte \"12.5\", car il attend un entier."
+      },
+      {
+       "texte": "`str(mesure)`",
+       "retour": "`str()` fabrique du texte, or c'en est déjà un."
+      }
+     ],
+     "bonne": 0
+    }
+   ],
+   "reparer": {
+    "consigne": "Ce programme devrait afficher 21. Corrige-le en gardant la première ligne telle quelle : imagine qu'elle vient d'un fichier.",
+    "code": "age = \"20\"\nprint(age + 1)",
+    "attendu": [
+     "21"
+    ],
+    "controles": [
+     [
+      "lignes == [\"21\"]",
+      "Le programme doit afficher 21."
+     ],
+     [
+      "rejouer(age=\"34\") == [\"35\"]",
+      "Garde `age` sous forme de texte à la première ligne et convertis-le dans le calcul."
+     ]
+    ],
+    "indices": [
+     "Lis l'erreur : quels sont les deux types que Python refuse de mélanger ?",
+     "Il faut transformer le texte en entier avant d'ajouter 1.",
+     "Remplace `age` par `int(age)` dans le `print()`."
+    ],
+    "solution": "age = \"20\"\nprint(int(age) + 1)"
+   },
+   "ecrire": {
+    "consigne": "`prix_texte` est un texte. Calcule le prix total pour la quantité donnée et affiche exactement `Total : 50.0`",
+    "code": "prix_texte = \"12.5\"\nquantite = 4\n# Calcule le total, puis affiche la phrase",
+    "attendu": [
+     "Total : 50.0"
+    ],
+    "controles": [
+     [
+      "len(lignes) == 1",
+      "Affiche une seule ligne."
+     ],
+     [
+      "lignes == [\"Total : 50.0\"]",
+      "Il faut exactement `Total : 50.0`, avec une espace de chaque côté des deux-points."
+     ],
+     [
+      "rejouer(prix_texte=\"3.5\", quantite=2) == [\"Total : 7.0\"]",
+      "Avec un prix de 3.5 et une quantité de 2, on doit lire `Total : 7.0`. Calcule à partir des variables."
+     ]
+    ],
+    "indices": [
+     "Deux conversions sont utiles : une avant le calcul, une avant l'affichage.",
+     "`float(prix_texte)` donne le nombre. Pour coller le résultat à une phrase, il faut `str()`.",
+     "Écris `total = float(prix_texte) * quantite`, puis `print(\"Total : \" + str(total))`."
+    ],
+    "solution": "prix_texte = \"12.5\"\nquantite = 4\ntotal = float(prix_texte) * quantite\nprint(\"Total : \" + str(total))"
+   },
+   "retenir": "`\"20\"` n'est pas `20`. On convertit avec `int()`, `float()` et `str()`. Devant un résultat étrange, vérifie d'abord les types.",
+   "oral": {
+    "question": "Pourquoi `\"20\" + 1` provoque-t-il une erreur ?",
+    "modele": "\"20\" est un texte et 1 un nombre. Pour un texte, + veut dire coller ; pour un nombre, additionner. Python refuse de deviner, donc c'est à moi de convertir."
+   },
+   "essentiel": "`\"20\"` et `20` se ressemblent, mais Python n'en fait pas la même chose.",
+   "titres": [
+    "Chaque valeur a un type",
+    "Le + change de sens",
+    "Convertir",
+    "Pourquoi c'est important"
+   ],
+   "anatomie": [
+    [
+     "int",
+     "Transforme en nombre entier"
+    ],
+    [
+     "(",
+     null
+    ],
+    [
+     "\"20\"",
+     "Un texte, à cause des guillemets"
+    ],
+    [
+     ")",
+     null
+    ],
+    [
+     " + ",
+     null
+    ],
+    [
+     "1",
+     "Un nombre"
+    ]
+   ]
+  },
+  {
+   "id": "m2-l1",
+   "module": 2,
+   "titre": "Comparer",
+   "notion": [
+    "Une comparaison est une question fermée. Python répond `True` (vrai) ou `False` (faux). Ces deux valeurs forment le type `bool`.",
+    "Les comparaisons : `==` égal, `!=` différent, `<` et `>` strictement, `<=` et `>=` en acceptant l'égalité.",
+    "Un seul `=` range une valeur, deux `==` posent une question. C'est la confusion la plus fréquente chez les débutants.",
+    "La réponse se range comme n'importe quelle valeur : `majeur = age >= 18`."
+   ],
+   "exemple": "age = 18\nprint(age > 18)\nprint(age >= 18)\nprint(age == 18)\nprint(\"Oui\" == \"oui\")",
+   "essai": "Prédis les quatre réponses, puis change l'âge pour 17 et recommence.",
+   "qcm": [
+    {
+     "question": "Quelle ligne demande si `x` vaut 10 ?",
+     "code": null,
+     "options": [
+      {
+       "texte": "`x = 10`",
+       "retour": "Cette ligne range 10 dans `x` : elle ne pose aucune question."
+      },
+      {
+       "texte": "`x == 10`",
+       "retour": "Oui : deux signes égal pour comparer."
+      },
+      {
+       "texte": "`x != 10`",
+       "retour": "Ici on demande si `x` est différent de 10."
+      }
+     ],
+     "bonne": 1
+    },
+    {
+     "question": "`limite` vaut 50. Que vaut `limite < 50` ?",
+     "code": null,
+     "options": [
+      {
+       "texte": "`False`",
+       "retour": "Oui : 50 n'est pas strictement inférieur à 50."
+      },
+      {
+       "texte": "`True`",
+       "retour": "Il faudrait `<=` pour accepter l'égalité."
+      },
+      {
+       "texte": "`50`",
+       "retour": "Une comparaison répond toujours `True` ou `False`."
+      }
+     ],
+     "bonne": 0
+    },
+    {
+     "question": "Que vaut `\"5\" == 5` ?",
+     "code": null,
+     "options": [
+      {
+       "texte": "`True`",
+       "retour": "L'un est un texte, l'autre un nombre : pour Python, ils sont différents."
+      },
+      {
+       "texte": "Une erreur",
+       "retour": "Comparer avec `==` est toujours permis. C'est `<` qui provoquerait une erreur."
+      },
+      {
+       "texte": "`False`",
+       "retour": "Oui : un texte et un nombre ne sont jamais égaux."
+      }
+     ],
+     "bonne": 2
+    }
+   ],
+   "reparer": {
+    "consigne": "Un magasin a 5 articles et reçoit une commande de 5. Le stock suffit, donc le programme devrait afficher True.",
+    "code": "stock = 5\ncommande = 5\nsuffisant = stock > commande\nprint(suffisant)",
+    "attendu": [
+     "True"
+    ],
+    "controles": [
+     [
+      "lignes == [\"True\"]",
+      "Avec 5 articles pour 5 commandés, la réponse doit être True."
+     ],
+     [
+      "rejouer(stock=4) == [\"False\"] and rejouer(stock=9) == [\"True\"]",
+      "La réponse doit dépendre du stock : True avec 9 articles, False avec 4."
+     ]
+    ],
+    "indices": [
+     "Teste mentalement avec un stock de 6, puis de 5. Lequel pose problème ?",
+     "`>` refuse l'égalité.",
+     "Remplace `>` par `>=`."
+    ],
+    "solution": "stock = 5\ncommande = 5\nsuffisant = stock >= commande\nprint(suffisant)"
+   },
+   "ecrire": {
+    "consigne": "Crée `correct`, qui dit si `reponse` est égale à `solution`, puis `reussi`, qui dit si `score` atteint au moins 10. Affiche `correct`, puis `reussi`.",
+    "code": "reponse = \"Paris\"\nsolution = \"Paris\"\nscore = 9\n# Crée correct et reussi, puis affiche-les",
+    "attendu": [
+     "True",
+     "False"
+    ],
+    "controles": [
+     [
+      "v(\"correct\") is True",
+      "`correct` doit contenir le résultat d'une comparaison entre `reponse` et `solution`."
+     ],
+     [
+      "v(\"reussi\") is False",
+      "`reussi` doit valoir False quand le score est 9."
+     ],
+     [
+      "lignes == [\"True\", \"False\"]",
+      "Affiche `correct`, puis `reussi`, un par ligne."
+     ],
+     [
+      "rejouer(reponse=\"Lyon\", score=10) == [\"False\", \"True\"]",
+      "Avec la réponse Lyon et un score de 10, on doit lire False puis True. Vérifie le cas où le score vaut exactement 10."
+     ]
+    ],
+    "indices": [
+     "Une comparaison se range dans une variable, comme un calcul.",
+     "« Égale à » s'écrit `==`, « au moins » s'écrit `>=`.",
+     "Écris `correct = reponse == solution`, puis `reussi = score >= 10`."
+    ],
+    "solution": "reponse = \"Paris\"\nsolution = \"Paris\"\nscore = 9\ncorrect = reponse == solution\nreussi = score >= 10\nprint(correct)\nprint(reussi)"
+   },
+   "retenir": "`=` range, `==` compare. Une comparaison donne `True` ou `False`. Vérifie toujours le cas où les deux valeurs sont égales.",
+   "oral": {
+    "question": "Pourquoi faut-il tester précisément la valeur limite, comme un score de 10 ?",
+    "modele": "C'est là que > et >= donnent des réponses différentes. Loin de la limite, les deux versions semblent justes et l'erreur passe inaperçue."
+   },
+   "essentiel": "Comparer, c'est poser une question à laquelle Python répond `True` ou `False`.",
+   "titres": [
+    "Une question fermée",
+    "Les six comparaisons",
+    "Un ou deux signes égal",
+    "Garder la réponse"
+   ],
+   "anatomie": [
+    [
+     "majeur",
+     "Reçoit True ou False"
+    ],
+    [
+     " = ",
+     null
+    ],
+    [
+     "age",
+     null
+    ],
+    [
+     " ",
+     null
+    ],
+    [
+     ">=",
+     "La question : au moins ?"
+    ],
+    [
+     " ",
+     null
+    ],
+    [
+     "18",
+     "La valeur limite"
+    ]
+   ]
+  },
+  {
+   "id": "m2-l2",
+   "module": 2,
+   "titre": "Décider avec if",
+   "notion": [
+    "`if` exécute des lignes seulement si une condition est vraie. La ligne du `if` se termine par `:`.",
+    "Les lignes concernées sont décalées de 4 espaces. Ce décalage, l'indentation, n'est pas décoratif : c'est lui qui dit à Python ce qui dépend du `if`.",
+    "Dès qu'une ligne revient au bord gauche, elle ne dépend plus de la condition. Elle s'exécute dans tous les cas."
+   ],
+   "exemple": "temperature = 32\n\nif temperature > 30:\n    print(\"Il fait très chaud\")\n    print(\"Bois de l'eau\")\n\nprint(\"Fin du bulletin\")",
+   "essai": "Mets 20 degrés et prédis ce qui reste affiché. Puis enlève le décalage de la ligne « Bois de l'eau » et compare.",
+   "qcm": [
+    {
+     "question": "Qu'affiche ce code ?",
+     "code": "n = 3\nif n > 10:\n    print(\"Petit\")\nprint(\"Fin\")",
+     "options": [
+      {
+       "texte": "Petit, puis Fin",
+       "retour": "3 n'est pas supérieur à 10 : la ligne décalée est sautée."
+      },
+      {
+       "texte": "Fin",
+       "retour": "Oui : la condition est fausse, mais la dernière ligne n'en dépend pas."
+      },
+      {
+       "texte": "Rien",
+       "retour": "La dernière ligne est au bord gauche, donc elle s'exécute toujours."
+      }
+     ],
+     "bonne": 1
+    },
+    {
+     "question": "Que manque-t-il à `if age >= 18` ?",
+     "code": null,
+     "options": [
+      {
+       "texte": "Des parenthèses",
+       "retour": "Python n'en exige pas autour de la condition."
+      },
+      {
+       "texte": "Un point-virgule",
+       "retour": "D'autres langages l'utilisent, pas Python."
+      },
+      {
+       "texte": "Deux-points à la fin",
+       "retour": "Oui : le `:` annonce le bloc qui suit."
+      }
+     ],
+     "bonne": 2
+    },
+    {
+     "question": "À quoi sert l'indentation en Python ?",
+     "code": null,
+     "options": [
+      {
+       "texte": "À définir ce qui dépend du `if`",
+       "retour": "Oui : elle change le comportement du programme."
+      },
+      {
+       "texte": "À rendre le code plus lisible",
+       "retour": "C'est un avantage, mais elle change surtout ce que le programme fait."
+      },
+      {
+       "texte": "À accélérer le programme",
+       "retour": "Elle n'a aucun effet sur la vitesse."
+      }
+     ],
+     "bonne": 0
+    }
+   ],
+   "reparer": {
+    "consigne": "Le programme doit afficher Entrée autorisée seulement à partir de 18 ans, et Fin du contrôle dans tous les cas.",
+    "code": "age = 20\nif age >= 18\nprint(\"Entrée autorisée\")\nprint(\"Fin du contrôle\")",
+    "attendu": [
+     "Entrée autorisée",
+     "Fin du contrôle"
+    ],
+    "controles": [
+     [
+      "lignes == [\"Entrée autorisée\", \"Fin du contrôle\"]",
+      "À 20 ans, les deux phrases doivent s'afficher."
+     ],
+     [
+      "rejouer(age=15) == [\"Fin du contrôle\"]",
+      "À 15 ans, seule Fin du contrôle doit s'afficher. Regarde quelles lignes sont décalées."
+     ]
+    ],
+    "indices": [
+     "Il y a deux problèmes : un signe manquant et un décalage manquant.",
+     "La ligne du `if` finit par `:`. La ligne qui en dépend commence par 4 espaces.",
+     "Ajoute `:` après 18, puis décale seulement la ligne Entrée autorisée."
+    ],
+    "solution": "age = 20\nif age >= 18:\n    print(\"Entrée autorisée\")\nprint(\"Fin du contrôle\")"
+   },
+   "ecrire": {
+    "consigne": "Si `distance` est strictement supérieure à 10, affiche Prends le bus. Dans tous les cas, affiche ensuite Bon trajet.",
+    "code": "distance = 12\n# Écris ta condition",
+    "attendu": [
+     "Prends le bus",
+     "Bon trajet"
+    ],
+    "controles": [
+     [
+      "lignes == [\"Prends le bus\", \"Bon trajet\"]",
+      "Avec une distance de 12, il faut afficher Prends le bus, puis Bon trajet."
+     ],
+     [
+      "rejouer(distance=4) == [\"Bon trajet\"]",
+      "Avec une distance de 4, seul Bon trajet doit s'afficher."
+     ],
+     [
+      "rejouer(distance=10) == [\"Bon trajet\"]",
+      "10 n'est pas strictement supérieur à 10 : seul Bon trajet doit s'afficher."
+     ]
+    ],
+    "indices": [
+     "Une ligne dépend du `if`, l'autre non.",
+     "La condition est `distance > 10`, suivie de `:`.",
+     "Sous `if distance > 10:`, décale `print(\"Prends le bus\")` de 4 espaces. Écris le dernier `print()` au bord gauche."
+    ],
+    "solution": "distance = 12\nif distance > 10:\n    print(\"Prends le bus\")\nprint(\"Bon trajet\")"
+   },
+   "retenir": "`if condition:` puis un bloc décalé de 4 espaces. Le retour au bord gauche marque la fin du bloc.",
+   "oral": {
+    "question": "Que change le décalage d'une ligne placée sous un `if` ?",
+    "modele": "Décalée, la ligne ne s'exécute que si la condition est vraie. Au bord gauche, elle s'exécute toujours. Le décalage fait partie de la logique, pas de la mise en page."
+   },
+   "essentiel": "`if` exécute des lignes seulement si une condition est vraie.",
+   "titres": [
+    "Poser une condition",
+    "Le décalage décide",
+    "Sortir du if"
+   ],
+   "anatomie": [
+    [
+     "if",
+     "Si"
+    ],
+    [
+     " ",
+     null
+    ],
+    [
+     "age >= 18",
+     "La condition"
+    ],
+    [
+     ":",
+     "Annonce le bloc"
+    ],
+    [
+     "\n",
+     null
+    ],
+    [
+     "    ",
+     "4 espaces : cette ligne dépend du if"
+    ],
+    [
+     "print(\"Majeur\")",
+     null
+    ]
+   ]
+  },
+  {
+   "id": "m2-l3",
+   "module": 2,
+   "titre": "Choisir entre plusieurs cas",
+   "notion": [
+    "`else` couvre tous les autres cas : il s'exécute quand la condition du `if` est fausse. Il n'a pas de condition à lui.",
+    "`elif`, contraction de « else if », ajoute un cas intermédiaire. On peut en mettre autant qu'on veut.",
+    "Python teste les cas de haut en bas et s'arrête au premier qui est vrai. Les suivants ne sont même pas regardés. L'ordre compte donc beaucoup : on commence par le cas le plus restrictif.",
+    "`if`, `elif` et `else` sont alignés, et chacun finit par `:`."
+   ],
+   "exemple": "heure = 14\n\nif heure < 12:\n    print(\"Matin\")\nelif heure < 18:\n    print(\"Après-midi\")\nelse:\n    print(\"Soir\")",
+   "essai": "Essaie 9, puis 18, puis 23. Le cas 18 est le plus instructif : prédis-le avant d'exécuter.",
+   "qcm": [
+    {
+     "question": "Avec `n = 50`, combien de phrases ce code affiche-t-il ?",
+     "code": "n = 50\nif n > 10:\n    print(\"Grand\")\nelif n > 40:\n    print(\"Très grand\")",
+     "options": [
+      {
+       "texte": "Une",
+       "retour": "Oui : 50 est supérieur à 10, Python s'arrête à ce premier cas."
+      },
+      {
+       "texte": "Deux",
+       "retour": "Les deux conditions sont vraies, mais Python s'arrête à la première."
+      },
+      {
+       "texte": "Aucune",
+       "retour": "50 est supérieur à 10 : le premier cas s'exécute."
+      }
+     ],
+     "bonne": 0
+    },
+    {
+     "question": "Quand le bloc `else` s'exécute-t-il ?",
+     "code": null,
+     "options": [
+      {
+       "texte": "Toujours, à la fin",
+       "retour": "Il ne s'exécute que si aucun des cas précédents n'était vrai."
+      },
+      {
+       "texte": "Quand aucun cas précédent n'est vrai",
+       "retour": "Oui : c'est le cas par défaut."
+      },
+      {
+       "texte": "Quand sa propre condition est vraie",
+       "retour": "`else` n'a pas de condition."
+      }
+     ],
+     "bonne": 1
+    },
+    {
+     "question": "Quelle écriture est correcte ?",
+     "code": null,
+     "options": [
+      {
+       "texte": "`else n < 5:`",
+       "retour": "`else` ne prend pas de condition. Pour en ajouter une, utilise `elif`."
+      },
+      {
+       "texte": "`elif:`",
+       "retour": "`elif` a besoin d'une condition."
+      },
+      {
+       "texte": "`elif n < 5:`",
+       "retour": "Oui : `elif`, une condition, puis `:`."
+      }
+     ],
+     "bonne": 2
+    }
+   ],
+   "reparer": {
+    "consigne": "À partir de 16, le programme devrait afficher Mention très bien. À partir de 10, Admis. En dessous, Refusé. Avec 17, il affiche Admis.",
+    "code": "note = 17\nif note >= 10:\n    print(\"Admis\")\nelif note >= 16:\n    print(\"Mention très bien\")\nelse:\n    print(\"Refusé\")",
+    "attendu": [
+     "Mention très bien"
+    ],
+    "controles": [
+     [
+      "lignes == [\"Mention très bien\"]",
+      "Une note de 17 doit donner Mention très bien, et rien d'autre."
+     ],
+     [
+      "rejouer(note=12) == [\"Admis\"] and rejouer(note=8) == [\"Refusé\"]",
+      "Vérifie aussi 12, qui doit donner Admis, et 8, qui doit donner Refusé."
+     ],
+     [
+      "rejouer(note=16) == [\"Mention très bien\"] and rejouer(note=10) == [\"Admis\"]",
+      "Vérifie les limites : 16 donne la mention, 10 donne Admis."
+     ]
+    ],
+    "indices": [
+     "17 est-il supérieur ou égal à 10 ? Que fait Python dès qu'un cas est vrai ?",
+     "Le cas le plus exigeant doit être testé en premier.",
+     "Commence par `if note >= 16:`, puis `elif note >= 10:`, avec leurs phrases."
+    ],
+    "solution": "note = 17\nif note >= 16:\n    print(\"Mention très bien\")\nelif note >= 10:\n    print(\"Admis\")\nelse:\n    print(\"Refusé\")"
+   },
+   "ecrire": {
+    "consigne": "En dessous de 0, affiche Gel. De 0 à moins de 15, affiche Frais. À partir de 15, affiche Doux.",
+    "code": "temperature = 3\n# Écris les trois cas",
+    "attendu": [
+     "Frais"
+    ],
+    "controles": [
+     [
+      "lignes == [\"Frais\"]",
+      "Avec 3 degrés, il faut afficher Frais, et rien d'autre."
+     ],
+     [
+      "rejouer(temperature=-5) == [\"Gel\"]",
+      "Avec -5 degrés, il faut afficher Gel."
+     ],
+     [
+      "rejouer(temperature=20) == [\"Doux\"]",
+      "Avec 20 degrés, il faut afficher Doux."
+     ],
+     [
+      "rejouer(temperature=0) == [\"Frais\"]",
+      "0 n'est pas en dessous de 0 : il faut afficher Frais."
+     ],
+     [
+      "rejouer(temperature=15) == [\"Doux\"]",
+      "15 fait partie du dernier cas : il faut afficher Doux."
+     ]
+    ],
+    "indices": [
+     "Trois cas : un `if`, un `elif`, un `else`.",
+     "Commence par le plus froid : `temperature < 0`. Le deuxième cas n'a plus qu'à vérifier `< 15`.",
+     "Écris `if temperature < 0:`, puis `elif temperature < 15:`, puis `else:`, chacun suivi d'un `print()` décalé."
+    ],
+    "solution": "temperature = 3\nif temperature < 0:\n    print(\"Gel\")\nelif temperature < 15:\n    print(\"Frais\")\nelse:\n    print(\"Doux\")"
+   },
+   "retenir": "Python s'arrête au premier cas vrai. On va du plus restrictif au plus large, et `else` ramasse le reste.",
+   "oral": {
+    "question": "Pourquoi l'ordre des `elif` peut-il fausser un programme qui ne plante pas ?",
+    "modele": "Python prend le premier cas vrai et ignore les suivants. Si le cas large est placé avant le cas précis, le cas précis n'est jamais atteint."
+   },
+   "essentiel": "Avec `if`, `elif` et `else`, un seul cas s'exécute : le premier qui est vrai.",
+   "titres": [
+    "Le cas par défaut",
+    "Les cas intermédiaires",
+    "Le premier vrai gagne",
+    "La forme"
+   ],
+   "anatomie": [
+    [
+     "if",
+     "Premier cas testé"
+    ],
+    [
+     " n > 100:\n    print(1)\n",
+     null
+    ],
+    [
+     "elif",
+     "Testé seulement si le premier est faux"
+    ],
+    [
+     " n > 10:\n    print(2)\n",
+     null
+    ],
+    [
+     "else",
+     "Tout le reste, sans condition"
+    ],
+    [
+     ":\n    print(3)",
+     null
+    ]
+   ]
+  },
+  {
+   "id": "m2-l4",
+   "module": 2,
+   "titre": "Combiner des conditions",
+   "notion": [
+    "`and` exige que les deux conditions soient vraies. `or` se contente d'une seule. `not` inverse la réponse.",
+    "Chaque côté doit être une question complète. On écrit `x == 1 or x == 2`, jamais `x == 1 or 2`.",
+    "Le piège : `x == 1 or 2` ne provoque aucune erreur. Python considère que 2 est « vrai », donc la condition l'est toujours.",
+    "Une variable qui contient déjà `True` ou `False` s'utilise directement : `if a_un_billet:`."
+   ],
+   "exemple": "age = 25\netudiant = True\n\nif age < 26 and etudiant:\n    print(\"Tarif réduit\")\n\nif age < 12 or age > 65:\n    print(\"Gratuit\")\nelse:\n    print(\"Payant\")",
+   "essai": "Passe `etudiant` à `False`, puis essaie l'âge 70. Prédis à chaque fois.",
+   "qcm": [
+    {
+     "question": "Que vaut `True and False` ?",
+     "code": null,
+     "options": [
+      {
+       "texte": "`True`",
+       "retour": "`and` exige que les deux côtés soient vrais."
+      },
+      {
+       "texte": "`False`",
+       "retour": "Oui : un seul côté faux suffit à rendre l'ensemble faux."
+      },
+      {
+       "texte": "Une erreur",
+       "retour": "`True` et `False` se combinent sans problème."
+      }
+     ],
+     "bonne": 1
+    },
+    {
+     "question": "Quelle condition est vraie si `n` est entre 1 et 10 compris ?",
+     "code": null,
+     "options": [
+      {
+       "texte": "`n >= 1 or n <= 10`",
+       "retour": "Avec `or`, tous les nombres conviennent : 500 est bien supérieur à 1."
+      },
+      {
+       "texte": "`n > 1 and n < 10`",
+       "retour": "Cette version exclut 1 et 10."
+      },
+      {
+       "texte": "`n >= 1 and n <= 10`",
+       "retour": "Oui : les deux conditions doivent être vraies à la fois."
+      }
+     ],
+     "bonne": 2
+    },
+    {
+     "question": "Pourquoi `if ville == \"Lyon\" or \"Paris\":` est-il toujours vrai ?",
+     "code": null,
+     "options": [
+      {
+       "texte": "Un texte non vide compte comme vrai",
+       "retour": "Oui : \"Paris\" seul n'est pas une comparaison, et Python le considère comme vrai."
+      },
+      {
+       "texte": "Python compare aux deux villes",
+       "retour": "C'est ce qu'on lit en français, mais Python ne compare qu'à Lyon."
+      },
+      {
+       "texte": "`or` est toujours vrai",
+       "retour": "`or` est faux quand ses deux côtés sont faux."
+      }
+     ],
+     "bonne": 0
+    }
+   ],
+   "reparer": {
+    "consigne": "Le programme doit afficher Repos le samedi et le dimanche, et Au travail les autres jours. Un lundi, il affiche Repos.",
+    "code": "jour = \"lundi\"\nif jour == \"samedi\" or \"dimanche\":\n    print(\"Repos\")\nelse:\n    print(\"Au travail\")",
+    "attendu": [
+     "Au travail"
+    ],
+    "controles": [
+     [
+      "lignes == [\"Au travail\"]",
+      "Le lundi, il faut afficher Au travail."
+     ],
+     [
+      "rejouer(jour=\"samedi\") == [\"Repos\"] and rejouer(jour=\"dimanche\") == [\"Repos\"]",
+      "Le samedi et le dimanche doivent tous les deux donner Repos."
+     ]
+    ],
+    "indices": [
+     "Lis séparément ce qui se trouve de chaque côté du `or`.",
+     "À droite, `\"dimanche\"` n'est comparé à rien.",
+     "Répète la comparaison : `jour == \"samedi\" or jour == \"dimanche\"`."
+    ],
+    "solution": "jour = \"lundi\"\nif jour == \"samedi\" or jour == \"dimanche\":\n    print(\"Repos\")\nelse:\n    print(\"Au travail\")"
+   },
+   "ecrire": {
+    "consigne": "Affiche Entrée si la personne a au moins 12 ans et possède un billet. Sinon, affiche Refus.",
+    "code": "age = 30\na_un_billet = True\n# Écris la condition",
+    "attendu": [
+     "Entrée"
+    ],
+    "controles": [
+     [
+      "lignes == [\"Entrée\"]",
+      "À 30 ans avec un billet, il faut afficher Entrée."
+     ],
+     [
+      "rejouer(a_un_billet=False) == [\"Refus\"]",
+      "Sans billet, il faut afficher Refus."
+     ],
+     [
+      "rejouer(age=8) == [\"Refus\"]",
+      "À 8 ans, même avec un billet, il faut afficher Refus."
+     ],
+     [
+      "rejouer(age=12) == [\"Entrée\"]",
+      "À 12 ans pile, avec un billet, l'entrée est autorisée."
+     ]
+    ],
+    "indices": [
+     "Les deux conditions sont obligatoires : `and` ou `or` ?",
+     "« Au moins 12 » s'écrit `age >= 12`. `a_un_billet` contient déjà une réponse.",
+     "Écris `if age >= 12 and a_un_billet:`, puis un `else:`."
+    ],
+    "solution": "age = 30\na_un_billet = True\nif age >= 12 and a_un_billet:\n    print(\"Entrée\")\nelse:\n    print(\"Refus\")"
+   },
+   "retenir": "`and` : les deux. `or` : au moins une. Chaque côté est une comparaison complète.",
+   "oral": {
+    "question": "Explique pourquoi `jour == \"samedi\" or \"dimanche\"` ne fait pas ce qu'on lit en français.",
+    "modele": "Python découpe en deux : jour est-il égal à samedi, ou bien \"dimanche\". Le deuxième morceau est un simple texte non vide, qui compte comme vrai. La condition est donc toujours vraie."
+   },
+   "essentiel": "`and` veut les deux, `or` se contente d'une seule.",
+   "titres": [
+    "Et, ou, non",
+    "Deux questions complètes",
+    "L'erreur invisible",
+    "Quand la réponse existe déjà"
+   ],
+   "anatomie": [
+    [
+     "if ",
+     null
+    ],
+    [
+     "n >= 1",
+     "Première question complète"
+    ],
+    [
+     " ",
+     null
+    ],
+    [
+     "and",
+     "Les deux doivent être vraies"
+    ],
+    [
+     " ",
+     null
+    ],
+    [
+     "n <= 10",
+     "Deuxième question complète"
+    ],
+    [
+     ":\n    print(n)",
+     null
+    ]
+   ]
+  },
+  {
+   "id": "m3-l1",
+   "module": 3,
+   "titre": "Répéter avec for",
+   "notion": [
+    "`for i in range(5):` répète le bloc décalé 5 fois. À chaque tour, `i` change de valeur : 0, 1, 2, 3, 4.",
+    "Python compte à partir de 0, et la borne de fin n'est jamais atteinte. `range(1, 6)` donne 1, 2, 3, 4, 5.",
+    "Un troisième nombre fixe le pas : `range(0, 10, 2)` donne 0, 2, 4, 6, 8.",
+    "Comme pour `if`, c'est le décalage qui dit ce qui est répété."
+   ],
+   "exemple": "for i in range(3):\n    print(\"Tour \" + str(i))\nprint(\"Fini\")\n\nfor n in range(10, 31, 10):\n    print(n)",
+   "essai": "Prédis toutes les lignes, y compris la première valeur de `i`. Ensuite, fais afficher les nombres pairs de 2 à 10.",
+   "qcm": [
+    {
+     "question": "Quelles valeurs prend `i` dans `for i in range(4):` ?",
+     "code": null,
+     "options": [
+      {
+       "texte": "1, 2, 3, 4",
+       "retour": "Il faudrait `range(1, 5)`. Sans départ précisé, Python commence à 0."
+      },
+      {
+       "texte": "0, 1, 2, 3",
+       "retour": "Oui : quatre valeurs, à partir de 0."
+      },
+      {
+       "texte": "0, 1, 2, 3, 4",
+       "retour": "La borne de fin n'est jamais atteinte : 4 est exclu."
+      }
+     ],
+     "bonne": 1
+    },
+    {
+     "question": "Combien de fois ce code affiche-t-il Salut ?",
+     "code": "for i in range(3):\n    print(\"Salut\")\nprint(\"Au revoir\")",
+     "options": [
+      {
+       "texte": "Une fois",
+       "retour": "Le `print()` de Salut est décalé : il est répété à chaque tour."
+      },
+      {
+       "texte": "Quatre fois",
+       "retour": "C'est le nombre total de lignes. La dernière affiche Au revoir."
+      },
+      {
+       "texte": "Trois fois",
+       "retour": "Oui : le bloc décalé se répète trois fois, puis Au revoir s'affiche une fois."
+      }
+     ],
+     "bonne": 2
+    },
+    {
+     "question": "Que donne `range(2, 9, 3)` ?",
+     "code": null,
+     "options": [
+      {
+       "texte": "2, 5, 8",
+       "retour": "Oui : on part de 2 et on avance de 3 sans atteindre 9."
+      },
+      {
+       "texte": "2, 5, 8, 11",
+       "retour": "11 dépasse la borne de fin."
+      },
+      {
+       "texte": "2, 3, 9",
+       "retour": "Ce sont les réglages : départ, fin, pas. La suite produite est 2, 5, 8."
+      }
+     ],
+     "bonne": 0
+    }
+   ],
+   "reparer": {
+    "consigne": "Le programme devrait afficher les étages de 1 à 4, puis Terrasse une seule fois.",
+    "code": "derniere = 4\nfor etage in range(1, derniere):\n    print(etage)\n    print(\"Terrasse\")",
+    "attendu": [
+     "1",
+     "2",
+     "3",
+     "4",
+     "Terrasse"
+    ],
+    "controles": [
+     [
+      "lignes == ['1', '2', '3', '4', 'Terrasse']",
+      "L'affichage ne correspond pas à ce qui est demandé."
+     ],
+     [
+      "rejouer(**{'derniere': 2}) == ['1', '2', 'Terrasse']",
+      "Correct avec les valeurs de départ, mais avec `derniere = 2`, on doit obtenir : 1 / 2 / Terrasse."
+     ]
+    ],
+    "indices": [
+     "Deux problèmes : un étage manque, et Terrasse revient trop souvent.",
+     "La borne de fin est exclue. Et une ligne décalée est répétée.",
+     "Utilise `range(1, derniere + 1)` et ramène `print(\"Terrasse\")` au bord gauche."
+    ],
+    "solution": "derniere = 4\nfor etage in range(1, derniere + 1):\n    print(etage)\nprint(\"Terrasse\")"
+   },
+   "ecrire": {
+    "consigne": "Affiche la table de `nombre`, de 1 fois à 5 fois, un résultat par ligne. Seulement les résultats.",
+    "code": "nombre = 7\n# Écris ta boucle",
+    "attendu": [
+     "7",
+     "14",
+     "21",
+     "28",
+     "35"
+    ],
+    "controles": [
+     [
+      "lignes == ['7', '14', '21', '28', '35']",
+      "L'affichage ne correspond pas à ce qui est demandé."
+     ],
+     [
+      "rejouer(**{'nombre': 3}) == ['3', '6', '9', '12', '15']",
+      "Correct avec les valeurs de départ, mais avec `nombre = 3`, on doit obtenir : 3 / 6 / 9 / 12 / 15."
+     ]
+    ],
+    "indices": [
+     "Il faut répéter 5 fois un calcul dans lequel un seul nombre change.",
+     "Pour obtenir 1, 2, 3, 4, 5, écris `range(1, 6)`.",
+     "Dans la boucle `for i in range(1, 6):`, affiche `nombre * i`."
+    ],
+    "solution": "nombre = 7\nfor i in range(1, 6):\n    print(nombre * i)"
+   },
+   "retenir": "`range(debut, fin, pas)` : le début est inclus, la fin est exclue. Le bloc décalé se répète, le reste non.",
+   "oral": {
+    "question": "Pourquoi faut-il écrire `range(1, 6)` pour compter de 1 à 5 ?",
+    "modele": "La borne de fin est exclue. Python s'arrête avant de l'atteindre, donc pour avoir 5 il faut donner 6."
+   },
+   "essentiel": "`for` répète un bloc un nombre de fois connu à l'avance.",
+   "titres": [
+    "Répéter et compter",
+    "La fin est exclue",
+    "Changer le pas",
+    "Ce qui est répété"
+   ],
+   "anatomie": [
+    [
+     "for ",
+     null
+    ],
+    [
+     "i",
+     "Change de valeur à chaque tour"
+    ],
+    [
+     " in ",
+     null
+    ],
+    [
+     "range(1, 6)",
+     "De 1 à 5 : 6 est exclu"
+    ],
+    [
+     ":",
+     null
+    ],
+    [
+     "\n",
+     null
+    ],
+    [
+     "    ",
+     "4 espaces : cette ligne est répétée"
+    ],
+    [
+     "print(i)",
+     null
+    ]
+   ]
+  },
+  {
+   "id": "m3-l2",
+   "module": 3,
+   "titre": "Accumuler",
+   "notion": [
+    "Une boucle devient vraiment utile quand elle construit un résultat petit à petit : un total, un compteur.",
+    "La recette tient en trois temps : préparer la variable avant la boucle, la mettre à jour dans la boucle, l'utiliser après.",
+    "`total = total + i` se lit « prends l'ancien total, ajoute i, range le résultat ». On l'abrège en `total += i`.",
+    "L'erreur classique est de remettre la variable à zéro dans la boucle : tout ce qui a été accumulé disparaît à chaque tour."
+   ],
+   "exemple": "total = 0\nfor i in range(1, 5):\n    total += i\n    print(total)\nprint(\"Résultat : \" + str(total))",
+   "essai": "Écris sur papier la valeur de `total` à chaque tour avant d'exécuter. Puis place `total = 0` dans la boucle et observe.",
+   "qcm": [
+    {
+     "question": "Qu'affiche ce code ?",
+     "code": "n = 0\nfor i in range(3):\n    n += 1\nprint(n)",
+     "options": [
+      {
+       "texte": "`3`",
+       "retour": "Oui : `n` part de 0 et gagne 1 à chacun des 3 tours."
+      },
+      {
+       "texte": "`0`",
+       "retour": "`n` augmente bien : la mise à jour est dans la boucle."
+      },
+      {
+       "texte": "`1`, `2`, `3`",
+       "retour": "Le `print()` est hors de la boucle : une seule ligne s'affiche."
+      }
+     ],
+     "bonne": 0
+    },
+    {
+     "question": "Que fait `total += 5` ?",
+     "code": null,
+     "options": [
+      {
+       "texte": "Range 5 dans `total`",
+       "retour": "Ce serait `total = 5`."
+      },
+      {
+       "texte": "Compare `total` et 5",
+       "retour": "Une comparaison s'écrit avec `==`."
+      },
+      {
+       "texte": "Ajoute 5 à `total`",
+       "retour": "Oui : c'est l'abrégé de `total = total + 5`."
+      }
+     ],
+     "bonne": 2
+    },
+    {
+     "question": "Où placer `total = 0` ?",
+     "code": null,
+     "options": [
+      {
+       "texte": "Dans la boucle",
+       "retour": "Le total repartirait de zéro à chaque tour."
+      },
+      {
+       "texte": "Avant la boucle",
+       "retour": "Oui : on prépare la variable une seule fois."
+      },
+      {
+       "texte": "Après la boucle",
+       "retour": "Le résultat serait effacé, et la boucle échouerait faute de variable."
+      }
+     ],
+     "bonne": 1
+    }
+   ],
+   "reparer": {
+    "consigne": "Le programme doit afficher la somme des nombres de 1 à `n`. Avec 4, on attend 10. Il affiche 4.",
+    "code": "n = 4\nfor i in range(1, n + 1):\n    total = 0\n    total += i\nprint(total)",
+    "attendu": [
+     "10"
+    ],
+    "controles": [
+     [
+      "lignes == ['10']",
+      "L'affichage ne correspond pas à ce qui est demandé."
+     ],
+     [
+      "rejouer(**{'n': 10}) == ['55']",
+      "Correct avec les valeurs de départ, mais avec `n = 10`, on doit obtenir : 55."
+     ],
+     [
+      "rejouer(**{'n': 1}) == ['1']",
+      "Correct avec les valeurs de départ, mais avec `n = 1`, on doit obtenir : 1."
+     ]
+    ],
+    "indices": [
+     "Déroule la boucle à la main : combien vaut `total` au début du deuxième tour ?",
+     "`total` est remis à zéro à chaque tour.",
+     "Déplace `total = 0` avant la ligne du `for`."
+    ],
+    "solution": "n = 4\ntotal = 0\nfor i in range(1, n + 1):\n    total += i\nprint(total)"
+   },
+   "ecrire": {
+    "consigne": "Tu économises un peu plus chaque semaine : 1 euro la première, 2 la deuxième, et ainsi de suite. Affiche la somme économisée à la fin de chaque semaine, puis Total : suivi de la somme finale.",
+    "code": "semaines = 4\n# Prépare, boucle, affiche",
+    "attendu": [
+     "1",
+     "3",
+     "6",
+     "10",
+     "Total : 10"
+    ],
+    "controles": [
+     [
+      "lignes == ['1', '3', '6', '10', 'Total : 10']",
+      "L'affichage ne correspond pas à ce qui est demandé."
+     ],
+     [
+      "rejouer(**{'semaines': 6}) == ['1', '3', '6', '10', '15', '21', 'Total : 21']",
+      "Correct avec les valeurs de départ, mais avec `semaines = 6`, on doit obtenir : 1 / 3 / 6 / 10 / 15 / 21 / Total : 21."
+     ]
+    ],
+    "indices": [
+     "Une ligne s'affiche à chaque tour, une autre après la boucle.",
+     "Prépare `somme = 0`. À la semaine `s`, ajoute `s`, puis affiche.",
+     "Dans `for s in range(1, semaines + 1):`, écris `somme += s` puis `print(somme)`. Termine au bord gauche avec `\"Total : \" + str(somme)`."
+    ],
+    "solution": "semaines = 4\nsomme = 0\nfor s in range(1, semaines + 1):\n    somme += s\n    print(somme)\nprint(\"Total : \" + str(somme))"
+   },
+   "retenir": "Préparer avant, mettre à jour dedans, utiliser après. `x += 1` ajoute 1 à `x`.",
+   "oral": {
+    "question": "Décris les trois temps d'une accumulation et ce qui arrive si on se trompe de place pour le premier.",
+    "modele": "Je prépare le total avant la boucle, je le mets à jour dedans, je l'utilise après. Si je le prépare dans la boucle, il repart de zéro à chaque tour et je n'obtiens que la dernière valeur."
+   },
+   "essentiel": "Une boucle peut construire un résultat petit à petit, comme un total sur un ticket de caisse.",
+   "titres": [
+    "À quoi ça sert",
+    "Les trois temps",
+    "Le raccourci +=",
+    "L'erreur classique"
+   ],
+   "anatomie": [
+    [
+     "total = 0",
+     "1. Préparer, avant la boucle"
+    ],
+    [
+     "\nfor i in range(1, 5):\n    ",
+     null
+    ],
+    [
+     "total += i",
+     "2. Mettre à jour, dans la boucle"
+    ],
+    [
+     "\n",
+     null
+    ],
+    [
+     "print(total)",
+     "3. Utiliser, après la boucle"
+    ]
+   ]
+  },
+  {
+   "id": "m3-l3",
+   "module": 3,
+   "titre": "Répéter avec while",
+   "notion": [
+    "`while condition:` répète le bloc tant que la condition est vraie. On l'utilise quand on ignore à l'avance le nombre de tours.",
+    "La condition est vérifiée avant chaque tour. Si elle est fausse dès le départ, le bloc ne s'exécute jamais.",
+    "Quelque chose dans le bloc doit finir par rendre la condition fausse. Sinon, la boucle est infinie.",
+    "Si le nombre de tours est connu, préfère `for` : il ne peut pas tourner sans fin."
+   ],
+   "exemple": "eau = 10\njours = 0\nwhile eau > 0:\n    eau -= 3\n    jours += 1\nprint(jours)\nprint(eau)",
+   "essai": "Prédis les deux nombres : la valeur finale de `eau` surprend souvent. Puis supprime la ligne `eau -= 3` : l'appli arrêtera la boucle infinie pour toi.",
+   "qcm": [
+    {
+     "question": "Combien de lignes ce code affiche-t-il ?",
+     "code": "x = 5\nwhile x < 8:\n    print(x)\n    x += 1",
+     "options": [
+      {
+       "texte": "Aucune",
+       "retour": "5 est inférieur à 8 au départ : la boucle démarre."
+      },
+      {
+       "texte": "Trois",
+       "retour": "Oui : 5, 6, 7. À 8, la condition devient fausse."
+      },
+      {
+       "texte": "Quatre",
+       "retour": "8 n'est pas strictement inférieur à 8."
+      }
+     ],
+     "bonne": 1
+    },
+    {
+     "question": "Pourquoi cette boucle ne s'arrête-t-elle jamais ?",
+     "code": "x = 1\nwhile x < 5:\n    print(x)",
+     "options": [
+      {
+       "texte": "`x` ne change pas dans la boucle",
+       "retour": "Oui : la condition reste vraie pour toujours."
+      },
+      {
+       "texte": "Il manque un `else`",
+       "retour": "Une boucle n'en a pas besoin."
+      },
+      {
+       "texte": "`while` est toujours infini",
+       "retour": "Seulement si la condition ne devient jamais fausse."
+      }
+     ],
+     "bonne": 0
+    },
+    {
+     "question": "Quand préférer `while` à `for` ?",
+     "code": null,
+     "options": [
+      {
+       "texte": "Pour aller plus vite",
+       "retour": "La vitesse n'est pas le critère."
+      },
+      {
+       "texte": "Pour compter de 1 à 10",
+       "retour": "Le nombre de tours est connu : `for` est plus sûr."
+      },
+      {
+       "texte": "Quand on ignore le nombre de tours",
+       "retour": "Oui : on répète jusqu'à ce qu'une condition change."
+      }
+     ],
+     "bonne": 2
+    }
+   ],
+   "reparer": {
+    "consigne": "Ce compte à rebours devrait afficher 3, 2, 1, puis Partez. Il ne s'arrête jamais.",
+    "code": "compte = 3\nwhile compte > 0:\n    print(compte)\nprint(\"Partez\")",
+    "attendu": [
+     "3",
+     "2",
+     "1",
+     "Partez"
+    ],
+    "controles": [
+     [
+      "lignes == ['3', '2', '1', 'Partez']",
+      "L'affichage ne correspond pas à ce qui est demandé."
+     ],
+     [
+      "rejouer(**{'compte': 5}) == ['5', '4', '3', '2', '1', 'Partez']",
+      "Correct avec les valeurs de départ, mais avec `compte = 5`, on doit obtenir : 5 / 4 / 3 / 2 / 1 / Partez."
+     ],
+     [
+      "rejouer(**{'compte': 0}) == ['Partez']",
+      "Correct avec les valeurs de départ, mais avec `compte = 0`, on doit obtenir : Partez."
+     ]
+    ],
+    "indices": [
+     "Quelle valeur `compte` prend-il au deuxième tour ?",
+     "Il faut retirer 1 à chaque tour, dans la boucle.",
+     "Ajoute `compte -= 1` sous `print(compte)`, avec le même décalage."
+    ],
+    "solution": "compte = 3\nwhile compte > 0:\n    print(compte)\n    compte -= 1\nprint(\"Partez\")"
+   },
+   "ecrire": {
+    "consigne": "Une ville gagne 500 habitants par an. Affiche le nombre d'années nécessaires pour atteindre ou dépasser `objectif`, puis la population à ce moment.",
+    "code": "population = 8200\nobjectif = 10000\n# Compte les années",
+    "attendu": [
+     "4",
+     "10200"
+    ],
+    "controles": [
+     [
+      "lignes == ['4', '10200']",
+      "L'affichage ne correspond pas à ce qui est demandé."
+     ],
+     [
+      "rejouer(**{'population': 9000}) == ['2', '10000']",
+      "Correct avec les valeurs de départ, mais avec `population = 9000`, on doit obtenir : 2 / 10000."
+     ],
+     [
+      "rejouer(**{'population': 12000}) == ['0', '12000']",
+      "Correct avec les valeurs de départ, mais avec `population = 12000`, on doit obtenir : 0 / 12000."
+     ]
+    ],
+    "indices": [
+     "Tu ignores le nombre de tours : c'est un cas pour `while`.",
+     "On continue tant que la population est inférieure à l'objectif. Il faut aussi un compteur d'années.",
+     "Prépare `annees = 0`. Dans `while population < objectif:`, ajoute 500 à la population et 1 aux années."
+    ],
+    "solution": "population = 8200\nobjectif = 10000\nannees = 0\nwhile population < objectif:\n    population += 500\n    annees += 1\nprint(annees)\nprint(population)"
+   },
+   "retenir": "`while` tourne tant que la condition est vraie. Vérifie toujours ce qui, dans le bloc, la rendra fausse.",
+   "oral": {
+    "question": "Comment vérifies-tu qu'une boucle `while` finira par s'arrêter ?",
+    "modele": "Je cherche dans le bloc la ligne qui modifie la variable de la condition, puis je vérifie qu'elle la fait avancer dans le bon sens, jusqu'à rendre la condition fausse."
+   },
+   "essentiel": "`while` répète tant qu'une condition reste vraie.",
+   "titres": [
+    "Quand l'utiliser",
+    "La question avant chaque tour",
+    "Prévoir l'arrêt",
+    "for ou while ?"
+   ],
+   "anatomie": [
+    [
+     "x = 3\n",
+     null
+    ],
+    [
+     "while",
+     "Tant que"
+    ],
+    [
+     " ",
+     null
+    ],
+    [
+     "x > 0",
+     "Condition vérifiée avant chaque tour"
+    ],
+    [
+     ":\n    print(x)\n    ",
+     null
+    ],
+    [
+     "x -= 1",
+     "Fait avancer vers l'arrêt"
+    ]
+   ]
+  },
+  {
+   "id": "m3-l4",
+   "module": 3,
+   "titre": "Décider dans une boucle",
+   "notion": [
+    "Un `if` placé dans une boucle est réexaminé à chaque tour. Le bloc du `if` est alors décalé de 8 espaces : 4 pour la boucle, 4 pour la condition.",
+    "Boucle, condition et compteur forment un trio que tu retrouveras partout : compter combien d'éléments vérifient quelque chose.",
+    "`break` arrête la boucle immédiatement. C'est utile pour chercher : dès qu'on a trouvé, inutile de continuer.",
+    "Pour savoir si `n` est divisible par 3, on teste `n % 3 == 0` : le reste est nul."
+   ],
+   "exemple": "pairs = 0\nfor n in range(1, 8):\n    if n % 2 == 0:\n        pairs += 1\nprint(pairs)\n\nfor n in range(10, 100):\n    if n % 9 == 0:\n        print(n)\n        break",
+   "essai": "Prédis les deux nombres. Enlève ensuite `break` et regarde ce que la seconde boucle affiche en plus.",
+   "qcm": [
+    {
+     "question": "Qu'affiche ce code ?",
+     "code": "for i in range(6):\n    if i == 3:\n        break\n    print(i)",
+     "options": [
+      {
+       "texte": "`0`, `1`, `2`, `3`",
+       "retour": "À 3, `break` arrête la boucle avant le `print()`."
+      },
+      {
+       "texte": "`0`, `1`, `2`",
+       "retour": "Oui : au tour où `i` vaut 3, la boucle s'arrête avant d'afficher."
+      },
+      {
+       "texte": "`3`",
+       "retour": "Les tours précédents ont déjà affiché leurs valeurs."
+      }
+     ],
+     "bonne": 1
+    },
+    {
+     "question": "Quelle condition teste si `n` est divisible par 5 ?",
+     "code": null,
+     "options": [
+      {
+       "texte": "`n / 5 == 0`",
+       "retour": "Une division ne donne 0 que si `n` vaut 0."
+      },
+      {
+       "texte": "`n // 5 == 0`",
+       "retour": "Cela teste si `n` contient zéro paquet de 5, donc si `n` est plus petit que 5."
+      },
+      {
+       "texte": "`n % 5 == 0`",
+       "retour": "Oui : le reste de la division est nul."
+      }
+     ],
+     "bonne": 2
+    },
+    {
+     "question": "Combien vaut `c` à la fin ?",
+     "code": "c = 0\nfor n in range(5):\n    if n > 2:\n        c += 1",
+     "options": [
+      {
+       "texte": "2",
+       "retour": "Oui : seuls 3 et 4 sont supérieurs à 2."
+      },
+      {
+       "texte": "5",
+       "retour": "Le compteur n'augmente que si la condition est vraie."
+      },
+      {
+       "texte": "3",
+       "retour": "2 n'est pas strictement supérieur à 2."
+      }
+     ],
+     "bonne": 0
+    }
+   ],
+   "reparer": {
+    "consigne": "Le programme doit compter les nombres divisibles par 3 entre 1 et `limite`, puis afficher ce compte. Avec 10, on attend 3.",
+    "code": "limite = 10\ncompte = 0\nfor n in range(1, limite + 1):\n    if n % 3 == 0:\n        compte += 1\n        break\nprint(compte)",
+    "attendu": [
+     "3"
+    ],
+    "controles": [
+     [
+      "lignes == ['3']",
+      "L'affichage ne correspond pas à ce qui est demandé."
+     ],
+     [
+      "rejouer(**{'limite': 20}) == ['6']",
+      "Correct avec les valeurs de départ, mais avec `limite = 20`, on doit obtenir : 6."
+     ],
+     [
+      "rejouer(**{'limite': 2}) == ['0']",
+      "Correct avec les valeurs de départ, mais avec `limite = 2`, on doit obtenir : 0."
+     ]
+    ],
+    "indices": [
+     "Le résultat est 1 : que se passe-t-il après le premier multiple trouvé ?",
+     "`break` arrête toute la boucle, alors qu'on veut continuer à compter.",
+     "Supprime la ligne `break`."
+    ],
+    "solution": "limite = 10\ncompte = 0\nfor n in range(1, limite + 1):\n    if n % 3 == 0:\n        compte += 1\nprint(compte)"
+   },
+   "ecrire": {
+    "consigne": "Pour chaque nombre de 1 à `fin`, affiche Pair s'il est pair, sinon affiche le nombre lui-même.",
+    "code": "fin = 5\n# Boucle, puis condition",
+    "attendu": [
+     "1",
+     "Pair",
+     "3",
+     "Pair",
+     "5"
+    ],
+    "controles": [
+     [
+      "lignes == ['1', 'Pair', '3', 'Pair', '5']",
+      "L'affichage ne correspond pas à ce qui est demandé."
+     ],
+     [
+      "rejouer(**{'fin': 8}) == ['1', 'Pair', '3', 'Pair', '5', 'Pair', '7', 'Pair']",
+      "Correct avec les valeurs de départ, mais avec `fin = 8`, on doit obtenir : 1 / Pair / 3 / Pair / 5 / Pair / 7 / Pair."
+     ]
+    ],
+    "indices": [
+     "Une boucle, et dedans un `if` avec son `else`.",
+     "Un nombre est pair si `n % 2 == 0`.",
+     "Sous `for n in range(1, fin + 1):`, décale le `if` de 4 espaces et ses `print()` de 8."
+    ],
+    "solution": "fin = 5\nfor n in range(1, fin + 1):\n    if n % 2 == 0:\n        print(\"Pair\")\n    else:\n        print(n)"
+   },
+   "retenir": "Un `if` dans une boucle trie ou compte. `break` arrête la recherche dès qu'on a trouvé.",
+   "oral": {
+    "question": "Pourquoi `break` est-il utile dans une recherche, mais dangereux dans un comptage ?",
+    "modele": "Dans une recherche, un seul résultat suffit, donc continuer ne sert à rien. Dans un comptage, il faut examiner tous les éléments : s'arrêter au premier fausse le total."
+   },
+   "essentiel": "Un `if` dans une boucle permet de trier, de compter ou de chercher.",
+   "titres": [
+    "Un double décalage",
+    "Compter sous condition",
+    "S'arrêter tout de suite",
+    "Tester la divisibilité"
+   ],
+   "anatomie": [
+    [
+     "for n in range(1, 8):\n    ",
+     null
+    ],
+    [
+     "if",
+     "Question reposée à chaque tour"
+    ],
+    [
+     " ",
+     null
+    ],
+    [
+     "n % 2 == 0",
+     "Reste nul : n est pair"
+    ],
+    [
+     ":\n",
+     null
+    ],
+    [
+     "        ",
+     "8 espaces : dépend de la boucle et du if"
+    ],
+    [
+     "print(n)",
+     null
+    ]
+   ]
+  },
+  {
+   "id": "m4-l1",
+   "module": 4,
+   "titre": "Créer et lire une liste",
+   "notion": [
+    "Une liste range plusieurs valeurs dans l'ordre, sous un seul nom : `villes = [\"Lyon\", \"Brest\", \"Nice\"]`.",
+    "On lit une valeur par sa position, l'indice, qui commence à 0. `villes[0]` donne Lyon et `villes[2]` donne Nice.",
+    "`len(villes)` donne le nombre d'éléments. Comme on part de 0, le dernier indice vaut `len(villes) - 1`. Le raccourci `villes[-1]` donne directement le dernier.",
+    "On remplace un élément comme une variable : `villes[1] = \"Metz\"`."
+   ],
+   "exemple": "villes = [\"Lyon\", \"Brest\", \"Nice\"]\nprint(villes[0])\nprint(villes[-1])\nprint(len(villes))\nvilles[1] = \"Metz\"\nprint(villes)",
+   "essai": "Prédis chaque ligne. Demande ensuite `villes[3]` pour rencontrer l'erreur la plus courante avec les listes.",
+   "qcm": [
+    {
+     "question": "Avec `t = [10, 20, 30]`, que vaut `t[1]` ?",
+     "code": null,
+     "options": [
+      {
+       "texte": "`10`",
+       "retour": "10 est à l'indice 0."
+      },
+      {
+       "texte": "`20`",
+       "retour": "Oui : l'indice 1 désigne le deuxième élément."
+      },
+      {
+       "texte": "`30`",
+       "retour": "30 est à l'indice 2."
+      }
+     ],
+     "bonne": 1
+    },
+    {
+     "question": "Une liste contient 5 éléments. Quel indice provoque une erreur ?",
+     "code": null,
+     "options": [
+      {
+       "texte": "`-1`",
+       "retour": "Il désigne le dernier élément."
+      },
+      {
+       "texte": "`4`",
+       "retour": "C'est l'indice du dernier élément."
+      },
+      {
+       "texte": "`5`",
+       "retour": "Oui : les indices vont de 0 à 4."
+      }
+     ],
+     "bonne": 2
+    },
+    {
+     "question": "Que vaut `len([4, 8, 15])` ?",
+     "code": null,
+     "options": [
+      {
+       "texte": "`3`",
+       "retour": "Oui : la liste contient trois éléments."
+      },
+      {
+       "texte": "`2`",
+       "retour": "2 est le dernier indice, pas le nombre d'éléments."
+      },
+      {
+       "texte": "`15`",
+       "retour": "`len()` compte les éléments, il ne lit pas leurs valeurs."
+      }
+     ],
+     "bonne": 0
+    }
+   ],
+   "reparer": {
+    "consigne": "Le programme doit afficher le premier et le dernier jour de la liste, quelle que soit sa longueur.",
+    "code": "jours = [\"lundi\", \"mardi\", \"mercredi\"]\nprint(jours[1])\nprint(jours[3])",
+    "attendu": [
+     "lundi",
+     "mercredi"
+    ],
+    "controles": [
+     [
+      "lignes == ['lundi', 'mercredi']",
+      "L'affichage ne correspond pas à ce qui est demandé."
+     ],
+     [
+      "rejouer(**{'jours': ['jeudi', 'vendredi', 'samedi', 'dimanche']}) == ['jeudi', 'dimanche']",
+      "Correct avec les valeurs de départ, mais avec `jours = ['jeudi', 'vendredi', 'samedi', 'dimanche']`, on doit obtenir : jeudi / dimanche."
+     ]
+    ],
+    "indices": [
+     "Le premier élément n'est pas à l'indice 1.",
+     "Pour le dernier, évite un nombre fixe : la liste peut changer de longueur.",
+     "Utilise `jours[0]` et `jours[-1]`."
+    ],
+    "solution": "jours = [\"lundi\", \"mardi\", \"mercredi\"]\nprint(jours[0])\nprint(jours[-1])"
+   },
+   "ecrire": {
+    "consigne": "Remplace le deuxième score par 0, puis affiche la liste entière, et enfin le nombre de scores.",
+    "code": "scores = [12, 7, 15]\n# Modifie, puis affiche",
+    "attendu": [
+     "[12, 0, 15]",
+     "3"
+    ],
+    "controles": [
+     [
+      "lignes == ['[12, 0, 15]', '3']",
+      "L'affichage ne correspond pas à ce qui est demandé."
+     ],
+     [
+      "rejouer(**{'scores': [3, 4, 5, 6]}) == ['[3, 0, 5, 6]', '4']",
+      "Correct avec les valeurs de départ, mais avec `scores = [3, 4, 5, 6]`, on doit obtenir : [3, 0, 5, 6] / 4."
+     ]
+    ],
+    "indices": [
+     "Le deuxième élément n'est pas à l'indice 2.",
+     "On écrit `liste[indice] = nouvelle_valeur`.",
+     "Écris `scores[1] = 0`, puis `print(scores)` et `print(len(scores))`."
+    ],
+    "solution": "scores = [12, 7, 15]\nscores[1] = 0\nprint(scores)\nprint(len(scores))"
+   },
+   "retenir": "Le premier indice est 0, le dernier élément est `liste[-1]`, et `len(liste)` compte les éléments.",
+   "oral": {
+    "question": "Une liste contient 5 éléments. Pourquoi `liste[5]` provoque-t-il une erreur ?",
+    "modele": "Les indices commencent à 0 : cinq éléments occupent les positions 0 à 4. La position 5 n'existe pas."
+   },
+   "essentiel": "Une liste range plusieurs valeurs, dans l'ordre, sous un seul nom.",
+   "titres": [
+    "Créer",
+    "Lire par position",
+    "Compter, aller au dernier",
+    "Remplacer"
+   ],
+   "anatomie": [
+    [
+     "villes = [\"Lyon\", \"Brest\"]\nprint(",
+     null
+    ],
+    [
+     "villes",
+     "La liste"
+    ],
+    [
+     "[",
+     null
+    ],
+    [
+     "0",
+     "La position : 0 désigne le premier"
+    ],
+    [
+     "])",
+     null
+    ]
+   ]
+  },
+  {
+   "id": "m4-l2",
+   "module": 4,
+   "titre": "Parcourir une liste",
+   "notion": [
+    "`for ville in villes:` donne à `ville` chaque élément, l'un après l'autre. Pas besoin d'indice ni de `range`.",
+    "Attention à ce que contient la variable de boucle : c'est l'élément lui-même, pas sa position.",
+    "Tout ce que tu sais faire dans une boucle s'applique : additionner, compter, tester avec `if`.",
+    "Si tu as besoin de la position, utilise `for i in range(len(villes)):`, puis `villes[i]`. C'est utile quand deux listes se correspondent."
+   ],
+   "exemple": "prix = [4, 10, 6]\ntotal = 0\nfor p in prix:\n    total += p\nprint(total)\n\nnoms = [\"thé\", \"livre\", \"pain\"]\nfor i in range(len(noms)):\n    print(noms[i] + \" : \" + str(prix[i]))",
+   "essai": "Prédis les quatre lignes. Ajoute un article dans les deux listes. Que se passe-t-il si tu l'ajoutes dans une seule ?",
+   "qcm": [
+    {
+     "question": "Que contient `x` au premier tour ?",
+     "code": "for x in [8, 3]:\n    print(x)",
+     "options": [
+      {
+       "texte": "`0`",
+       "retour": "Ce serait la position. Ici, `x` reçoit l'élément."
+      },
+      {
+       "texte": "`8`",
+       "retour": "Oui : la variable reçoit directement le premier élément."
+      },
+      {
+       "texte": "`[8, 3]`",
+       "retour": "La boucle donne les éléments un par un, pas la liste entière."
+      }
+     ],
+     "bonne": 1
+    },
+    {
+     "question": "Qu'affiche ce code ?",
+     "code": "c = 0\nfor note in [12, 9, 15]:\n    if note > 10:\n        c += 1\nprint(c)",
+     "options": [
+      {
+       "texte": "`2`",
+       "retour": "Oui : 12 et 15 dépassent 10."
+      },
+      {
+       "texte": "`27`",
+       "retour": "On ajoute 1 au compteur, pas la note."
+      },
+      {
+       "texte": "`3`",
+       "retour": "La note 9 ne vérifie pas la condition."
+      }
+     ],
+     "bonne": 0
+    },
+    {
+     "question": "Quand utiliser `range(len(liste))` ?",
+     "code": null,
+     "options": [
+      {
+       "texte": "Toujours",
+       "retour": "Le parcours direct est plus simple quand la position ne sert à rien."
+      },
+      {
+       "texte": "Quand la liste contient du texte",
+       "retour": "Le type des éléments ne change rien."
+      },
+      {
+       "texte": "Quand on a besoin de la position",
+       "retour": "Oui, par exemple pour lire deux listes en parallèle."
+      }
+     ],
+     "bonne": 2
+    }
+   ],
+   "reparer": {
+    "consigne": "Le programme doit afficher chaque note de la liste, une par ligne.",
+    "code": "notes = [14, 9, 17]\nfor n in notes:\n    print(notes[n])",
+    "attendu": [
+     "14",
+     "9",
+     "17"
+    ],
+    "controles": [
+     [
+      "lignes == ['14', '9', '17']",
+      "L'affichage ne correspond pas à ce qui est demandé."
+     ],
+     [
+      "rejouer(**{'notes': [3, 20]}) == ['3', '20']",
+      "Correct avec les valeurs de départ, mais avec `notes = [3, 20]`, on doit obtenir : 3 / 20."
+     ]
+    ],
+    "indices": [
+     "Que contient `n` au premier tour : 0 ou 14 ?",
+     "`n` contient déjà la note. `notes[14]` cherche une quinzième note.",
+     "Écris simplement `print(n)`."
+    ],
+    "solution": "notes = [14, 9, 17]\nfor n in notes:\n    print(n)"
+   },
+   "ecrire": {
+    "consigne": "Affiche la moyenne des températures. Le calcul doit fonctionner quelle que soit la longueur de la liste. N'utilise pas `sum()` : tu le verras bientôt.",
+    "code": "temperatures = [12, 15, 18, 11]\n# Accumule, puis divise",
+    "attendu": [
+     "14.0"
+    ],
+    "controles": [
+     [
+      "lignes == ['14.0']",
+      "L'affichage ne correspond pas à ce qui est demandé."
+     ],
+     [
+      "rejouer(**{'temperatures': [10, 20]}) == ['15.0']",
+      "Correct avec les valeurs de départ, mais avec `temperatures = [10, 20]`, on doit obtenir : 15.0."
+     ]
+    ],
+    "indices": [
+     "C'est une accumulation, suivie d'une division.",
+     "Le nombre de températures est donné par `len(temperatures)`.",
+     "Prépare `total = 0`, ajoute chaque `t` dans la boucle, puis affiche `total / len(temperatures)`."
+    ],
+    "solution": "temperatures = [12, 15, 18, 11]\ntotal = 0\nfor t in temperatures:\n    total += t\nprint(total / len(temperatures))"
+   },
+   "retenir": "`for x in liste:` donne les éléments. `for i in range(len(liste)):` donne les positions.",
+   "oral": {
+    "question": "Quelle différence entre `for n in notes` et `for i in range(len(notes))` ?",
+    "modele": "Avec le premier, n vaut directement chaque note. Avec le second, i vaut chaque position, et je dois écrire notes[i] pour lire la note. Je n'utilise le second que si la position me sert."
+   },
+   "essentiel": "`for` peut prendre un par un les éléments d'une liste.",
+   "titres": [
+    "Élément par élément",
+    "Que contient la variable ?",
+    "Combiner avec le reste",
+    "Quand il faut la position"
+   ],
+   "anatomie": [
+    [
+     "for ",
+     null
+    ],
+    [
+     "p",
+     "Reçoit chaque élément : 4, puis 10, puis 6"
+    ],
+    [
+     " in ",
+     null
+    ],
+    [
+     "[4, 10, 6]",
+     "La liste parcourue"
+    ],
+    [
+     ":\n    print(p)",
+     null
+    ]
+   ]
+  },
+  {
+   "id": "m4-l3",
+   "module": 4,
+   "titre": "Construire une liste",
+   "notion": [
+    "`liste.append(valeur)` ajoute un élément à la fin. On part souvent d'une liste vide, `[]`.",
+    "La recette est celle de l'accumulation : liste vide avant la boucle, `append` dedans, utilisation après.",
+    "En ajoutant un `if`, on obtient un filtre : on ne garde que ce qui nous intéresse. C'est la base du nettoyage de données.",
+    "`valeur in liste` répond `True` ou `False` : la valeur est-elle présente ?"
+   ],
+   "exemple": "mesures = [5, -1, 8, -1, 6]\nvalides = []\nfor m in mesures:\n    if m >= 0:\n        valides.append(m)\nprint(valides)\nprint(len(valides))\nprint(8 in valides)",
+   "essai": "Ici, -1 signale une mesure ratée. Prédis les trois lignes, puis compte aussi les mesures ratées.",
+   "qcm": [
+    {
+     "question": "Que contient `t` à la fin ?",
+     "code": "t = [1, 2]\nt.append(3)",
+     "options": [
+      {
+       "texte": "`[1, 2]`",
+       "retour": "Le 3 a été ajouté."
+      },
+      {
+       "texte": "`[3, 1, 2]`",
+       "retour": "`append` ajoute à la fin, pas au début."
+      },
+      {
+       "texte": "`[1, 2, 3]`",
+       "retour": "Oui : `append` ajoute à la fin."
+      }
+     ],
+     "bonne": 2
+    },
+    {
+     "question": "Où placer `resultat = []` pour filtrer une liste ?",
+     "code": null,
+     "options": [
+      {
+       "texte": "Avant la boucle",
+       "retour": "Oui, comme pour un total."
+      },
+      {
+       "texte": "Dans la boucle",
+       "retour": "La liste serait vidée à chaque tour."
+      },
+      {
+       "texte": "Dans le `if`",
+       "retour": "Elle serait vidée à chaque élément retenu."
+      }
+     ],
+     "bonne": 0
+    },
+    {
+     "question": "Que vaut `\"or\" in [\"fer\", \"or\"]` ?",
+     "code": null,
+     "options": [
+      {
+       "texte": "`1`",
+       "retour": "`in` ne donne pas la position."
+      },
+      {
+       "texte": "`True`",
+       "retour": "Oui : la valeur est présente."
+      },
+      {
+       "texte": "`\"or\"`",
+       "retour": "`in` pose une question : la réponse est `True` ou `False`."
+      }
+     ],
+     "bonne": 1
+    }
+   ],
+   "reparer": {
+    "consigne": "Le programme doit garder les âges d'au moins 18 ans. Il devrait afficher `[22, 18, 40]`.",
+    "code": "ages = [22, 15, 18, 40]\nfor a in ages:\n    adultes = []\n    if a > 18:\n        adultes.append(a)\nprint(adultes)",
+    "attendu": [
+     "[22, 18, 40]"
+    ],
+    "controles": [
+     [
+      "lignes == ['[22, 18, 40]']",
+      "L'affichage ne correspond pas à ce qui est demandé."
+     ],
+     [
+      "rejouer(**{'ages': [18, 17, 60]}) == ['[18, 60]']",
+      "Correct avec les valeurs de départ, mais avec `ages = [18, 17, 60]`, on doit obtenir : [18, 60]."
+     ],
+     [
+      "rejouer(**{'ages': [3]}) == ['[]']",
+      "Correct avec les valeurs de départ, mais avec `ages = [3]`, on doit obtenir : []."
+     ]
+    ],
+    "indices": [
+     "Il y a deux erreurs : une de place, une de comparaison.",
+     "La liste est vidée à chaque tour. Et que devient quelqu'un qui a exactement 18 ans ?",
+     "Déplace `adultes = []` avant la boucle et remplace `>` par `>=`."
+    ],
+    "solution": "ages = [22, 15, 18, 40]\nadultes = []\nfor a in ages:\n    if a >= 18:\n        adultes.append(a)\nprint(adultes)"
+   },
+   "ecrire": {
+    "consigne": "Construis et affiche une liste qui contient chaque prix augmenté de 2.",
+    "code": "prix = [10, 5, 20]\n# Construis la nouvelle liste",
+    "attendu": [
+     "[12, 7, 22]"
+    ],
+    "controles": [
+     [
+      "lignes == ['[12, 7, 22]']",
+      "L'affichage ne correspond pas à ce qui est demandé."
+     ],
+     [
+      "rejouer(**{'prix': [1, 1]}) == ['[3, 3]']",
+      "Correct avec les valeurs de départ, mais avec `prix = [1, 1]`, on doit obtenir : [3, 3]."
+     ]
+    ],
+    "indices": [
+     "Pars d'une liste vide.",
+     "À chaque tour, ajoute le prix modifié avec `append`.",
+     "Écris `nouveaux = []`, puis dans la boucle `nouveaux.append(p + 2)`, et affiche à la fin."
+    ],
+    "solution": "prix = [10, 5, 20]\nnouveaux = []\nfor p in prix:\n    nouveaux.append(p + 2)\nprint(nouveaux)"
+   },
+   "retenir": "Liste vide avant, `append` dedans, utilisation après. Avec un `if`, on filtre.",
+   "oral": {
+    "question": "Explique comment tu élimines les mesures ratées d'une série de données.",
+    "modele": "Je crée une liste vide. Je parcours les mesures et j'ajoute à la nouvelle liste seulement celles qui sont valides. La série d'origine reste intacte, je peux donc vérifier ce que j'ai retiré."
+   },
+   "essentiel": "On part d'une liste vide et on y ajoute seulement ce qu'on veut garder.",
+   "titres": [
+    "Ajouter à la fin",
+    "Toujours la même recette",
+    "Filtrer",
+    "Vérifier une présence"
+   ],
+   "anatomie": [
+    [
+     "valides = []",
+     "Une liste vide, avant la boucle"
+    ],
+    [
+     "\nfor m in [5, -1]:\n    ",
+     null
+    ],
+    [
+     "if m >= 0:",
+     "Le filtre"
+    ],
+    [
+     "\n        ",
+     null
+    ],
+    [
+     "valides.append(m)",
+     "Ajoute m à la fin"
+    ]
+   ]
+  },
+  {
+   "id": "m4-l4",
+   "module": 4,
+   "titre": "Découper et résumer",
+   "notion": [
+    "`liste[debut:fin]` extrait une tranche. Comme pour `range`, la fin est exclue : `t[0:3]` donne les trois premiers.",
+    "On peut omettre une borne : `t[:3]` part du début, `t[2:]` va jusqu'à la fin, `t[-2:]` donne les deux derniers.",
+    "Python sait résumer une liste de nombres : `sum(t)` pour la somme, `min(t)` et `max(t)` pour les extrêmes.",
+    "`sorted(t)` renvoie une nouvelle liste triée, du plus petit au plus grand. L'originale ne change pas."
+   ],
+   "exemple": "t = [7, 3, 9, 4]\nprint(t[:2])\nprint(t[-1:])\nprint(sum(t) / len(t))\nprint(max(t) - min(t))\nprint(sorted(t))\nprint(t)",
+   "essai": "Prédis les six lignes. Compare la première et la dernière : `sorted` a-t-il modifié `t` ?",
+   "qcm": [
+    {
+     "question": "Avec `t = [1, 2, 3, 4]`, que vaut `t[1:3]` ?",
+     "code": null,
+     "options": [
+      {
+       "texte": "`[2, 3]`",
+       "retour": "Oui : les indices 1 et 2, l'indice 3 est exclu."
+      },
+      {
+       "texte": "`[1, 2, 3]`",
+       "retour": "La tranche commence à l'indice 1, donc à la valeur 2."
+      },
+      {
+       "texte": "`[2, 3, 4]`",
+       "retour": "La borne de fin est exclue."
+      }
+     ],
+     "bonne": 0
+    },
+    {
+     "question": "Comment obtenir les deux derniers éléments de `t` ?",
+     "code": null,
+     "options": [
+      {
+       "texte": "`t[2]`",
+       "retour": "Cela donne un seul élément, le troisième."
+      },
+      {
+       "texte": "`t[:2]`",
+       "retour": "Ce sont les deux premiers."
+      },
+      {
+       "texte": "`t[-2:]`",
+       "retour": "Oui : de l'avant-dernier jusqu'à la fin."
+      }
+     ],
+     "bonne": 2
+    },
+    {
+     "question": "Qu'affiche ce code ?",
+     "code": "t = [3, 1, 2]\nsorted(t)\nprint(t)",
+     "options": [
+      {
+       "texte": "`[1, 2, 3]`",
+       "retour": "`sorted` renvoie une nouvelle liste, mais ici on ne la range nulle part."
+      },
+      {
+       "texte": "`[3, 1, 2]`",
+       "retour": "Oui : `t` n'est pas modifiée par `sorted`."
+      },
+      {
+       "texte": "Une erreur",
+       "retour": "Le code est valide, il calcule un résultat que personne n'utilise."
+      }
+     ],
+     "bonne": 1
+    }
+   ],
+   "reparer": {
+    "consigne": "Le programme doit afficher les trois premiers coureurs, puis les autres.",
+    "code": "arrivee = [\"Ana\", \"Léo\", \"Mia\", \"Tom\", \"Zoé\"]\nprint(arrivee[1:3])\nprint(arrivee[4:])",
+    "attendu": [
+     "['Ana', 'Léo', 'Mia']",
+     "['Tom', 'Zoé']"
+    ],
+    "controles": [
+     [
+      "lignes == [\"['Ana', 'Léo', 'Mia']\", \"['Tom', 'Zoé']\"]",
+      "L'affichage ne correspond pas à ce qui est demandé."
+     ],
+     [
+      "rejouer(**{'arrivee': ['A', 'B', 'C', 'D']}) == [\"['A', 'B', 'C']\", \"['D']\"]",
+      "Correct avec les valeurs de départ, mais avec `arrivee = ['A', 'B', 'C', 'D']`, on doit obtenir : ['A', 'B', 'C'] / ['D']."
+     ]
+    ],
+    "indices": [
+     "Compte les noms affichés : qui manque ?",
+     "Les trois premiers occupent les indices 0, 1 et 2. Les autres commencent à 3.",
+     "Utilise `arrivee[:3]` puis `arrivee[3:]`."
+    ],
+    "solution": "arrivee = [\"Ana\", \"Léo\", \"Mia\", \"Tom\", \"Zoé\"]\nprint(arrivee[:3])\nprint(arrivee[3:])"
+   },
+   "ecrire": {
+    "consigne": "Affiche la plus petite durée, la plus grande, puis la moyenne.",
+    "code": "durees = [32, 28, 45, 35]\n# Trois lignes suffisent",
+    "attendu": [
+     "28",
+     "45",
+     "35.0"
+    ],
+    "controles": [
+     [
+      "lignes == ['28', '45', '35.0']",
+      "L'affichage ne correspond pas à ce qui est demandé."
+     ],
+     [
+      "rejouer(**{'durees': [5, 10]}) == ['5', '10', '7.5']",
+      "Correct avec les valeurs de départ, mais avec `durees = [5, 10]`, on doit obtenir : 5 / 10 / 7.5."
+     ]
+    ],
+    "indices": [
+     "Python possède déjà une fonction pour chacun des deux premiers résultats.",
+     "La moyenne est la somme divisée par le nombre d'éléments.",
+     "Utilise `min(durees)`, `max(durees)`, puis `sum(durees) / len(durees)`."
+    ],
+    "solution": "durees = [32, 28, 45, 35]\nprint(min(durees))\nprint(max(durees))\nprint(sum(durees) / len(durees))"
+   },
+   "retenir": "`t[a:b]` exclut `b`. `sum`, `min`, `max`, `len` et `sorted` résument une liste sans la modifier.",
+   "oral": {
+    "question": "Comment calcules-tu une moyenne en Python, et que faut-il vérifier avant ?",
+    "modele": "Je divise sum(liste) par len(liste). Je vérifie que la liste n'est pas vide, sinon je divise par zéro, et j'écarte d'abord les valeurs qui signalent une mesure ratée."
+   },
+   "essentiel": "Python sait extraire un morceau de liste et la résumer en une ligne.",
+   "titres": [
+    "Extraire une tranche",
+    "Omettre une borne",
+    "Résumer",
+    "Trier sans abîmer"
+   ],
+   "anatomie": [
+    [
+     "t = [7, 3, 9]\nprint(t[",
+     null
+    ],
+    [
+     "0",
+     "Début, inclus"
+    ],
+    [
+     ":",
+     null
+    ],
+    [
+     "2",
+     "Fin, exclue"
+    ],
+    [
+     "])",
+     null
+    ]
+   ]
+  }
+ ],
+ "reserve": [
+  {
+   "id": "m1-l1-r1",
+   "lecon": "m1-l1",
+   "titre": "Remettre dans l'ordre",
+   "consigne": "Remets ces lignes dans l'ordre pour afficher Un, Deux, Trois.",
+   "code": "print(\"Trois\")\nprint(\"Un\")\nprint(\"Deux\")",
+   "attendu": [
+    "Un",
+    "Deux",
+    "Trois"
+   ],
+   "controles": [
+    [
+     "lignes == ['Un', 'Deux', 'Trois']",
+     "L'affichage ne correspond pas à ce qui est demandé."
+    ]
+   ],
+   "indices": [
+    "Python exécute de haut en bas.",
+    "La ligne qui affiche Un doit être la première.",
+    "Ordre voulu : Un, Deux, Trois."
+   ],
+   "solution": "print(\"Un\")\nprint(\"Deux\")\nprint(\"Trois\")"
+  },
+  {
+   "id": "m1-l1-r2",
+   "lecon": "m1-l1",
+   "titre": "L'apostrophe piégée",
+   "consigne": "Ce code devrait afficher la phrase J'ai faim. Répare-le.",
+   "code": "print('J'ai faim')",
+   "attendu": [
+    "J'ai faim"
+   ],
+   "controles": [
+    [
+     "lignes == [\"J'ai faim\"]",
+     "L'affichage ne correspond pas à ce qui est demandé."
+    ]
+   ],
+   "indices": [
+    "Où Python croit-il que le texte se termine ?",
+    "L'apostrophe de J'ai ferme le texte ouvert par `'`.",
+    "Entoure le texte de guillemets doubles `\"`."
+   ],
+   "solution": "print(\"J'ai faim\")"
+  },
+  {
+   "id": "m1-l2-r1",
+   "lecon": "m1-l2",
+   "titre": "Échanger deux valeurs",
+   "consigne": "Échange le contenu de `a` et de `b`, puis affiche `a` et `b`. Les deux premières lignes ne changent pas.",
+   "code": "a = \"gauche\"\nb = \"droite\"\n# Échange ici\n\nprint(a)\nprint(b)",
+   "attendu": [
+    "droite",
+    "gauche"
+   ],
+   "controles": [
+    [
+     "lignes == ['droite', 'gauche']",
+     "L'affichage ne correspond pas à ce qui est demandé."
+    ],
+    [
+     "rejouer(**{'a': 'x', 'b': 'y'}) == ['y', 'x']",
+     "Correct avec les valeurs de départ, mais avec `a = 'x'` et `b = 'y'`, on doit obtenir : y / x."
+    ]
+   ],
+   "indices": [
+    "Si tu écris `a = b`, l'ancienne valeur de `a` est perdue.",
+    "Mets d'abord `a` à l'abri dans une troisième variable.",
+    "Écris `c = a`, puis `a = b`, puis `b = c`."
+   ],
+   "solution": "a = \"gauche\"\nb = \"droite\"\nc = a\na = b\nb = c\nprint(a)\nprint(b)"
+  },
+  {
+   "id": "m1-l2-r2",
+   "lecon": "m1-l2",
+   "titre": "Garder l'ancien score",
+   "consigne": "Copie le score actuel dans `ancien`, range ensuite 15 dans `score`, puis affiche `ancien` et `score`.",
+   "code": "score = 10\n# Continue ici",
+   "attendu": [
+    "10",
+    "15"
+   ],
+   "controles": [
+    [
+     "lignes == ['10', '15']",
+     "L'affichage ne correspond pas à ce qui est demandé."
+    ],
+    [
+     "rejouer(**{'score': 4}) == ['4', '15']",
+     "Correct avec les valeurs de départ, mais avec `score = 4`, on doit obtenir : 4 / 15."
+    ]
+   ],
+   "indices": [
+    "L'ordre compte : copie avant de remplacer.",
+    "`ancien = score` copie la valeur actuelle.",
+    "Quatre lignes : copier, remplacer, afficher `ancien`, afficher `score`."
+   ],
+   "solution": "score = 10\nancien = score\nscore = 15\nprint(ancien)\nprint(score)"
+  },
+  {
+   "id": "m1-l3-r1",
+   "lecon": "m1-l3",
+   "titre": "Combien d'articles ?",
+   "consigne": "Avec `billet` euros, combien d'articles à `prix` euros peut-on acheter, et combien reste-t-il ? Affiche les deux nombres.",
+   "code": "billet = 50\nprix = 7",
+   "attendu": [
+    "7",
+    "1"
+   ],
+   "controles": [
+    [
+     "lignes == ['7', '1']",
+     "L'affichage ne correspond pas à ce qui est demandé."
+    ],
+    [
+     "rejouer(**{'billet': 20, 'prix': 6}) == ['3', '2']",
+     "Correct avec les valeurs de départ, mais avec `billet = 20` et `prix = 6`, on doit obtenir : 3 / 2."
+    ]
+   ],
+   "indices": [
+    "C'est un problème de paquets complets et de reste.",
+    "`//` pour le nombre d'articles, `%` pour la monnaie.",
+    "Affiche `billet // prix`, puis `billet % prix`."
+   ],
+   "solution": "billet = 50\nprix = 7\nprint(billet // prix)\nprint(billet % prix)"
+  },
+  {
+   "id": "m1-l3-r2",
+   "lecon": "m1-l3",
+   "titre": "Degrés Fahrenheit",
+   "consigne": "Pour convertir, on multiplie les degrés Celsius par 9, on divise par 5, puis on ajoute 32. Avec 20, on attend 68.0.",
+   "code": "celsius = 20\nfahrenheit = celsius * (9 / 5 + 32)\nprint(fahrenheit)",
+   "attendu": [
+    "68.0"
+   ],
+   "controles": [
+    [
+     "lignes == ['68.0']",
+     "L'affichage ne correspond pas à ce qui est demandé."
+    ],
+    [
+     "rejouer(**{'celsius': 100}) == ['212.0']",
+     "Correct avec les valeurs de départ, mais avec `celsius = 100`, on doit obtenir : 212.0."
+    ]
+   ],
+   "indices": [
+    "Que force Python à calculer en premier ?",
+    "Les parenthèses ajoutent 32 trop tôt.",
+    "Enlève les parenthèses."
+   ],
+   "solution": "celsius = 20\nfahrenheit = celsius * 9 / 5 + 32\nprint(fahrenheit)"
+  },
+  {
+   "id": "m1-l4-r1",
+   "lecon": "m1-l4",
+   "titre": "Calculer un âge",
+   "consigne": "Affiche l'âge atteint dans l'année, sous la forme `Âge : 22`. `naissance` est un texte.",
+   "code": "naissance = \"2004\"\nannee = 2026",
+   "attendu": [
+    "Âge : 22"
+   ],
+   "controles": [
+    [
+     "lignes == ['Âge : 22']",
+     "L'affichage ne correspond pas à ce qui est demandé."
+    ],
+    [
+     "rejouer(**{'naissance': '1990'}) == ['Âge : 36']",
+     "Correct avec les valeurs de départ, mais avec `naissance = '1990'`, on doit obtenir : Âge : 36."
+    ]
+   ],
+   "indices": [
+    "Une conversion avant la soustraction, une autre avant l'affichage.",
+    "`int(naissance)` donne un nombre.",
+    "Écris `age = annee - int(naissance)`, puis `print(\"Âge : \" + str(age))`."
+   ],
+   "solution": "naissance = \"2004\"\nannee = 2026\nage = annee - int(naissance)\nprint(\"Âge : \" + str(age))"
+  },
+  {
+   "id": "m1-l4-r2",
+   "lecon": "m1-l4",
+   "titre": "Surface en panne",
+   "consigne": "Ce programme devrait afficher 24. Garde les deux premières lignes.",
+   "code": "largeur = \"4\"\nlongueur = \"6\"\nprint(largeur * longueur)",
+   "attendu": [
+    "24"
+   ],
+   "controles": [
+    [
+     "lignes == ['24']",
+     "L'affichage ne correspond pas à ce qui est demandé."
+    ],
+    [
+     "rejouer(**{'largeur': '10'}) == ['60']",
+     "Correct avec les valeurs de départ, mais avec `largeur = '10'`, on doit obtenir : 60."
+    ]
+   ],
+   "indices": [
+    "Quel est le type de `largeur` ?",
+    "On ne multiplie pas deux textes.",
+    "Entoure chaque variable de `int()`."
+   ],
+   "solution": "largeur = \"4\"\nlongueur = \"6\"\nprint(int(largeur) * int(longueur))"
+  },
+  {
+   "id": "m2-l1-r1",
+   "lecon": "m2-l1",
+   "titre": "Pair ou non",
+   "consigne": "Affiche `True` si `nombre` est pair, `False` sinon. Aucun `if` n'est nécessaire.",
+   "code": "nombre = 14",
+   "attendu": [
+    "True"
+   ],
+   "controles": [
+    [
+     "lignes == ['True']",
+     "L'affichage ne correspond pas à ce qui est demandé."
+    ],
+    [
+     "rejouer(**{'nombre': 7}) == ['False']",
+     "Correct avec les valeurs de départ, mais avec `nombre = 7`, on doit obtenir : False."
+    ]
+   ],
+   "indices": [
+    "Un nombre pair divisé par 2 ne laisse pas de reste.",
+    "Compare `nombre % 2` à 0.",
+    "Écris `print(nombre % 2 == 0)`."
+   ],
+   "solution": "nombre = 14\nprint(nombre % 2 == 0)"
+  },
+  {
+   "id": "m2-l1-r2",
+   "lecon": "m2-l1",
+   "titre": "Ébullition",
+   "consigne": "Le programme doit dire si la température vaut exactement 100.",
+   "code": "temperature = 100\nprint(temperature = 100)",
+   "attendu": [
+    "True"
+   ],
+   "controles": [
+    [
+     "lignes == ['True']",
+     "L'affichage ne correspond pas à ce qui est demandé."
+    ],
+    [
+     "rejouer(**{'temperature': 99}) == ['False']",
+     "Correct avec les valeurs de départ, mais avec `temperature = 99`, on doit obtenir : False."
+    ]
+   ],
+   "indices": [
+    "On veut poser une question, pas ranger une valeur.",
+    "La comparaison s'écrit avec deux signes.",
+    "Remplace `=` par `==` dans le `print()`."
+   ],
+   "solution": "temperature = 100\nprint(temperature == 100)"
+  },
+  {
+   "id": "m2-l2-r1",
+   "lecon": "m2-l2",
+   "titre": "Solde insuffisant",
+   "consigne": "Si `prix` dépasse `solde`, affiche Solde insuffisant. Affiche ensuite Merci dans tous les cas.",
+   "code": "solde = 30\nprix = 45",
+   "attendu": [
+    "Solde insuffisant",
+    "Merci"
+   ],
+   "controles": [
+    [
+     "lignes == ['Solde insuffisant', 'Merci']",
+     "L'affichage ne correspond pas à ce qui est demandé."
+    ],
+    [
+     "rejouer(**{'prix': 10}) == ['Merci']",
+     "Correct avec les valeurs de départ, mais avec `prix = 10`, on doit obtenir : Merci."
+    ],
+    [
+     "rejouer(**{'prix': 30}) == ['Merci']",
+     "Correct avec les valeurs de départ, mais avec `prix = 30`, on doit obtenir : Merci."
+    ]
+   ],
+   "indices": [
+    "Une seule des deux lignes dépend de la condition.",
+    "La condition est `prix > solde`.",
+    "Décale la première phrase sous le `if`, laisse Merci au bord gauche."
+   ],
+   "solution": "solde = 30\nprix = 45\nif prix > solde:\n    print(\"Solde insuffisant\")\nprint(\"Merci\")"
+  },
+  {
+   "id": "m2-l2-r2",
+   "lecon": "m2-l2",
+   "titre": "La remise",
+   "consigne": "À partir de 100 euros, on retire 10 euros au total. Affiche ensuite le total.",
+   "code": "total = 120",
+   "attendu": [
+    "110"
+   ],
+   "controles": [
+    [
+     "lignes == ['110']",
+     "L'affichage ne correspond pas à ce qui est demandé."
+    ],
+    [
+     "rejouer(**{'total': 100}) == ['90']",
+     "Correct avec les valeurs de départ, mais avec `total = 100`, on doit obtenir : 90."
+    ],
+    [
+     "rejouer(**{'total': 99}) == ['99']",
+     "Correct avec les valeurs de départ, mais avec `total = 99`, on doit obtenir : 99."
+    ]
+   ],
+   "indices": [
+    "Le bloc du `if` peut modifier une variable.",
+    "« À partir de » s'écrit `>=`.",
+    "Sous `if total >= 100:`, écris `total = total - 10`. Affiche au bord gauche."
+   ],
+   "solution": "total = 120\nif total >= 100:\n    total = total - 10\nprint(total)"
+  },
+  {
+   "id": "m2-l3-r1",
+   "lecon": "m2-l3",
+   "titre": "Le bon tarif",
+   "consigne": "Affiche le tarif : 5 avant 12 ans, 10 de 12 à 64 ans, 7 à partir de 65 ans.",
+   "code": "age = 30",
+   "attendu": [
+    "10"
+   ],
+   "controles": [
+    [
+     "lignes == ['10']",
+     "L'affichage ne correspond pas à ce qui est demandé."
+    ],
+    [
+     "rejouer(**{'age': 8}) == ['5']",
+     "Correct avec les valeurs de départ, mais avec `age = 8`, on doit obtenir : 5."
+    ],
+    [
+     "rejouer(**{'age': 12}) == ['10']",
+     "Correct avec les valeurs de départ, mais avec `age = 12`, on doit obtenir : 10."
+    ],
+    [
+     "rejouer(**{'age': 65}) == ['7']",
+     "Correct avec les valeurs de départ, mais avec `age = 65`, on doit obtenir : 7."
+    ]
+   ],
+   "indices": [
+    "Trois cas : `if`, `elif`, `else`.",
+    "Si l'âge n'est pas inférieur à 12, il suffit de tester `< 65`.",
+    "`if age < 12:`, puis `elif age < 65:`, puis `else:`."
+   ],
+   "solution": "age = 30\nif age < 12:\n    print(5)\nelif age < 65:\n    print(10)\nelse:\n    print(7)"
+  },
+  {
+   "id": "m2-l3-r2",
+   "lecon": "m2-l3",
+   "titre": "Une seule réponse",
+   "consigne": "Au-dessus de 120, affiche Trop vite. Au-dessus de 80, Soutenu. Sinon, Calme. Une seule phrase doit s'afficher.",
+   "code": "vitesse = 130\nif vitesse > 120:\n    print(\"Trop vite\")\nif vitesse > 80:\n    print(\"Soutenu\")\nelse:\n    print(\"Calme\")",
+   "attendu": [
+    "Trop vite"
+   ],
+   "controles": [
+    [
+     "lignes == ['Trop vite']",
+     "L'affichage ne correspond pas à ce qui est demandé."
+    ],
+    [
+     "rejouer(**{'vitesse': 100}) == ['Soutenu']",
+     "Correct avec les valeurs de départ, mais avec `vitesse = 100`, on doit obtenir : Soutenu."
+    ],
+    [
+     "rejouer(**{'vitesse': 50}) == ['Calme']",
+     "Correct avec les valeurs de départ, mais avec `vitesse = 50`, on doit obtenir : Calme."
+    ]
+   ],
+   "indices": [
+    "Pourquoi deux phrases s'affichent-elles à 130 ?",
+    "Deux `if` séparés posent deux questions indépendantes.",
+    "Remplace le second `if` par `elif`."
+   ],
+   "solution": "vitesse = 130\nif vitesse > 120:\n    print(\"Trop vite\")\nelif vitesse > 80:\n    print(\"Soutenu\")\nelse:\n    print(\"Calme\")"
+  },
+  {
+   "id": "m2-l4-r1",
+   "lecon": "m2-l4",
+   "titre": "Heures d'ouverture",
+   "consigne": "Le magasin ouvre à 9 h et ferme à 18 h. Affiche Ouvert ou Fermé. À 18 h pile, il est fermé.",
+   "code": "heure = 10",
+   "attendu": [
+    "Ouvert"
+   ],
+   "controles": [
+    [
+     "lignes == ['Ouvert']",
+     "L'affichage ne correspond pas à ce qui est demandé."
+    ],
+    [
+     "rejouer(**{'heure': 9}) == ['Ouvert']",
+     "Correct avec les valeurs de départ, mais avec `heure = 9`, on doit obtenir : Ouvert."
+    ],
+    [
+     "rejouer(**{'heure': 18}) == ['Fermé']",
+     "Correct avec les valeurs de départ, mais avec `heure = 18`, on doit obtenir : Fermé."
+    ],
+    [
+     "rejouer(**{'heure': 7}) == ['Fermé']",
+     "Correct avec les valeurs de départ, mais avec `heure = 7`, on doit obtenir : Fermé."
+    ]
+   ],
+   "indices": [
+    "Deux conditions doivent être vraies à la fois.",
+    "9 est inclus, 18 est exclu.",
+    "`if heure >= 9 and heure < 18:`"
+   ],
+   "solution": "heure = 10\nif heure >= 9 and heure < 18:\n    print(\"Ouvert\")\nelse:\n    print(\"Fermé\")"
+  },
+  {
+   "id": "m2-l4-r2",
+   "lecon": "m2-l4",
+   "titre": "Entrée gratuite",
+   "consigne": "L'entrée est gratuite avant 12 ans et après 65 ans. À 70 ans, le programme affiche Payant : répare-le.",
+   "code": "age = 70\nif age < 12 and age > 65:\n    print(\"Gratuit\")\nelse:\n    print(\"Payant\")",
+   "attendu": [
+    "Gratuit"
+   ],
+   "controles": [
+    [
+     "lignes == ['Gratuit']",
+     "L'affichage ne correspond pas à ce qui est demandé."
+    ],
+    [
+     "rejouer(**{'age': 5}) == ['Gratuit']",
+     "Correct avec les valeurs de départ, mais avec `age = 5`, on doit obtenir : Gratuit."
+    ],
+    [
+     "rejouer(**{'age': 30}) == ['Payant']",
+     "Correct avec les valeurs de départ, mais avec `age = 30`, on doit obtenir : Payant."
+    ]
+   ],
+   "indices": [
+    "Peut-on avoir moins de 12 ans et plus de 65 ans en même temps ?",
+    "Une seule des deux conditions suffit.",
+    "Remplace `and` par `or`."
+   ],
+   "solution": "age = 70\nif age < 12 or age > 65:\n    print(\"Gratuit\")\nelse:\n    print(\"Payant\")"
+  },
+  {
+   "id": "m3-l1-r1",
+   "lecon": "m3-l1",
+   "titre": "De 5 en 5",
+   "consigne": "Affiche les multiples de 5, de 5 jusqu'à `fin` compris.",
+   "code": "fin = 25",
+   "attendu": [
+    "5",
+    "10",
+    "15",
+    "20",
+    "25"
+   ],
+   "controles": [
+    [
+     "lignes == ['5', '10', '15', '20', '25']",
+     "L'affichage ne correspond pas à ce qui est demandé."
+    ],
+    [
+     "rejouer(**{'fin': 15}) == ['5', '10', '15']",
+     "Correct avec les valeurs de départ, mais avec `fin = 15`, on doit obtenir : 5 / 10 / 15."
+    ]
+   ],
+   "indices": [
+    "`range` accepte un départ, une fin et un pas.",
+    "La fin est exclue : ajoute 1.",
+    "`for n in range(5, fin + 1, 5):`"
+   ],
+   "solution": "fin = 25\nfor n in range(5, fin + 1, 5):\n    print(n)"
+  },
+  {
+   "id": "m3-l1-r2",
+   "lecon": "m3-l1",
+   "titre": "Le tour manquant",
+   "consigne": "Le programme doit afficher tous les numéros de 1 à `n`.",
+   "code": "n = 4\nfor i in range(n):\n    print(i)",
+   "attendu": [
+    "1",
+    "2",
+    "3",
+    "4"
+   ],
+   "controles": [
+    [
+     "lignes == ['1', '2', '3', '4']",
+     "L'affichage ne correspond pas à ce qui est demandé."
+    ],
+    [
+     "rejouer(**{'n': 2}) == ['1', '2']",
+     "Correct avec les valeurs de départ, mais avec `n = 2`, on doit obtenir : 1 / 2."
+    ]
+   ],
+   "indices": [
+    "Il affiche 0 et oublie 4.",
+    "Il faut décaler le début et la fin.",
+    "`range(1, n + 1)`"
+   ],
+   "solution": "n = 4\nfor i in range(1, n + 1):\n    print(i)"
+  },
+  {
+   "id": "m3-l2-r1",
+   "lecon": "m3-l2",
+   "titre": "Somme jusqu'à n",
+   "consigne": "Affiche la somme de tous les nombres de 1 à `n`.",
+   "code": "n = 10",
+   "attendu": [
+    "55"
+   ],
+   "controles": [
+    [
+     "lignes == ['55']",
+     "L'affichage ne correspond pas à ce qui est demandé."
+    ],
+    [
+     "rejouer(**{'n': 3}) == ['6']",
+     "Correct avec les valeurs de départ, mais avec `n = 3`, on doit obtenir : 6."
+    ]
+   ],
+   "indices": [
+    "Préparer, mettre à jour, utiliser.",
+    "`total = 0` avant la boucle.",
+    "Dans `for i in range(1, n + 1):`, écris `total += i`."
+   ],
+   "solution": "n = 10\ntotal = 0\nfor i in range(1, n + 1):\n    total += i\nprint(total)"
+  },
+  {
+   "id": "m3-l2-r2",
+   "lecon": "m3-l2",
+   "titre": "Somme des carrés",
+   "consigne": "Le programme doit afficher une seule fois la somme des carrés de 1 à `n`. Avec 3, on attend 14.",
+   "code": "n = 3\ntotal = 0\nfor i in range(1, n + 1):\n    total = i * i\n    print(total)",
+   "attendu": [
+    "14"
+   ],
+   "controles": [
+    [
+     "lignes == ['14']",
+     "L'affichage ne correspond pas à ce qui est demandé."
+    ],
+    [
+     "rejouer(**{'n': 5}) == ['55']",
+     "Correct avec les valeurs de départ, mais avec `n = 5`, on doit obtenir : 55."
+    ]
+   ],
+   "indices": [
+    "L'ancien total est-il conservé à chaque tour ?",
+    "`=` remplace, `+=` ajoute. Et le `print()` est répété.",
+    "Écris `total += i * i` et ramène `print(total)` au bord gauche."
+   ],
+   "solution": "n = 3\ntotal = 0\nfor i in range(1, n + 1):\n    total += i * i\nprint(total)"
+  },
+  {
+   "id": "m3-l3-r1",
+   "lecon": "m3-l3",
+   "titre": "Atteindre l'objectif",
+   "consigne": "Tu ajoutes 30 euros par mois. Affiche le nombre de mois nécessaires pour atteindre ou dépasser `objectif`.",
+   "code": "epargne = 100\nobjectif = 200",
+   "attendu": [
+    "4"
+   ],
+   "controles": [
+    [
+     "lignes == ['4']",
+     "L'affichage ne correspond pas à ce qui est demandé."
+    ],
+    [
+     "rejouer(**{'objectif': 130}) == ['1']",
+     "Correct avec les valeurs de départ, mais avec `objectif = 130`, on doit obtenir : 1."
+    ],
+    [
+     "rejouer(**{'epargne': 500}) == ['0']",
+     "Correct avec les valeurs de départ, mais avec `epargne = 500`, on doit obtenir : 0."
+    ]
+   ],
+   "indices": [
+    "Le nombre de tours est inconnu : `while`.",
+    "On continue tant que `epargne < objectif`.",
+    "Dans la boucle, ajoute 30 à `epargne` et 1 à `mois`."
+   ],
+   "solution": "epargne = 100\nobjectif = 200\nmois = 0\nwhile epargne < objectif:\n    epargne += 30\n    mois += 1\nprint(mois)"
+  },
+  {
+   "id": "m3-l3-r2",
+   "lecon": "m3-l3",
+   "titre": "Diviser par deux",
+   "consigne": "Affiche `n`, puis sa moitié entière, et ainsi de suite, tant que la valeur est supérieure à 0.",
+   "code": "n = 40",
+   "attendu": [
+    "40",
+    "20",
+    "10",
+    "5",
+    "2",
+    "1"
+   ],
+   "controles": [
+    [
+     "lignes == ['40', '20', '10', '5', '2', '1']",
+     "L'affichage ne correspond pas à ce qui est demandé."
+    ],
+    [
+     "rejouer(**{'n': 9}) == ['9', '4', '2', '1']",
+     "Correct avec les valeurs de départ, mais avec `n = 9`, on doit obtenir : 9 / 4 / 2 / 1."
+    ]
+   ],
+   "indices": [
+    "Affiche d'abord, divise ensuite.",
+    "La moitié entière s'obtient avec `// 2`.",
+    "Dans `while n > 0:`, écris `print(n)` puis `n = n // 2`."
+   ],
+   "solution": "n = 40\nwhile n > 0:\n    print(n)\n    n = n // 2"
+  },
+  {
+   "id": "m3-l4-r1",
+   "lecon": "m3-l4",
+   "titre": "Compter les multiples",
+   "consigne": "Affiche combien de nombres entre 1 et `n` compris sont divisibles par 4.",
+   "code": "n = 20",
+   "attendu": [
+    "5"
+   ],
+   "controles": [
+    [
+     "lignes == ['5']",
+     "L'affichage ne correspond pas à ce qui est demandé."
+    ],
+    [
+     "rejouer(**{'n': 3}) == ['0']",
+     "Correct avec les valeurs de départ, mais avec `n = 3`, on doit obtenir : 0."
+    ],
+    [
+     "rejouer(**{'n': 41}) == ['10']",
+     "Correct avec les valeurs de départ, mais avec `n = 41`, on doit obtenir : 10."
+    ]
+   ],
+   "indices": [
+    "Boucle, condition, compteur.",
+    "La condition est `i % 4 == 0`.",
+    "N'augmente le compteur que dans le `if`."
+   ],
+   "solution": "n = 20\nc = 0\nfor i in range(1, n + 1):\n    if i % 4 == 0:\n        c += 1\nprint(c)"
+  },
+  {
+   "id": "m3-l4-r2",
+   "lecon": "m3-l4",
+   "titre": "Le premier trouvé",
+   "consigne": "Affiche le premier multiple de 7 strictement supérieur à `depart`, puis arrête la recherche.",
+   "code": "depart = 50",
+   "attendu": [
+    "56"
+   ],
+   "controles": [
+    [
+     "lignes == ['56']",
+     "L'affichage ne correspond pas à ce qui est demandé."
+    ],
+    [
+     "rejouer(**{'depart': 56}) == ['63']",
+     "Correct avec les valeurs de départ, mais avec `depart = 56`, on doit obtenir : 63."
+    ],
+    [
+     "rejouer(**{'depart': 1}) == ['7']",
+     "Correct avec les valeurs de départ, mais avec `depart = 1`, on doit obtenir : 7."
+    ]
+   ],
+   "indices": [
+    "Commence la recherche juste après `depart`.",
+    "Il y a toujours un multiple de 7 dans 7 nombres consécutifs.",
+    "Dans la boucle, si `n % 7 == 0`, affiche `n` puis `break`."
+   ],
+   "solution": "depart = 50\nfor n in range(depart + 1, depart + 8):\n    if n % 7 == 0:\n        print(n)\n        break"
+  },
+  {
+   "id": "m4-l1-r1",
+   "lecon": "m4-l1",
+   "titre": "Premier, dernier, combien",
+   "consigne": "Affiche le premier élément, le dernier, puis le nombre d'éléments.",
+   "code": "fruits = [\"pomme\", \"figue\", \"kiwi\", \"poire\"]",
+   "attendu": [
+    "pomme",
+    "poire",
+    "4"
+   ],
+   "controles": [
+    [
+     "lignes == ['pomme', 'poire', '4']",
+     "L'affichage ne correspond pas à ce qui est demandé."
+    ],
+    [
+     "rejouer(**{'fruits': ['a', 'b']}) == ['a', 'b', '2']",
+     "Correct avec les valeurs de départ, mais avec `fruits = ['a', 'b']`, on doit obtenir : a / b / 2."
+    ]
+   ],
+   "indices": [
+    "Le premier indice est 0.",
+    "Le dernier élément s'obtient avec `-1`.",
+    "`fruits[0]`, `fruits[-1]`, `len(fruits)`."
+   ],
+   "solution": "fruits = [\"pomme\", \"figue\", \"kiwi\", \"poire\"]\nprint(fruits[0])\nprint(fruits[-1])\nprint(len(fruits))"
+  },
+  {
+   "id": "m4-l1-r2",
+   "lecon": "m4-l1",
+   "titre": "Hors de la liste",
+   "consigne": "Le programme doit afficher la dernière note, quelle que soit la longueur de la liste.",
+   "code": "notes = [11, 14, 9]\nprint(notes[len(notes)])",
+   "attendu": [
+    "9"
+   ],
+   "controles": [
+    [
+     "lignes == ['9']",
+     "L'affichage ne correspond pas à ce qui est demandé."
+    ],
+    [
+     "rejouer(**{'notes': [5, 6, 7, 8]}) == ['8']",
+     "Correct avec les valeurs de départ, mais avec `notes = [5, 6, 7, 8]`, on doit obtenir : 8."
+    ]
+   ],
+   "indices": [
+    "Quels sont les indices valides pour 3 notes ?",
+    "`len(notes)` vaut 3, mais le dernier indice est 2.",
+    "Écris `notes[len(notes) - 1]` ou `notes[-1]`."
+   ],
+   "solution": "notes = [11, 14, 9]\nprint(notes[len(notes) - 1])"
+  },
+  {
+   "id": "m4-l2-r1",
+   "lecon": "m4-l2",
+   "titre": "Compter les retards",
+   "consigne": "Affiche le nombre de retards strictement supérieurs à 10 minutes.",
+   "code": "retards = [3, 12, 0, 25, 10]",
+   "attendu": [
+    "2"
+   ],
+   "controles": [
+    [
+     "lignes == ['2']",
+     "L'affichage ne correspond pas à ce qui est demandé."
+    ],
+    [
+     "rejouer(**{'retards': [1, 2]}) == ['0']",
+     "Correct avec les valeurs de départ, mais avec `retards = [1, 2]`, on doit obtenir : 0."
+    ]
+   ],
+   "indices": [
+    "Parcourir, tester, compter.",
+    "10 n'est pas strictement supérieur à 10.",
+    "Dans la boucle, si `x > 10`, ajoute 1 au compteur."
+   ],
+   "solution": "retards = [3, 12, 0, 25, 10]\nc = 0\nfor x in retards:\n    if x > 10:\n        c += 1\nprint(c)"
+  },
+  {
+   "id": "m4-l2-r2",
+   "lecon": "m4-l2",
+   "titre": "Deux listes en parallèle",
+   "consigne": "Affiche chaque nom avec son âge, sous la forme `Ana : 20`.",
+   "code": "noms = [\"Ana\", \"Léo\"]\nages = [20, 31]",
+   "attendu": [
+    "Ana : 20",
+    "Léo : 31"
+   ],
+   "controles": [
+    [
+     "lignes == ['Ana : 20', 'Léo : 31']",
+     "L'affichage ne correspond pas à ce qui est demandé."
+    ],
+    [
+     "rejouer(**{'noms': ['Mia', 'Tom', 'Zoé'], 'ages': [1, 2, 3]}) == ['Mia : 1', 'Tom : 2', 'Zoé : 3']",
+     "Correct avec les valeurs de départ, mais avec `noms = ['Mia', 'Tom', 'Zoé']` et `ages = [1, 2, 3]`, on doit obtenir : Mia : 1 / Tom : 2 / Zoé : 3."
+    ]
+   ],
+   "indices": [
+    "Il faut la position pour lire les deux listes.",
+    "Parcours `range(len(noms))`.",
+    "Affiche `noms[i] + \" : \" + str(ages[i])`."
+   ],
+   "solution": "noms = [\"Ana\", \"Léo\"]\nages = [20, 31]\nfor i in range(len(noms)):\n    print(noms[i] + \" : \" + str(ages[i]))"
+  },
+  {
+   "id": "m4-l3-r1",
+   "lecon": "m4-l3",
+   "titre": "Garder les pairs",
+   "consigne": "Construis et affiche la liste des nombres pairs.",
+   "code": "nombres = [3, 8, 5, 12, 6]",
+   "attendu": [
+    "[8, 12, 6]"
+   ],
+   "controles": [
+    [
+     "lignes == ['[8, 12, 6]']",
+     "L'affichage ne correspond pas à ce qui est demandé."
+    ],
+    [
+     "rejouer(**{'nombres': [1, 2, 3, 4]}) == ['[2, 4]']",
+     "Correct avec les valeurs de départ, mais avec `nombres = [1, 2, 3, 4]`, on doit obtenir : [2, 4]."
+    ],
+    [
+     "rejouer(**{'nombres': [1]}) == ['[]']",
+     "Correct avec les valeurs de départ, mais avec `nombres = [1]`, on doit obtenir : []."
+    ]
+   ],
+   "indices": [
+    "C'est un filtre.",
+    "Liste vide avant la boucle, `append` dans le `if`.",
+    "La condition est `n % 2 == 0`."
+   ],
+   "solution": "nombres = [3, 8, 5, 12, 6]\npairs = []\nfor n in nombres:\n    if n % 2 == 0:\n        pairs.append(n)\nprint(pairs)"
+  },
+  {
+   "id": "m4-l3-r2",
+   "lecon": "m4-l3",
+   "titre": "Kilomètres en mètres",
+   "consigne": "Construis et affiche la liste des distances converties en mètres.",
+   "code": "km = [1, 3, 12]\nmetres = []\nfor k in km:\n    metres = k * 1000\nprint(metres)",
+   "attendu": [
+    "[1000, 3000, 12000]"
+   ],
+   "controles": [
+    [
+     "lignes == ['[1000, 3000, 12000]']",
+     "L'affichage ne correspond pas à ce qui est demandé."
+    ],
+    [
+     "rejouer(**{'km': [2, 5]}) == ['[2000, 5000]']",
+     "Correct avec les valeurs de départ, mais avec `km = [2, 5]`, on doit obtenir : [2000, 5000]."
+    ]
+   ],
+   "indices": [
+    "Que devient la liste `metres` au premier tour ?",
+    "`=` remplace la liste par un nombre.",
+    "Utilise `metres.append(k * 1000)`."
+   ],
+   "solution": "km = [1, 3, 12]\nmetres = []\nfor k in km:\n    metres.append(k * 1000)\nprint(metres)"
+  },
+  {
+   "id": "m4-l4-r1",
+   "lecon": "m4-l4",
+   "titre": "Les trois meilleurs",
+   "consigne": "Affiche les trois meilleurs scores, du plus petit au plus grand.",
+   "code": "scores = [40, 95, 62, 88, 71]",
+   "attendu": [
+    "[71, 88, 95]"
+   ],
+   "controles": [
+    [
+     "lignes == ['[71, 88, 95]']",
+     "L'affichage ne correspond pas à ce qui est demandé."
+    ],
+    [
+     "rejouer(**{'scores': [1, 9, 5, 7]}) == ['[5, 7, 9]']",
+     "Correct avec les valeurs de départ, mais avec `scores = [1, 9, 5, 7]`, on doit obtenir : [5, 7, 9]."
+    ]
+   ],
+   "indices": [
+    "Trie d'abord.",
+    "Après le tri, les meilleurs sont à la fin.",
+    "Prends la tranche `[-3:]` de `sorted(scores)`."
+   ],
+   "solution": "scores = [40, 95, 62, 88, 71]\nprint(sorted(scores)[-3:])"
+  },
+  {
+   "id": "m4-l4-r2",
+   "lecon": "m4-l4",
+   "titre": "L'écart",
+   "consigne": "Affiche l'écart entre la valeur la plus haute et la plus basse, puis `True` si cet écart dépasse 10.",
+   "code": "valeurs = [12, 30, 25]",
+   "attendu": [
+    "18",
+    "True"
+   ],
+   "controles": [
+    [
+     "lignes == ['18', 'True']",
+     "L'affichage ne correspond pas à ce qui est demandé."
+    ],
+    [
+     "rejouer(**{'valeurs': [5, 9]}) == ['4', 'False']",
+     "Correct avec les valeurs de départ, mais avec `valeurs = [5, 9]`, on doit obtenir : 4 / False."
+    ]
+   ],
+   "indices": [
+    "`max` et `min` donnent les extrêmes.",
+    "Range l'écart dans une variable pour l'utiliser deux fois.",
+    "Affiche `ecart`, puis `ecart > 10`."
+   ],
+   "solution": "valeurs = [12, 30, 25]\necart = max(valeurs) - min(valeurs)\nprint(ecart)\nprint(ecart > 10)"
+  }
+ ],
+ "projets": {
+  "1": {
+   "titre": "Fiche d'un échantillon",
+   "consigne": "Au laboratoire, la masse et le volume d'un échantillon arrivent sous forme de texte. Calcule sa densité et prépare le rangement : une caisse contient 8 échantillons.",
+   "code": "roche = \"Granite\"\nmasse_g = \"540\"\nvolume_cm3 = \"200\"\nechantillons = 30\n\n# Ton programme",
+   "attendu": [
+    "Roche : Granite",
+    "Densité : 2.7",
+    "Caisses pleines : 3",
+    "Échantillons restants : 6"
+   ],
+   "controles": [
+    [
+     "lignes == ['Roche : Granite', 'Densité : 2.7', 'Caisses pleines : 3', 'Échantillons restants : 6']",
+     "L'affichage ne correspond pas à ce qui est demandé."
+    ],
+    [
+     "rejouer(**{'roche': 'Basalte', 'masse_g': '600'}) == ['Roche : Basalte', 'Densité : 3.0', 'Caisses pleines : 3', 'Échantillons restants : 6']",
+     "Correct avec les valeurs de départ, mais avec `roche = 'Basalte'` et `masse_g = '600'`, on doit obtenir : Roche : Basalte / Densité : 3.0 / Caisses pleines : 3 / Échantillons restants : 6."
+    ],
+    [
+     "rejouer(**{'echantillons': 16}) == ['Roche : Granite', 'Densité : 2.7', 'Caisses pleines : 2', 'Échantillons restants : 0']",
+     "Correct avec les valeurs de départ, mais avec `echantillons = 16`, on doit obtenir : Roche : Granite / Densité : 2.7 / Caisses pleines : 2 / Échantillons restants : 0."
+    ]
+   ],
+   "indices": [
+    "Fais une ligne à la fois et exécute après chacune.",
+    "Densité : `float(masse_g) / float(volume_cm3)`. Caisses : `//` et `%` avec 8.",
+    "Chaque ligne affichée a la forme `print(\"Densité : \" + str(densite))`."
+   ],
+   "solution": "roche = \"Granite\"\nmasse_g = \"540\"\nvolume_cm3 = \"200\"\nechantillons = 30\n\ndensite = float(masse_g) / float(volume_cm3)\npleines = echantillons // 8\nreste = echantillons % 8\n\nprint(\"Roche : \" + roche)\nprint(\"Densité : \" + str(densite))\nprint(\"Caisses pleines : \" + str(pleines))\nprint(\"Échantillons restants : \" + str(reste))",
+   "etapes": [
+    "Convertis la masse et le volume, puis calcule la densité.",
+    "Calcule les caisses pleines et le reste.",
+    "Affiche les quatre lignes demandées, mot pour mot."
+   ]
+  },
+  "2": {
+   "titre": "Classer un sédiment",
+   "consigne": "On nomme un sédiment d'après la taille de ses grains, en millimètres. Au moins 2 : gravier. Au moins 0.063 : sable. Au moins 0.002 : limon. En dessous : argile. Le programme doit aussi signaler les échantillons à sécher.",
+   "code": "taille_mm = 0.4\nhumidite = 35\n\n# Ton programme",
+   "attendu": [
+    "Sédiment : sable",
+    "À sécher"
+   ],
+   "controles": [
+    [
+     "lignes == ['Sédiment : sable', 'À sécher']",
+     "L'affichage ne correspond pas à ce qui est demandé."
+    ],
+    [
+     "rejouer(**{'taille_mm': 5.0, 'humidite': 10}) == ['Sédiment : gravier', 'Prêt pour analyse']",
+     "Correct avec les valeurs de départ, mais avec `taille_mm = 5.0` et `humidite = 10`, on doit obtenir : Sédiment : gravier / Prêt pour analyse."
+    ],
+    [
+     "rejouer(**{'taille_mm': 0.063}) == ['Sédiment : sable', 'À sécher']",
+     "Correct avec les valeurs de départ, mais avec `taille_mm = 0.063`, on doit obtenir : Sédiment : sable / À sécher."
+    ],
+    [
+     "rejouer(**{'taille_mm': 0.01, 'humidite': 30}) == ['Sédiment : limon', 'Prêt pour analyse']",
+     "Correct avec les valeurs de départ, mais avec `taille_mm = 0.01` et `humidite = 30`, on doit obtenir : Sédiment : limon / Prêt pour analyse."
+    ],
+    [
+     "rejouer(**{'taille_mm': 0.001, 'humidite': 50}) == ['Sédiment : argile', 'À sécher', 'Attention : séchage long']",
+     "Correct avec les valeurs de départ, mais avec `taille_mm = 0.001` et `humidite = 50`, on doit obtenir : Sédiment : argile / À sécher / Attention : séchage long."
+    ]
+   ],
+   "indices": [
+    "Commence par le nom seul, sans t'occuper de l'humidité.",
+    "Range le nom dans une variable `nom` à l'intérieur de chaque cas, puis affiche-le une seule fois après.",
+    "Trois blocs séparés : le nom avec `if/elif/else`, le séchage avec `if/else`, l'alerte avec `if nom == \"argile\" and humidite > 30:`."
+   ],
+   "solution": "taille_mm = 0.4\nhumidite = 35\n\nif taille_mm >= 2:\n    nom = \"gravier\"\nelif taille_mm >= 0.063:\n    nom = \"sable\"\nelif taille_mm >= 0.002:\n    nom = \"limon\"\nelse:\n    nom = \"argile\"\n\nprint(\"Sédiment : \" + nom)\n\nif humidite > 30:\n    print(\"À sécher\")\nelse:\n    print(\"Prêt pour analyse\")\n\nif nom == \"argile\" and humidite > 30:\n    print(\"Attention : séchage long\")",
+   "etapes": [
+    "Trouve le nom et affiche `Sédiment : sable`.",
+    "Si l'humidité dépasse 30, affiche `À sécher`, sinon `Prêt pour analyse`.",
+    "Pour une argile à plus de 30 d'humidité, ajoute la ligne `Attention : séchage long`."
+   ]
+  },
+  "3": {
+   "titre": "La chaleur sous nos pieds",
+   "consigne": "Dans la croûte continentale, la température augmente d'environ 3 degrés tous les 100 mètres. Dresse un tableau, puis trouve à quelle profondeur on atteint une température cible.",
+   "code": "surface = 12\nfond = 500\ncible = 60\n\n# Ton programme",
+   "attendu": [
+    "0 m : 12 °C",
+    "100 m : 15 °C",
+    "200 m : 18 °C",
+    "300 m : 21 °C",
+    "400 m : 24 °C",
+    "500 m : 27 °C",
+    "Cible atteinte à 1600 m"
+   ],
+   "controles": [
+    [
+     "lignes == ['0 m : 12 °C', '100 m : 15 °C', '200 m : 18 °C', '300 m : 21 °C', '400 m : 24 °C', '500 m : 27 °C', 'Cible atteinte à 1600 m']",
+     "L'affichage ne correspond pas à ce qui est demandé."
+    ],
+    [
+     "rejouer(**{'fond': 300, 'surface': 10}) == ['0 m : 10 °C', '100 m : 13 °C', '200 m : 16 °C', '300 m : 19 °C', 'Cible atteinte à 1700 m']",
+     "Correct avec les valeurs de départ, mais avec `fond = 300` et `surface = 10`, on doit obtenir : 0 m : 10 °C / 100 m : 13 °C / 200 m : 16 °C / 300 m : 19 °C / Cible atteinte à 1700 m."
+    ],
+    [
+     "rejouer(**{'cible': 90}) == ['0 m : 12 °C', '100 m : 15 °C', '200 m : 18 °C', '300 m : 21 °C', '400 m : 24 °C', '500 m : 27 °C', 'Cible atteinte à 2600 m']",
+     "Correct avec les valeurs de départ, mais avec `cible = 90`, on doit obtenir : 0 m : 12 °C / 100 m : 15 °C / 200 m : 18 °C / 300 m : 21 °C / 400 m : 24 °C / 500 m : 27 °C / Cible atteinte à 2600 m."
+    ],
+    [
+     "rejouer(**{'cible': 5}) == ['0 m : 12 °C', '100 m : 15 °C', '200 m : 18 °C', '300 m : 21 °C', '400 m : 24 °C', '500 m : 27 °C', 'Cible atteinte à 0 m']",
+     "Correct avec les valeurs de départ, mais avec `cible = 5`, on doit obtenir : 0 m : 12 °C / 100 m : 15 °C / 200 m : 18 °C / 300 m : 21 °C / 400 m : 24 °C / 500 m : 27 °C / Cible atteinte à 0 m."
+    ]
+   ],
+   "indices": [
+    "Deux problèmes séparés : un tableau dont on connaît la longueur, une recherche dont on l'ignore.",
+    "Tableau : `for p in range(0, fond + 1, 100):` et `surface + p // 100 * 3`. Recherche : `while`.",
+    "Dans le `while temperature < cible:`, ajoute 100 à la profondeur et 3 à la température."
+   ],
+   "solution": "surface = 12\nfond = 500\ncible = 60\n\nfor p in range(0, fond + 1, 100):\n    t = surface + p // 100 * 3\n    print(str(p) + \" m : \" + str(t) + \" °C\")\n\nprofondeur = 0\ntemperature = surface\nwhile temperature < cible:\n    profondeur += 100\n    temperature += 3\nprint(\"Cible atteinte à \" + str(profondeur) + \" m\")",
+   "etapes": [
+    "Affiche le tableau de 0 à `fond`, tous les 100 m, sous la forme `100 m : 15 °C`.",
+    "Descends de 100 m en 100 m jusqu'à atteindre ou dépasser `cible`.",
+    "Affiche `Cible atteinte à 1600 m`."
+   ]
+  },
+  "4": {
+   "titre": "Lire un log de forage",
+   "consigne": "Un forage traverse plusieurs couches, décrites par deux listes qui se correspondent, de haut en bas. Reconstitue les profondeurs et résume le forage. C'est une version réduite de ton projet de mars.",
+   "code": "roches = [\"sable\", \"argile\", \"sable\", \"calcaire\"]\nepaisseurs = [3, 5, 2, 10]\n\n# Ton programme",
+   "attendu": [
+    "0 à 3 m : sable",
+    "3 à 8 m : argile",
+    "8 à 10 m : sable",
+    "10 à 20 m : calcaire",
+    "Profondeur : 20 m",
+    "Sable : 5 m",
+    "Couche la plus épaisse : 10 m"
+   ],
+   "controles": [
+    [
+     "lignes == ['0 à 3 m : sable', '3 à 8 m : argile', '8 à 10 m : sable', '10 à 20 m : calcaire', 'Profondeur : 20 m', 'Sable : 5 m', 'Couche la plus épaisse : 10 m']",
+     "L'affichage ne correspond pas à ce qui est demandé."
+    ],
+    [
+     "rejouer(**{'roches': ['argile', 'marne'], 'epaisseurs': [4, 6]}) == ['0 à 4 m : argile', '4 à 10 m : marne', 'Profondeur : 10 m', 'Sable : 0 m', 'Couche la plus épaisse : 6 m']",
+     "Correct avec les valeurs de départ, mais avec `roches = ['argile', 'marne']` et `epaisseurs = [4, 6]`, on doit obtenir : 0 à 4 m : argile / 4 à 10 m : marne / Profondeur : 10 m / Sable : 0 m / Couche la plus épaisse : 6 m."
+    ],
+    [
+     "rejouer(**{'roches': ['sable', 'sable', 'grès'], 'epaisseurs': [1, 2, 9]}) == ['0 à 1 m : sable', '1 à 3 m : sable', '3 à 12 m : grès', 'Profondeur : 12 m', 'Sable : 3 m', 'Couche la plus épaisse : 9 m']",
+     "Correct avec les valeurs de départ, mais avec `roches = ['sable', 'sable', 'grès']` et `epaisseurs = [1, 2, 9]`, on doit obtenir : 0 à 1 m : sable / 1 à 3 m : sable / 3 à 12 m : grès / Profondeur : 12 m / Sable : 3 m / Couche la plus épaisse : 9 m."
+    ]
+   ],
+   "indices": [
+    "Le bas d'une couche est le haut de la suivante. Garde cette profondeur dans une variable.",
+    "Parcours les positions avec `range(len(roches))` pour lire les deux listes.",
+    "Dans la boucle : `mur = toit + epaisseurs[i]`, affiche la couche, puis `toit = mur`. Pour le sable, accumule dans un `if`."
+   ],
+   "solution": "roches = [\"sable\", \"argile\", \"sable\", \"calcaire\"]\nepaisseurs = [3, 5, 2, 10]\n\ntoit = 0\nsable = 0\nfor i in range(len(roches)):\n    mur = toit + epaisseurs[i]\n    print(str(toit) + \" à \" + str(mur) + \" m : \" + roches[i])\n    if roches[i] == \"sable\":\n        sable += epaisseurs[i]\n    toit = mur\n\nprint(\"Profondeur : \" + str(sum(epaisseurs)) + \" m\")\nprint(\"Sable : \" + str(sable) + \" m\")\nprint(\"Couche la plus épaisse : \" + str(max(epaisseurs)) + \" m\")",
+   "etapes": [
+    "Affiche chaque couche sous la forme `0 à 3 m : sable`.",
+    "Affiche `Profondeur : 20 m`.",
+    "Affiche l'épaisseur cumulée de sable : `Sable : 5 m`.",
+    "Affiche `Couche la plus épaisse : 10 m`."
+   ]
+  }
+ },
+ "controles": {
+  "1": {
+   "predire": [
+    {
+     "lecon": "m1-l1",
+     "code": "print(\"3 * 2\")\n# print(\"fin\")\nprint(3 * 2)",
+     "attendu": [
+      "3 * 2",
+      "6"
+     ]
+    },
+    {
+     "lecon": "m1-l2",
+     "code": "a = 4\nb = a\na = 9\nprint(a)\nprint(b)",
+     "attendu": [
+      "9",
+      "4"
+     ]
+    },
+    {
+     "lecon": "m1-l3",
+     "code": "print(1 + 6 / 2)\nprint(19 // 4)\nprint(19 % 4)",
+     "attendu": [
+      "4.0",
+      "4",
+      "3"
+     ]
+    },
+    {
+     "lecon": "m1-l4",
+     "code": "x = \"7\"\nprint(x + x)\nprint(int(x) + 1)",
+     "attendu": [
+      "77",
+      "8"
+     ]
+    },
+    {
+     "lecon": "m1-l2",
+     "code": "mot = \"ciel\"\nprint(\"mot\")\nprint(mot)",
+     "attendu": [
+      "mot",
+      "ciel"
+     ]
+    }
+   ],
+   "coder": [
+    {
+     "lecon": "m1-l3",
+     "consigne": "Une vidéo dure `secondes` secondes. Affiche les minutes complètes, puis les secondes restantes.",
+     "code": "secondes = 500",
+     "attendu": [
+      "8",
+      "20"
+     ],
+     "controles": [
+      [
+       "lignes == ['8', '20']",
+       "L'affichage ne correspond pas à ce qui est demandé."
+      ],
+      [
+       "rejouer(**{'secondes': 59}) == ['0', '59']",
+       "Correct avec les valeurs de départ, mais avec `secondes = 59`, on doit obtenir : 0 / 59."
+      ]
+     ],
+     "indices": [],
+     "solution": "secondes = 500\nprint(secondes // 60)\nprint(secondes % 60)"
+    },
+    {
+     "lecon": "m1-l4",
+     "consigne": "Affiche `Reste : ` suivi du budget moins le prix. Le prix est un texte.",
+     "code": "budget = 100\nprix = \"35\"",
+     "attendu": [
+      "Reste : 65"
+     ],
+     "controles": [
+      [
+       "lignes == ['Reste : 65']",
+       "L'affichage ne correspond pas à ce qui est demandé."
+      ],
+      [
+       "rejouer(**{'prix': '60'}) == ['Reste : 40']",
+       "Correct avec les valeurs de départ, mais avec `prix = '60'`, on doit obtenir : Reste : 40."
+      ]
+     ],
+     "indices": [],
+     "solution": "budget = 100\nprix = \"35\"\nprint(\"Reste : \" + str(budget - int(prix)))"
+    },
+    {
+     "lecon": "m1-l2",
+     "consigne": "Range dans `total` la somme de `a` et `b`, puis affiche `a`, `b` et `total`, un par ligne.",
+     "code": "a = 6\nb = 8",
+     "attendu": [
+      "6",
+      "8",
+      "14"
+     ],
+     "controles": [
+      [
+       "lignes == ['6', '8', '14']",
+       "L'affichage ne correspond pas à ce qui est demandé."
+      ],
+      [
+       "rejouer(**{'a': 1}) == ['1', '8', '9']",
+       "Correct avec les valeurs de départ, mais avec `a = 1`, on doit obtenir : 1 / 8 / 9."
+      ]
+     ],
+     "indices": [],
+     "solution": "a = 6\nb = 8\ntotal = a + b\nprint(a)\nprint(b)\nprint(total)"
+    }
+   ]
+  },
+  "2": {
+   "predire": [
+    {
+     "lecon": "m2-l1",
+     "code": "x = 10\nprint(x >= 10)\nprint(x != 10)\nprint(\"a\" == \"A\")",
+     "attendu": [
+      "True",
+      "False",
+      "False"
+     ]
+    },
+    {
+     "lecon": "m2-l2",
+     "code": "n = 5\nif n > 5:\n    print(\"A\")\nprint(\"B\")",
+     "attendu": [
+      "B"
+     ]
+    },
+    {
+     "lecon": "m2-l3",
+     "code": "n = 90\nif n > 50:\n    print(\"moyen\")\nelif n > 80:\n    print(\"grand\")\nelse:\n    print(\"petit\")",
+     "attendu": [
+      "moyen"
+     ]
+    },
+    {
+     "lecon": "m2-l4",
+     "code": "a = True\nb = False\nprint(a and b)\nprint(a or b)\nprint(not a)",
+     "attendu": [
+      "False",
+      "True",
+      "False"
+     ]
+    },
+    {
+     "lecon": "m2-l4",
+     "code": "n = 3\nif n == 1 or 2:\n    print(\"oui\")\nelse:\n    print(\"non\")",
+     "attendu": [
+      "oui"
+     ]
+    }
+   ],
+   "coder": [
+    {
+     "lecon": "m2-l3",
+     "consigne": "Affiche Négatif, Nul ou Positif selon la valeur de `n`.",
+     "code": "n = -4",
+     "attendu": [
+      "Négatif"
+     ],
+     "controles": [
+      [
+       "lignes == ['Négatif']",
+       "L'affichage ne correspond pas à ce qui est demandé."
+      ],
+      [
+       "rejouer(**{'n': 0}) == ['Nul']",
+       "Correct avec les valeurs de départ, mais avec `n = 0`, on doit obtenir : Nul."
+      ],
+      [
+       "rejouer(**{'n': 8}) == ['Positif']",
+       "Correct avec les valeurs de départ, mais avec `n = 8`, on doit obtenir : Positif."
+      ]
+     ],
+     "indices": [],
+     "solution": "n = -4\nif n < 0:\n    print(\"Négatif\")\nelif n == 0:\n    print(\"Nul\")\nelse:\n    print(\"Positif\")"
+    },
+    {
+     "lecon": "m2-l4",
+     "consigne": "Un mot de passe est accepté si `longueur` vaut au moins 8 et si `contient_chiffre` est vrai. Affiche Accepté ou Refusé.",
+     "code": "longueur = 8\ncontient_chiffre = True",
+     "attendu": [
+      "Accepté"
+     ],
+     "controles": [
+      [
+       "lignes == ['Accepté']",
+       "L'affichage ne correspond pas à ce qui est demandé."
+      ],
+      [
+       "rejouer(**{'longueur': 7}) == ['Refusé']",
+       "Correct avec les valeurs de départ, mais avec `longueur = 7`, on doit obtenir : Refusé."
+      ],
+      [
+       "rejouer(**{'contient_chiffre': False}) == ['Refusé']",
+       "Correct avec les valeurs de départ, mais avec `contient_chiffre = False`, on doit obtenir : Refusé."
+      ]
+     ],
+     "indices": [],
+     "solution": "longueur = 8\ncontient_chiffre = True\nif longueur >= 8 and contient_chiffre:\n    print(\"Accepté\")\nelse:\n    print(\"Refusé\")"
+    },
+    {
+     "lecon": "m2-l2",
+     "consigne": "Si `stock` est inférieur à 5, affiche À commander. Affiche ensuite le stock dans tous les cas.",
+     "code": "stock = 3",
+     "attendu": [
+      "À commander",
+      "3"
+     ],
+     "controles": [
+      [
+       "lignes == ['À commander', '3']",
+       "L'affichage ne correspond pas à ce qui est demandé."
+      ],
+      [
+       "rejouer(**{'stock': 5}) == ['5']",
+       "Correct avec les valeurs de départ, mais avec `stock = 5`, on doit obtenir : 5."
+      ]
+     ],
+     "indices": [],
+     "solution": "stock = 3\nif stock < 5:\n    print(\"À commander\")\nprint(stock)"
+    }
+   ]
+  },
+  "3": {
+   "predire": [
+    {
+     "lecon": "m3-l1",
+     "code": "for i in range(2, 8, 2):\n    print(i)",
+     "attendu": [
+      "2",
+      "4",
+      "6"
+     ]
+    },
+    {
+     "lecon": "m3-l2",
+     "code": "t = 1\nfor i in range(1, 4):\n    t += i\nprint(t)",
+     "attendu": [
+      "7"
+     ]
+    },
+    {
+     "lecon": "m3-l3",
+     "code": "x = 20\nwhile x > 5:\n    x -= 6\nprint(x)",
+     "attendu": [
+      "2"
+     ]
+    },
+    {
+     "lecon": "m3-l4",
+     "code": "for n in range(1, 10):\n    if n % 4 == 0:\n        break\n    print(n)",
+     "attendu": [
+      "1",
+      "2",
+      "3"
+     ]
+    },
+    {
+     "lecon": "m3-l4",
+     "code": "c = 0\nfor n in range(1, 11):\n    if n % 3 == 0:\n        c += 1\nprint(c)",
+     "attendu": [
+      "3"
+     ]
+    }
+   ],
+   "coder": [
+    {
+     "lecon": "m3-l2",
+     "consigne": "Affiche le produit de tous les nombres de 1 à `n`. Avec 4 : 1 fois 2 fois 3 fois 4.",
+     "code": "n = 4",
+     "attendu": [
+      "24"
+     ],
+     "controles": [
+      [
+       "lignes == ['24']",
+       "L'affichage ne correspond pas à ce qui est demandé."
+      ],
+      [
+       "rejouer(**{'n': 5}) == ['120']",
+       "Correct avec les valeurs de départ, mais avec `n = 5`, on doit obtenir : 120."
+      ]
+     ],
+     "indices": [],
+     "solution": "n = 4\nr = 1\nfor i in range(1, n + 1):\n    r = r * i\nprint(r)"
+    },
+    {
+     "lecon": "m3-l3",
+     "consigne": "Une batterie perd 15 pour cent par heure. Affiche le nombre d'heures écoulées quand elle passe à 20 ou moins.",
+     "code": "batterie = 100",
+     "attendu": [
+      "6"
+     ],
+     "controles": [
+      [
+       "lignes == ['6']",
+       "L'affichage ne correspond pas à ce qui est demandé."
+      ],
+      [
+       "rejouer(**{'batterie': 50}) == ['2']",
+       "Correct avec les valeurs de départ, mais avec `batterie = 50`, on doit obtenir : 2."
+      ],
+      [
+       "rejouer(**{'batterie': 20}) == ['0']",
+       "Correct avec les valeurs de départ, mais avec `batterie = 20`, on doit obtenir : 0."
+      ]
+     ],
+     "indices": [],
+     "solution": "batterie = 100\nh = 0\nwhile batterie > 20:\n    batterie -= 15\n    h += 1\nprint(h)"
+    },
+    {
+     "lecon": "m3-l4",
+     "consigne": "Affiche tous les nombres de 1 à `n` compris qui sont divisibles à la fois par 2 et par 3.",
+     "code": "n = 20",
+     "attendu": [
+      "6",
+      "12",
+      "18"
+     ],
+     "controles": [
+      [
+       "lignes == ['6', '12', '18']",
+       "L'affichage ne correspond pas à ce qui est demandé."
+      ],
+      [
+       "rejouer(**{'n': 12}) == ['6', '12']",
+       "Correct avec les valeurs de départ, mais avec `n = 12`, on doit obtenir : 6 / 12."
+      ]
+     ],
+     "indices": [],
+     "solution": "n = 20\nfor i in range(1, n + 1):\n    if i % 2 == 0 and i % 3 == 0:\n        print(i)"
+    }
+   ]
+  },
+  "4": {
+   "predire": [
+    {
+     "lecon": "m4-l1",
+     "code": "t = [5, 6, 7]\nt[0] = 9\nprint(t)\nprint(t[-1])",
+     "attendu": [
+      "[9, 6, 7]",
+      "7"
+     ]
+    },
+    {
+     "lecon": "m4-l2",
+     "code": "s = 0\nfor x in [4, 1, 5]:\n    s += x\nprint(s)",
+     "attendu": [
+      "10"
+     ]
+    },
+    {
+     "lecon": "m4-l3",
+     "code": "r = []\nfor x in [1, 5, 3]:\n    if x > 2:\n        r.append(x * 2)\nprint(r)",
+     "attendu": [
+      "[10, 6]"
+     ]
+    },
+    {
+     "lecon": "m4-l4",
+     "code": "t = [8, 2, 6, 4]\nprint(t[1:3])\nprint(sorted(t))\nprint(t[0])",
+     "attendu": [
+      "[2, 6]",
+      "[2, 4, 6, 8]",
+      "8"
+     ]
+    },
+    {
+     "lecon": "m4-l4",
+     "code": "t = [3, 9, 6]\nprint(max(t) - min(t))\nprint(sum(t) / len(t))",
+     "attendu": [
+      "6",
+      "6.0"
+     ]
+    }
+   ],
+   "coder": [
+    {
+     "lecon": "m4-l3",
+     "consigne": "Construis et affiche la liste des mots, sans ceux qui valent vide.",
+     "code": "mots = [\"sel\", \"vide\", \"eau\", \"vide\"]",
+     "attendu": [
+      "['sel', 'eau']"
+     ],
+     "controles": [
+      [
+       "lignes == [\"['sel', 'eau']\"]",
+       "L'affichage ne correspond pas à ce qui est demandé."
+      ],
+      [
+       "rejouer(**{'mots': ['vide', 'a']}) == [\"['a']\"]",
+       "Correct avec les valeurs de départ, mais avec `mots = ['vide', 'a']`, on doit obtenir : ['a']."
+      ]
+     ],
+     "indices": [],
+     "solution": "mots = [\"sel\", \"vide\", \"eau\", \"vide\"]\nr = []\nfor m in mots:\n    if m != \"vide\":\n        r.append(m)\nprint(r)"
+    },
+    {
+     "lecon": "m4-l2",
+     "consigne": "Affiche le nombre de valeurs supérieures à la moyenne de la liste.",
+     "code": "valeurs = [2, 4, 9]",
+     "attendu": [
+      "1"
+     ],
+     "controles": [
+      [
+       "lignes == ['1']",
+       "L'affichage ne correspond pas à ce qui est demandé."
+      ],
+      [
+       "rejouer(**{'valeurs': [1, 1, 10, 10]}) == ['2']",
+       "Correct avec les valeurs de départ, mais avec `valeurs = [1, 1, 10, 10]`, on doit obtenir : 2."
+      ]
+     ],
+     "indices": [],
+     "solution": "valeurs = [2, 4, 9]\nm = sum(valeurs) / len(valeurs)\nc = 0\nfor v in valeurs:\n    if v > m:\n        c += 1\nprint(c)"
+    },
+    {
+     "lecon": "m4-l1",
+     "consigne": "Échange le premier et le dernier élément, puis affiche la liste.",
+     "code": "t = [1, 2, 3, 4]",
+     "attendu": [
+      "[4, 2, 3, 1]"
+     ],
+     "controles": [
+      [
+       "lignes == ['[4, 2, 3, 1]']",
+       "L'affichage ne correspond pas à ce qui est demandé."
+      ],
+      [
+       "rejouer(**{'t': [7, 8]}) == ['[8, 7]']",
+       "Correct avec les valeurs de départ, mais avec `t = [7, 8]`, on doit obtenir : [8, 7]."
+      ]
+     ],
+     "indices": [],
+     "solution": "t = [1, 2, 3, 4]\na = t[0]\nt[0] = t[-1]\nt[-1] = a\nprint(t)"
+    }
+   ]
+  }
+ },
+ "defis": {
+  "1": {
+   "titre": "Le chronomètre",
+   "consigne": "Transforme `duree`, en secondes, en heures, minutes et secondes. Affiche le résultat sous la forme `2 h 15 min 30 s`.",
+   "code": "duree = 8130",
+   "attendu": [
+    "2 h 15 min 30 s"
+   ],
+   "controles": [
+    [
+     "lignes == ['2 h 15 min 30 s']",
+     "L'affichage ne correspond pas à ce qui est demandé."
+    ],
+    [
+     "rejouer(**{'duree': 59}) == ['0 h 0 min 59 s']",
+     "Correct avec les valeurs de départ, mais avec `duree = 59`, on doit obtenir : 0 h 0 min 59 s."
+    ],
+    [
+     "rejouer(**{'duree': 3600}) == ['1 h 0 min 0 s']",
+     "Correct avec les valeurs de départ, mais avec `duree = 3600`, on doit obtenir : 1 h 0 min 0 s."
+    ]
+   ],
+   "indices": [],
+   "solution": "duree = 8130\nheures = duree // 3600\nreste = duree % 3600\nminutes = reste // 60\nsecondes = reste % 60\nprint(str(heures) + \" h \" + str(minutes) + \" min \" + str(secondes) + \" s\")"
+  },
+  "2": {
+   "titre": "L'année bissextile",
+   "consigne": "Une année est bissextile si elle est divisible par 4 mais pas par 100, ou si elle est divisible par 400. Affiche Bissextile ou Normale.",
+   "code": "annee = 2024",
+   "attendu": [
+    "Bissextile"
+   ],
+   "controles": [
+    [
+     "lignes == ['Bissextile']",
+     "L'affichage ne correspond pas à ce qui est demandé."
+    ],
+    [
+     "rejouer(**{'annee': 1900}) == ['Normale']",
+     "Correct avec les valeurs de départ, mais avec `annee = 1900`, on doit obtenir : Normale."
+    ],
+    [
+     "rejouer(**{'annee': 2000}) == ['Bissextile']",
+     "Correct avec les valeurs de départ, mais avec `annee = 2000`, on doit obtenir : Bissextile."
+    ],
+    [
+     "rejouer(**{'annee': 2023}) == ['Normale']",
+     "Correct avec les valeurs de départ, mais avec `annee = 2023`, on doit obtenir : Normale."
+    ]
+   ],
+   "indices": [],
+   "solution": "annee = 2024\nif annee % 4 == 0 and annee % 100 != 0 or annee % 400 == 0:\n    print(\"Bissextile\")\nelse:\n    print(\"Normale\")"
+  },
+  "3": {
+   "titre": "FizzBuzz",
+   "consigne": "Un classique des entretiens techniques. Pour chaque nombre de 1 à `n` : affiche Fizz s'il est divisible par 3, Buzz s'il est divisible par 5, FizzBuzz s'il l'est par les deux, sinon le nombre.",
+   "code": "n = 15",
+   "attendu": [
+    "1",
+    "2",
+    "Fizz",
+    "4",
+    "Buzz",
+    "Fizz",
+    "7",
+    "8",
+    "Fizz",
+    "Buzz",
+    "11",
+    "Fizz",
+    "13",
+    "14",
+    "FizzBuzz"
+   ],
+   "controles": [
+    [
+     "lignes == ['1', '2', 'Fizz', '4', 'Buzz', 'Fizz', '7', '8', 'Fizz', 'Buzz', '11', 'Fizz', '13', '14', 'FizzBuzz']",
+     "L'affichage ne correspond pas à ce qui est demandé."
+    ],
+    [
+     "rejouer(**{'n': 5}) == ['1', '2', 'Fizz', '4', 'Buzz']",
+     "Correct avec les valeurs de départ, mais avec `n = 5`, on doit obtenir : 1 / 2 / Fizz / 4 / Buzz."
+    ],
+    [
+     "rejouer(**{'n': 30}) == ['1', '2', 'Fizz', '4', 'Buzz', 'Fizz', '7', '8', 'Fizz', 'Buzz', '11', 'Fizz', '13', '14', 'FizzBuzz', '16', '17', 'Fizz', '19', 'Buzz', 'Fizz', '22', '23', 'Fizz', 'Buzz', '26', 'Fizz', '28', '29', 'FizzBuzz']",
+     "Correct avec les valeurs de départ, mais avec `n = 30`, on doit obtenir : 1 / 2 / Fizz / 4 / Buzz / Fizz / 7 / 8 / Fizz / Buzz / 11 / Fizz / 13 / 14 / FizzBuzz / 16 / 17 / Fizz / 19 / Buzz / Fizz / 22 / 23 / Fizz / Buzz / 26 / Fizz / 28 / 29 / FizzBuzz."
+    ]
+   ],
+   "indices": [],
+   "solution": "n = 15\nfor i in range(1, n + 1):\n    if i % 3 == 0 and i % 5 == 0:\n        print(\"FizzBuzz\")\n    elif i % 3 == 0:\n        print(\"Fizz\")\n    elif i % 5 == 0:\n        print(\"Buzz\")\n    else:\n        print(i)"
+  },
+  "4": {
+   "titre": "Nettoyer une série",
+   "consigne": "Dans cette série, -999 signale une mesure ratée. Affiche le nombre de mesures ratées, puis la liste des mesures valides, puis leur moyenne.",
+   "code": "mesures = [12, -999, 15, 9, -999]",
+   "attendu": [
+    "2",
+    "[12, 15, 9]",
+    "12.0"
+   ],
+   "controles": [
+    [
+     "lignes == ['2', '[12, 15, 9]', '12.0']",
+     "L'affichage ne correspond pas à ce qui est demandé."
+    ],
+    [
+     "rejouer(**{'mesures': [4, 6]}) == ['0', '[4, 6]', '5.0']",
+     "Correct avec les valeurs de départ, mais avec `mesures = [4, 6]`, on doit obtenir : 0 / [4, 6] / 5.0."
+    ],
+    [
+     "rejouer(**{'mesures': [-999, 0, 5]}) == ['1', '[0, 5]', '2.5']",
+     "Correct avec les valeurs de départ, mais avec `mesures = [-999, 0, 5]`, on doit obtenir : 1 / [0, 5] / 2.5."
+    ]
+   ],
+   "indices": [],
+   "solution": "mesures = [12, -999, 15, 9, -999]\nvalides = []\nfor m in mesures:\n    if m != -999:\n        valides.append(m)\nprint(len(mesures) - len(valides))\nprint(valides)\nprint(sum(valides) / len(valides))"
+  }
+ },
+ "memos": {
+  "1": [
+   [
+    "print(\"texte\")",
+    "Affiche un texte"
+   ],
+   [
+    "# commentaire",
+    "Ligne ignorée par Python"
+   ],
+   [
+    "age = 21",
+    "Range une valeur"
+   ],
+   [
+    "7 // 2",
+    "Paquets complets : 3"
+   ],
+   [
+    "7 % 2",
+    "Reste : 1"
+   ],
+   [
+    "7 / 2",
+    "Division : 3.5"
+   ],
+   [
+    "int(\"20\")",
+    "Texte vers entier"
+   ],
+   [
+    "float(\"2.5\")",
+    "Texte vers nombre à virgule"
+   ],
+   [
+    "str(20)",
+    "Nombre vers texte"
+   ],
+   [
+    "\"a\" + \"b\"",
+    "Colle deux textes : \"ab\""
+   ]
+  ],
+  "2": [
+   [
+    "a == b",
+    "Égal ?"
+   ],
+   [
+    "a != b",
+    "Différent ?"
+   ],
+   [
+    "a >= b",
+    "Supérieur ou égal ?"
+   ],
+   [
+    "if a > 3:\n    ...",
+    "Seulement si c'est vrai"
+   ],
+   [
+    "elif a > 1:\n    ...",
+    "Sinon, si"
+   ],
+   [
+    "else:\n    ...",
+    "Dans tous les autres cas"
+   ],
+   [
+    "a > 1 and a < 9",
+    "Les deux conditions"
+   ],
+   [
+    "a < 1 or a > 9",
+    "Au moins une condition"
+   ],
+   [
+    "not a",
+    "Le contraire"
+   ]
+  ],
+  "3": [
+   [
+    "for i in range(5):\n    ...",
+    "Cinq tours, de 0 à 4"
+   ],
+   [
+    "range(1, 6)",
+    "De 1 à 5"
+   ],
+   [
+    "range(0, 10, 2)",
+    "De 2 en 2 : 0 à 8"
+   ],
+   [
+    "total += x",
+    "Ajoute x au total"
+   ],
+   [
+    "while x < 10:\n    ...",
+    "Tant que c'est vrai"
+   ],
+   [
+    "break",
+    "Arrête la boucle"
+   ],
+   [
+    "n % 3 == 0",
+    "n est-il divisible par 3 ?"
+   ]
+  ],
+  "4": [
+   [
+    "t = [4, 8, 6]",
+    "Crée une liste"
+   ],
+   [
+    "t[0]",
+    "Premier élément"
+   ],
+   [
+    "t[-1]",
+    "Dernier élément"
+   ],
+   [
+    "t[1:3]",
+    "Indices 1 et 2"
+   ],
+   [
+    "len(t)",
+    "Nombre d'éléments"
+   ],
+   [
+    "for x in t:\n    ...",
+    "Chaque élément"
+   ],
+   [
+    "t.append(5)",
+    "Ajoute à la fin"
+   ],
+   [
+    "5 in t",
+    "Présent ou non ?"
+   ],
+   [
+    "sum(t)",
+    "Somme"
+   ],
+   [
+    "min(t), max(t)",
+    "Extrêmes"
+   ],
+   [
+    "sorted(t)",
+    "Copie triée"
+   ]
+  ],
+  "0": [
+   [
+    "Argument",
+    "Ce qu'on met entre les parenthèses d'une fonction"
+   ],
+   [
+    "Bloc",
+    "Des lignes décalées qui vont ensemble"
+   ],
+   [
+    "Booléen",
+    "Une valeur qui est `True` ou `False`"
+   ],
+   [
+    "Boucle",
+    "Un bloc exécuté plusieurs fois"
+   ],
+   [
+    "Condition",
+    "Une question dont la réponse est `True` ou `False`"
+   ],
+   [
+    "Exécuter",
+    "Demander à Python de suivre le programme"
+   ],
+   [
+    "Fonction",
+    "Un ordre prêt à l'emploi, comme `print()`"
+   ],
+   [
+    "Indentation",
+    "Le décalage au début d'une ligne"
+   ],
+   [
+    "Indice",
+    "La position dans une liste, à partir de 0. Ne pas confondre avec les indices des exercices"
+   ],
+   [
+    "Liste",
+    "Plusieurs valeurs rangées dans l'ordre"
+   ],
+   [
+    "Syntaxe",
+    "Les règles d'écriture de Python"
+   ],
+   [
+    "Type",
+    "La nature d'une valeur : texte, entier, liste..."
+   ],
+   [
+    "Variable",
+    "Un nom qui désigne une valeur"
+   ]
+  ]
+ }
+}

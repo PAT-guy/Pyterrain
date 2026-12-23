@@ -1,0 +1,4 @@
+livraisons/
+node_modules/
+__pycache__/
+tests/captures/
