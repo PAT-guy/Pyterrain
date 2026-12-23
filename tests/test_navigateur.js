@@ -86,14 +86,143 @@ async function parcours(b, m, options) {
   await clic("Tout effacer"); await clic("Confirmer"); await p.waitForFunction(() => !LECONS.some(finie));
   await p.locator("input[type=file]").setInputFiles(ici); await p.waitForFunction(() => LECONS.every(finie)); dire(m, "export, effacement, import", true);
   await p.evaluate(() => { for (const k in etat.cartes) etat.cartes[k].du = auj(); sauver(); }); await va("revision");
-  for (let i = 0; i < 6; i++) { await p.locator(".opt").first().click(); if (!i) await visuel("revision"); await clic(/Suivante|Voir le résultat/); }
+  for (let i = 0; i < 6; i++) { if (await p.locator(".opt").count()) await p.locator(".opt").first().click(); else await clic("Je ne sais pas"); if (!i) await visuel("revision"); await clic(/Suivante|Voir le résultat/); }
   dire(m, "révision de 6 cartes", await p.locator("h2", {hasText: "sur 6"}).count() === 1);
   panne = true; await va("libre"); await p.reload(); await p.locator(".panne").waitFor(); panne = false; await clic("Relancer Python"); await pret(); dire(m, "panne réseau puis relance", true);
   await c.close();
 }
+
+// Réglages d'affichage : de vrais clics, puis chaque écran dans les deux thèmes et les trois tailles.
+async function affichage(b, m, options) {
+  const c = await b.newContext({...options, colorScheme: "light"}); await c.route("https://cdn.jsdelivr.net/**", r => r.abort());
+  await c.route(SITE + "**", r => r.fulfill({body: fs.readFileSync(path.join(R, "index.html")), contentType: "text/html; charset=utf-8"}));
+  const p = await c.newPage(); p.setDefaultTimeout(10000); p.on("pageerror", e => dire(m, "erreur JavaScript : " + e.message, false));
+  const clic = n => p.getByRole("button", {name: n, exact: true}).click(), donnees = k => p.evaluate(k => document.documentElement.dataset[k], k);
+  await p.goto(SITE);
+  // Une sauvegarde d'avant les réglages doit rester lisible.
+  await p.evaluate(m => { const v = {...vide(), mode: m}; delete v.affichage; v.lecons = {"m1-l1": {cours: true, qcm: {0: {juste: true, essais: 1}}, ex: {}, bilan: "x", derniere: "qcm"}}; v.erreurs = [{type: "NameError", texte: "print(a)", code: "print(a)", ligne: 1, aide: "Aide", brut: "NameError", nb: 1, vu: auj(), boite: 1, du: auj(), maj: 1}]; localStorage.setItem("pyterrain", JSON.stringify(v)); }, m);
+  await p.reload(); dire(m, "ancienne sauvegarde : thème sombre, leçon gardée", await donnees("theme") === "sombre" && await p.evaluate(() => etat.lecons["m1-l1"].cours));
+  await p.locator("summary", {hasText: "Réglages"}).click();
+  await clic("Comme l'appareil"); dire(m, "thème de l'appareil", await donnees("theme") === "clair");
+  await p.emulateMedia({colorScheme: "dark"}); await p.waitForFunction(() => document.documentElement.dataset.theme === "sombre"); dire(m, "suit l'appareil en direct", true);
+  await clic("Clair"); await clic("Grande"); await p.reload();
+  dire(m, "réglages gardés après rechargement", await donnees("theme") === "clair" && await donnees("taille") === "grand");
+  dire(m, "taille du texte", await p.evaluate(() => getComputedStyle(document.body).fontSize) === "20.4px");
+  if (m === "pc") {
+    const largeur = {};
+    for (const [v, n] of [["cours", "Cours plus large"], ["normal", "Équilibrées"], ["code", "Code plus large"]]) {
+      await p.evaluate(() => { location.hash = "#/"; }); await p.locator("summary", {hasText: "Réglages"}).click(); await clic(n);
+      await p.evaluate(() => { location.hash = "#/m1-l2/cours"; }); await p.locator(".double .texte").waitFor(); largeur[v] = (await p.locator(".double .texte").boundingBox()).width;
+    }
+    dire(m, "colonnes " + JSON.stringify(largeur), largeur.cours > largeur.normal && largeur.normal > largeur.code);
+  } else dire(m, "colonnes masquées sur téléphone", await p.getByRole("button", {name: "Code plus large"}).count() === 0);
+  for (const theme of ["clair", "sombre"]) for (const taille of ["petit", "normal", "grand"]) {
+    await p.evaluate(a => { etat.affichage = a; appliquerAffichage(); }, {theme, taille, colonnes: "normal"});
+    const mauvais = [];
+    for (const h of ["", "m1-l1/cours", "m1-l1/qcm", "m1-l1/reparer", "m1-l1/bilan", "controle/1", "projet/2", "defi/1", "revision", "express", "cartes", "ordre", "carnet", "methode", "libre"]) {
+      await p.evaluate(h => { location.hash = "#/" + h; }, h); await p.waitForTimeout(40);
+      if (!h) await p.evaluate(() => document.querySelectorAll("details").forEach(d => { d.open = true; }));
+      if (m === "tel" && h === "libre") { const x = await p.evaluate(() => parseFloat(getComputedStyle(document.querySelector(".ed textarea")).fontSize)); if (x < 16) mauvais.push("éditeur trop petit"); }
+      const aligne = await p.evaluate(() => { const t = document.querySelector(".ed textarea"); return !t || ["fontSize", "lineHeight"].every(k => ["num", "sous"].every(c => getComputedStyle(document.querySelector("." + c))[k] === getComputedStyle(t)[k])); });
+      if (!aligne) mauvais.push(h + " éditeur désaligné");
+      const r = await p.evaluate(controleVisuel); if (r.length) mauvais.push(h + " : " + r.join(" | "));
+      if (["", "m1-l1/cours"].includes(h)) await p.screenshot({path: path.join(CAP, `${m}-${theme}-${taille}-${h ? "cours" : "accueil"}.png`)});
+    }
+    dire(m, `15 écrans, thème ${theme}, taille ${taille} ${mauvais.join(" ; ")}`, !mauvais.length);
+  }
+  await c.close();
+}
+
+// S'entraîner : express, cartes à écrire et remise en ordre, avec de vrais clics.
+async function entrainement(b, m, options) {
+  const c = await b.newContext(options);
+  await c.route("https://cdn.jsdelivr.net/**", r => { const n = r.request().url().split("/full/")[1]; return r.fulfill({body: fs.readFileSync(path.join(P, n)), contentType: TYPES[path.extname(n)], headers: {"access-control-allow-origin": "*"}}); });
+  await c.route(SITE + "**", r => r.fulfill({body: fs.readFileSync(path.join(R, "index.html")), contentType: "text/html; charset=utf-8"}));
+  const p = await c.newPage(); p.setDefaultTimeout(15000); p.on("pageerror", e => dire(m, "erreur JavaScript : " + e.message, false));
+  const clic = n => p.getByRole("button", {name: n}).filter({visible: true}).first().click(), va = h => p.evaluate(h => { location.hash = "#/" + h; }, h);
+  const visuel = async nom => { const r = await p.evaluate(controleVisuel); dire(m, "visuel " + nom + " " + r.join(" | "), !r.length); await p.screenshot({path: path.join(CAP, `${m}-${nom}.png`), fullPage: true}); };
+  const finir = ids => p.evaluate(ids => { for (const id of ids) { const l = lecon(id), s = suivi(id); s.cours = true; l.qcm.forEach((_, i) => { s.qcm[i] = {juste: true, essais: 1}; }); for (const k of ["reparer", "ecrire"]) suiviEx(id, k).reussi = true; } creerCartes(); sauver(); }, ids);
+  await p.goto(SITE); await p.evaluate(m => { etat.mode = m; sauver(); afficher(); }, m);
+  dire(m, "rien à entraîner sans leçon terminée", await p.getByText("Cartes à écrire").count() === 0);
+  for (const h of ["express", "cartes", "ordre"]) { await va(h); await p.locator("h2", {hasText: "Termine d'abord une leçon"}).waitFor(); }
+  const egal = await p.evaluate(() => [["print('a')", 'print( "a" )'], ["x=3", "x  =  3 # ok"], ["if n>1 :\n    print(n)", "if n > 1:\n    print(n)\n\n"], ["print(“a”)", 'print("a")'], ["print(t[ : 2 ])", "print(t[:2])"]].every(([a, b]) => memeCode(a, b))
+    && ![["print('A')", 'print("a")'], ["print('a b')", "print('ab')"], ["if n > 1:\nprint(n)", "if n > 1:\n    print(n)"], ["notok", "not ok"], ["print('#')", "print('')"]].some(([a, b]) => memeCode(a, b)));
+  dire(m, "comparaison de codes", egal);
+  await finir(["m1-l1"]); await va("");
+  await p.getByText("Cartes à écrire").waitFor(); await visuel("entrainement-accueil");
+  // En avance : une bonne réponse ne repousse rien.
+  await clic(/^Cartes à écrire/); await p.getByText("Carte 1 sur 3").waitFor(); const avant = await p.evaluate(() => JSON.stringify(etat.cartes)); await visuel("carte");
+  const nb = await p.evaluate(() => file.cartes.length);
+  for (let i = 0; i < nb; i++) {
+    const [r, attendu] = await p.evaluate(() => [file.cartes[file.i].f.reponses[0], file.i]); await p.locator(".ed textarea").fill(r.replaceAll('"', "'"));
+    await clic("Comparer"); await p.locator(".tete", {hasText: "Exact"}).waitFor(); await clic(/Suivante|Voir le résultat/); if (attendu !== i) dire(m, "ordre des cartes", false);
+  }
+  await p.locator("h2", {hasText: `${nb} sur ${nb}`}).waitFor(); dire(m, `${nb} cartes justes, calendrier inchangé`, avant === await p.evaluate(() => JSON.stringify(etat.cartes)));
+  // Cartes dues : juste, différent mais équivalent, différent et faux, je ne sais pas.
+  await finir(["m1-l2", "m1-l3"]); await p.evaluate(() => { for (const k in etat.cartes) if (k.startsWith("fiche/")) Object.assign(etat.cartes[k], {du: auj(), boite: 2}); sauver(); });
+  await va(""); await clic(/9 à revoir/); await p.getByText("Carte 1 sur 8").waitFor(); const cles = await p.evaluate(() => file.cartes.map(x => "fiche/" + x.f.id));
+  await p.locator(".ed textarea").fill(await p.evaluate(() => file.cartes[0].f.reponses[0])); await clic("Comparer"); await clic("Suivante");
+  await p.locator(".ed textarea").fill("autre = 1"); await clic("Comparer"); await visuel("carte-ecart"); await clic("Oui, même résultat");
+  await p.getByText("Carte 3 sur 8").waitFor(); await p.locator(".ed textarea").fill("autre = 1"); await clic("Comparer"); await clic("Non, à revoir");
+  await p.getByText("Carte 4 sur 8").waitFor(); await clic("Je ne sais pas"); await clic("Suivante");
+  const suite = await p.evaluate(cles => cles.slice(0, 4).map(k => [etat.cartes[k].boite, etat.cartes[k].du === plus(auj(), INTERVALLES[etat.cartes[k].boite - 1])]), cles);
+  dire(m, "espacement des cartes " + JSON.stringify(suite), JSON.stringify(suite) === "[[3,true],[3,true],[1,true],[1,true]]");
+  // La révision du jour en contient deux au plus.
+  await p.evaluate(() => { for (const k in etat.cartes) etat.cartes[k].du = auj(); sauver(); }); await va("revision"); await p.locator("h1", {hasText: "Révision"}).waitFor();
+  const types = await p.evaluate(() => file.cartes.map(x => x.type)); dire(m, "révision du jour mélangée", types.length === 6 && types.filter(x => x === "fiche").length === 2);
+  for (const t of types) { if (t === "qcm") await p.locator(".opt").first().click(); else await clic("Je ne sais pas"); await clic(/Suivante|Voir le résultat/); }
+  await p.locator("h2", {hasText: "sur 6"}).waitFor();
+  // Express : seulement les leçons terminées, et une nouvelle série ensuite.
+  await va("express"); await p.locator("h1", {hasText: "Express"}).waitFor(); dire(m, "express limité aux leçons terminées", await p.evaluate(() => file.cartes.length === 5 && file.cartes.every(x => finie(lecon(x.k.split("/")[0])))));
+  for (let i = 0; i < 5; i++) { await p.locator(".opt").first().click(); await clic(/Suivante|Voir le résultat/); }
+  await clic("Encore une série"); await p.getByText("Question 1 sur 5").waitFor();
+  // Remise en ordre : toutes les leçons, sept programmes, dont un raté.
+  await finir(D.lecons.map(l => l.id)); await p.waitForFunction(() => py.etat === "pret"); await va("ordre");
+  const faits = new Set();
+  for (let k = 0; k < 7; k++) {
+    await p.locator("h1", {hasText: "Remettre en ordre"}).waitFor();
+    const consigne = await p.locator(".texte > p").nth(1).innerText();
+    const x = [...D.lecons.flatMap(l => [l.reparer, l.ecrire]), ...D.reserve].find(x => x.consigne.replace(/[`\s\u00a0]/g, "") === consigne.replace(/[\s\u00a0]/g, ""));
+    if (!x) { dire(m, "consigne introuvable : " + consigne, false); break; }
+    faits.add(consigne); const lignes = x.solution.split("\n").filter(l => l.trim() && !l.trim().startsWith("#"));
+    const poser = async t => { const zone = p.getByRole("group", {name: "Lignes à placer"}).getByRole("button"), i = (await zone.allTextContents()).indexOf(t.trim()); await zone.nth(i).click(); };
+    const decaler = async t => { const zone = p.getByRole("group", {name: "Ton programme"}).locator("[aria-pressed=true]"); for (let g = 0; g < 9; g++) { const y = await zone.textContent(), e = y.length - y.trimStart().length, v = t.length - t.trimStart().length; if (e === v) break; await clic(e < v ? "Décaler à droite" : "Décaler à gauche"); } };
+    for (const [i, t] of lignes.entries()) { await poser(t); await decaler(t); if (!k && i === 1) await visuel("ordre"); }
+    if (!k) { // une ligne déplacée puis remise, une ligne retirée puis reposée
+      await clic("Monter"); await clic("Vérifier"); await p.locator(".retour").last().waitFor();
+      if (await p.locator(".retour.non").count()) { await visuel("ordre-rate"); await clic("Descendre"); await clic("Retirer"); await poser(lignes.at(-1)); await decaler(lignes.at(-1)); await clic("Vérifier"); }
+    } else await clic("Vérifier");
+    await p.locator(".retour.ok").waitFor(); if (k === 1) await visuel("ordre-reussi"); await clic("Un autre programme");
+  }
+  dire(m, `${faits.size} programmes remis en ordre, tous différents`, faits.size === 7);
+  await c.close();
+}
+
+// Nouvelle version : le bandeau apparaît, se ferme, et recharge vraiment la nouvelle page.
+async function maj(b, m, options) {
+  const c = await b.newContext(options), page = fs.readFileSync(path.join(R, "index.html"), "utf8"), V = page.match(/name="version" content="([^"]+)"/)[1];
+  let enLigne = V, corps = null; await c.route("https://cdn.jsdelivr.net/**", r => r.abort());
+  await c.route(SITE + "**", r => r.request().url().includes("version.json") ? (corps === null ? r.fulfill({json: {version: enLigne}}) : r.fulfill({status: 404, body: corps})) : r.fulfill({body: page.replace(`name="version" content="${V}"`, `name="version" content="${enLigne}"`), contentType: "text/html; charset=utf-8"}));
+  const p = await c.newPage(); p.setDefaultTimeout(8000); p.on("pageerror", e => dire(m, "erreur JavaScript : " + e.message, false));
+  const relire = () => p.evaluate(() => { majVue = 0; return chercherMaj(); }), visible = () => p.locator("#maj").isVisible(), clic = n => p.getByRole("button", {name: n, exact: true}).click();
+  await p.goto(SITE); await p.evaluate(m => { etat.mode = m; etat.libre = {code: "print(42)", maj: 1}; sauver(); location.hash = "#/libre"; }, m); await p.locator(".ed").waitFor();
+  await relire(); const rien = !await visible();
+  enLigne = "0.1"; await relire(); const ancienne = !await visible();
+  corps = "<html>"; await relire(); const panne = !await visible(); corps = null;
+  dire(m, "pas de bandeau : même version, version plus ancienne, réponse illisible", rien && ancienne && panne);
+  const [x, y] = V.split("."); enLigne = `${x}.${+y + 10}`; await relire(); await p.locator("#maj").waitFor();
+  const r = await p.evaluate(controleVisuel); await p.screenshot({path: path.join(CAP, m + "-maj.png")});
+  const bas = await p.evaluate(() => document.querySelector("#app").getBoundingClientRect().bottom <= innerHeight + 1); dire(m, "bandeau visible sans rien cacher " + r.join(" | "), !r.length && bas);
+  await clic("Plus tard"); await relire(); dire(m, "« Plus tard » ne redemande pas", !await visible());
+  enLigne = `${x}.${+y + 11}`; await relire(); await Promise.all([p.waitForEvent("load"), clic("Recharger")]); await p.locator(".ed textarea").waitFor();
+  dire(m, "rechargement : nouvelle version, code gardé", await p.evaluate(() => VERSION) === enLigne && await p.locator(".ed textarea").inputValue() === "print(42)" && !await visible());
+  await c.close();
+}
 (async () => {
   const b = await chromium.launch();
-  const r = await Promise.allSettled([parcours(b, "pc", {viewport: {width: 1280, height: 800}}), parcours(b, "tel", devices["Pixel 7"])]);
+  // node tests/test_navigateur.js entrainement : une seule partie, pour aller plus vite.
+  const parties = Object.entries({parcours, affichage, entrainement, maj}).filter(([n]) => !process.argv[2] || n === process.argv[2]).map(x => x[1]);
+  const r = await Promise.allSettled(parties.flatMap(f => [f(b, "pc", {viewport: {width: 1280, height: 800}}), f(b, "tel", devices["Pixel 7"])]));
   for (const x of r) if (x.status === "rejected") dire("", String(x.reason), false);
   await b.close(); console.log(echecs ? `${echecs} échec(s)` : "Tout passe."); process.exit(echecs ? 1 : 0);
 })();

@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>PyTerrain</title>
-<meta name="version" content="0.5">
+<meta name="version" content="0.8">
 <meta name="theme-color" content="#131c26">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22%20role=%22img%22%20aria-label=%22PyTerrain%22%3E%3Crect%20width=%22100%22%20height=%22100%22%20rx=%2222%22%20fill=%22%230d141c%22/%3E%3Cpath%20d=%22M25%2013H52a23%2023%200%200%201%200%2046H25Z%20M41%2028V44H51a8%208%200%200%200%200-16Z%22%20fill=%22%23ffc861%22%20fill-rule=%22evenodd%22/%3E%3Cpath%20d=%22M25%2059H41V68H25Z%22%20fill=%22%23ff9d85%22/%3E%3Cpath%20d=%22M25%2068H41V77H25Z%22%20fill=%22%238fdc97%22/%3E%3Cpath%20d=%22M25%2077H41V87H25Z%22%20fill=%22%2386cdf2%22/%3E%3C/svg%3E">
 <style>
@@ -24,7 +24,7 @@
   --code-fond:#0a1216; --une:#12506a; --surligne:#5c4a12; color-scheme:dark;
 }}
 *{box-sizing:border-box}
-html,body{margin:0;height:100%;background:var(--fond);color:var(--encre);font:17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+html,body{margin:0;height:100%;background:var(--fond);color:var(--encre);font:calc(17px*var(--t))/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
 button,textarea,input{font:inherit;color:inherit}
 button{cursor:pointer;touch-action:manipulation}
 button:disabled{cursor:default;opacity:.55}
@@ -36,27 +36,27 @@ code{font-family:var(--mono);font-size:.9em;background:var(--teinte);padding:.08
 .btn{min-height:46px;padding:0 18px;border:1px solid var(--trait);border-radius:8px;background:var(--carte);font-weight:600}
 .btn.fort{background:var(--action);border-color:var(--action);color:var(--sur-action)}
 .lien{border:0;background:none;color:var(--action);font-weight:600;min-height:44px;padding:0 6px;text-decoration:underline;text-underline-offset:3px}
-.doux{color:var(--doux);font-size:15px}
+.doux{color:var(--doux);font-size:calc(15px*var(--t))}
 
 /* Choix de l'affichage */
 .choix{margin:auto;width:min(620px,100%);padding:24px;display:grid;gap:18px}
-.choix h1{font-size:30px}
+.choix h1{font-size:calc(30px*var(--t))}
 .choix .duo{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:12px}
 .choix .duo button{display:grid;gap:6px;align-content:start;text-align:left;padding:18px;border:2px solid var(--trait);border-radius:10px;background:var(--carte)}
 .choix .duo button.conseil{border-color:var(--action)}
-.choix strong{font-size:20px}
+.choix strong{font-size:calc(20px*var(--t))}
 
 /* Accueil */
 .accueil{overflow:auto;flex:1}
 .accueil>div{width:min(720px,100%);margin:0 auto;padding:26px 20px 56px;display:grid;gap:34px}
-.accueil h1{font-size:24px}
-.accueil section>h2,.parcours .titre h2{font-size:21px}
+.accueil h1{font-size:calc(24px*var(--t))}
+.accueil section>h2,.parcours .titre h2{font-size:calc(21px*var(--t))}
 .titre{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:4px 16px}
-.serie strong{font-size:21px}
+.serie strong{font-size:calc(21px*var(--t))}
 .accueil>div>.titre{margin-bottom:-16px}
 .une{background:var(--une);color:#fff;border-radius:14px;padding:24px;display:grid;gap:6px;justify-items:start}
-.une h2{font-size:30px!important}
-.une .btn{margin-top:12px;background:#fff;border-color:#fff;color:#0b4a60;font-size:18px;min-height:52px;padding:0 28px}
+.une h2{font-size:calc(30px*var(--t))!important}
+.une .btn{margin-top:12px;background:#fff;border-color:#fff;color:#0b4a60;font-size:calc(18px*var(--t));min-height:52px;padding:0 28px}
 .une .ensuite{margin-top:12px}
 .une .ensuite button{border:0;background:none;color:#fff;text-decoration:underline;text-underline-offset:3px;font-weight:600;padding:8px 0;min-height:44px;text-align:left}
 .une :focus-visible{outline-color:#fff}
@@ -66,7 +66,7 @@ code{font-family:var(--mono);font-size:.9em;background:var(--teinte);padding:.08
 .parcours{display:grid;gap:12px}
 .module summary{display:flex;justify-content:space-between;align-items:center;gap:12px;min-height:50px;cursor:pointer;border-bottom:1px solid var(--trait)}
 .module summary::-webkit-details-marker{display:none}
-.module summary h3{font-size:18px}
+.module summary h3{font-size:calc(18px*var(--t))}
 .module summary h3::before{content:"+";display:inline-block;width:1.1em;color:var(--action)}
 .module[open] summary h3::before{content:"−"}
 .module[open] summary{border:0}
@@ -81,7 +81,7 @@ code{font-family:var(--mono);font-size:.9em;background:var(--teinte);padding:.08
 .couche{position:relative;border-right:1px solid var(--trait);background:var(--fond)}
 .couche i{position:absolute;inset:0 0 auto 0;background-color:var(--c)}
 .log .txt{padding:9px 14px;display:grid;align-content:center;min-width:0}
-.marque{align-self:center;margin-right:14px;color:var(--action);font-weight:700;font-size:14px;white-space:nowrap}
+.marque{align-self:center;margin-right:14px;color:var(--action);font-weight:700;font-size:calc(14px*var(--t));white-space:nowrap}
 .aides{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
 .aides button{display:grid;gap:2px;align-content:start;text-align:left;padding:12px 14px;border:1px solid var(--trait);border-radius:10px;background:var(--carte)}
 .aides button:hover{background:var(--teinte)}
@@ -96,7 +96,7 @@ code{font-family:var(--mono);font-size:.9em;background:var(--teinte);padding:.08
 .outils{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
 .aide{display:grid;gap:10px;justify-items:start}
 .etapes-projet{margin:0;padding-left:1.5em;display:grid;gap:6px}
-.libre-texte.court{min-height:84px;font-family:var(--mono);font-size:16px}
+.libre-texte.court{min-height:84px;font-family:var(--mono);font-size:calc(16px*var(--t))}
 #memo{width:min(560px,94vw);max-height:86vh;padding:16px;overflow:hidden}
 #memo[open]{display:flex;flex-direction:column;gap:12px}
 #memo div{display:block}
@@ -110,10 +110,10 @@ code{font-family:var(--mono);font-size:.9em;background:var(--teinte);padding:.08
 
 /* Leçon */
 .haut{display:flex;align-items:center;gap:10px;padding:6px 14px;background:var(--carte);border-bottom:1px solid var(--trait)}
-.haut h1{font-size:17px;flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.haut .etat{font-size:14px;color:var(--doux);white-space:nowrap}
+.haut h1{font-size:calc(17px*var(--t));flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.haut .etat{font-size:calc(14px*var(--t));color:var(--doux);white-space:nowrap}
 .etapes{display:flex;gap:4px;padding:6px 14px;background:var(--carte);border-bottom:1px solid var(--trait)}
-.etapes button{flex:1;min-width:0;min-height:44px;border:0;border-bottom:4px solid var(--trait);background:none;font-size:14px;padding:0 2px}
+.etapes button{flex:1;min-width:0;min-height:44px;border:0;border-bottom:4px solid var(--trait);background:none;font-size:calc(14px*var(--t));padding:0 2px}
 .etapes button.fait{border-color:var(--juste)}
 .etapes button.fait::before{content:"✓ ";color:var(--juste)}
 [hidden]{display:none!important}
@@ -121,11 +121,11 @@ code{font-family:var(--mono);font-size:.9em;background:var(--teinte);padding:.08
 .corps{flex:1;min-height:0;display:flex}
 .texte{overflow:auto;padding:22px 20px 36px;display:grid;gap:15px;align-content:start;grid-auto-rows:max-content}
 .texte>*{max-width:64ch}
-.texte h2{font-size:25px}
-.texte h3{font-size:18px}
+.texte h2{font-size:calc(25px*var(--t))}
+.texte h3{font-size:calc(18px*var(--t))}
 .seul{width:100%}
 .seul .texte{width:min(720px,100%);margin:0 auto;height:100%}
-pre.extrait{margin:0;padding:12px 14px;border-radius:8px;background:var(--code-fond);color:var(--code);font:15px/1.55 var(--mono);overflow:auto;width:100%}
+pre.extrait{margin:0;padding:12px 14px;border-radius:8px;background:var(--code-fond);color:var(--code);font:calc(15px*var(--t))/1.55 var(--mono);overflow:auto;width:100%}
 .essai{border-top:1px solid var(--trait);padding-top:14px}
 .q{display:grid;gap:9px;padding-bottom:20px;border-bottom:1px solid var(--trait)}
 .q .opt{min-height:48px;text-align:left;padding:9px 14px;border:1px solid var(--trait);border-radius:8px;background:var(--carte)}
@@ -140,31 +140,31 @@ pre.extrait{margin:0;padding:12px 14px;border-radius:8px;background:var(--code-f
 .libre-texte{width:100%;min-height:120px;padding:12px;border:1px solid var(--trait);border-radius:8px;background:var(--carte);resize:vertical}
 
 /* Hiérarchie du texte */
-.but{color:var(--doux);font-size:15px}
+.but{color:var(--doux);font-size:calc(15px*var(--t))}
 .but strong{color:var(--action)}
-.texte h2{font-size:28px;margin-top:-8px}
-.essentiel{font-size:20px;line-height:1.45}
+.texte h2{font-size:calc(28px*var(--t));margin-top:-8px}
+.essentiel{font-size:calc(20px*var(--t));line-height:1.45}
 .point{display:grid;gap:3px}
-.texte h3{font-size:18px;margin-top:4px}
+.texte h3{font-size:calc(18px*var(--t));margin-top:4px}
 .anatomie{margin:4px 0 6px;border:1px solid var(--trait);border-radius:10px;overflow:hidden;background:var(--carte)}
-.anatomie pre{margin:0;padding:16px 16px 12px;background:var(--code-fond);color:var(--code);font:17px/1.9 var(--mono);overflow-x:auto}
+.anatomie pre{margin:0;padding:16px 16px 12px;background:var(--code-fond);color:var(--code);font:calc(17px*var(--t))/1.9 var(--mono);overflow-x:auto}
 .anatomie mark{background:#ffffff1f;color:#fff;border-radius:4px;padding:2px 2px}
 .anatomie mark.vide{color:#ffffff80}
-.anatomie sup{font:700 11px system-ui,sans-serif;color:#ffd866;margin-left:2px;line-height:0}
+.anatomie sup{font:700 calc(11px*var(--t)) system-ui,sans-serif;color:#ffd866;margin-left:2px;line-height:0}
 .anatomie ol{margin:0;padding:12px 16px 14px 38px;display:grid;gap:4px}
 .anatomie li::marker{font-weight:700;color:var(--action)}
 .sortie{border:1px solid var(--trait);border-radius:8px;background:var(--carte);width:100%;padding:9px 14px 12px}
-.sortie span{font-size:13px;color:var(--doux)}
-.sortie pre{margin:2px 0 0;font:15px/1.55 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.sortie span{font-size:calc(13px*var(--t));color:var(--doux)}
+.sortie pre{margin:2px 0 0;font:calc(15px*var(--t))/1.55 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
 .retenir{background:var(--teinte);border-radius:10px;padding:14px 18px 16px}
 .retenir code{background:none;padding:0;font-weight:600}
 .retour,.retour.ok,.retour.non{color:var(--encre)}
 .retour{display:grid;gap:8px;justify-items:start}
 p.retour{display:block}
-.tete{font-weight:700;font-size:18px}
+.tete{font-weight:700;font-size:calc(18px*var(--t))}
 .retour.ok .tete{color:var(--juste)}
 .retour.non .tete{color:var(--faux)}
-.retour summary{cursor:pointer;font-size:14px;min-height:32px;display:flex;align-items:center;text-decoration:underline;text-underline-offset:3px}
+.retour summary{cursor:pointer;font-size:calc(14px*var(--t));min-height:32px;display:flex;align-items:center;text-decoration:underline;text-underline-offset:3px}
 .pied{position:sticky;bottom:0;background:var(--fond);border-top:1px solid var(--trait);padding:10px 0 12px;display:flex;gap:8px;margin-top:6px}
 .texte:has(>.pied){padding-bottom:0!important}
 .q:not(:has(~.q:not([hidden]))){border:0;padding-bottom:4px}
@@ -172,7 +172,7 @@ p.retour{display:block}
 .pied .btn{flex:1;padding:0 10px}
 .pied>div{flex:1;display:flex}
 [data-mode=pc] .fort-pc{background:var(--action);border-color:var(--action);color:var(--sur-action)}
-.lignes{font:15px/1.5 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.lignes{font:calc(15px*var(--t))/1.5 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
 .lignes .ecart{background:var(--surligne);border-radius:3px;padding:0 4px;margin:0 -4px}
 .jt{color:#f2cd84}.jm{color:#8fd3ee;font-weight:600}.jf{color:#a8dfa4}.jn{color:#f5ab93}.jc{color:var(--code-doux);font-style:italic}
 /* Texte justifié, avec césure pour éviter les grands blancs. Jamais sur les titres, listes, encadrés et codes, où la justification creuse des trous. */
@@ -184,26 +184,26 @@ code,pre{hyphens:none;-webkit-hyphens:none;text-align:left}
 /* Atelier : éditeur et résultat */
 .atelier{display:flex;flex-direction:column;min-width:0;min-height:0;background:var(--code-fond);color:var(--code)}
 .ed{flex:1;min-height:90px;display:flex;overflow:hidden}
-.num{font:16px/1.55 var(--mono);padding:12px 8px 12px 10px;text-align:right;color:var(--code-doux);user-select:none;overflow:hidden;min-width:42px;white-space:pre}
+.num{font:calc(16px*var(--t))/1.55 var(--mono);padding:12px 8px 12px 10px;text-align:right;color:var(--code-doux);user-select:none;overflow:hidden;min-width:42px;white-space:pre}
 .num b{color:var(--code-fond);background:var(--code-faux);border-radius:3px;padding:0 3px;margin-right:-3px}
 .zone{position:relative;flex:1;min-width:0;overflow:hidden}
-.sous{position:absolute;inset:0;margin:0;padding:12px 12px 12px 6px;font:16px/1.55 var(--mono);white-space:pre;pointer-events:none;overflow:hidden;tab-size:4}
+.sous{position:absolute;inset:0;margin:0;padding:12px 12px 12px 6px;font:calc(16px*var(--t))/1.55 var(--mono);white-space:pre;pointer-events:none;overflow:hidden;tab-size:4}
 .sous code{display:block;width:max-content;font:inherit;background:none;padding:0;white-space:pre;overflow-wrap:normal;color:var(--code)}
 .sous .jm,.sous .jc{font-weight:400;font-style:normal}
 @supports (-webkit-touch-callout:none){.sous{padding-left:9px}}
-.ed textarea{position:relative;display:block;width:100%;height:100%;min-width:0;border:0;outline:0;resize:none;background:none;color:transparent;font:16px/1.55 var(--mono);padding:12px 12px 12px 6px;tab-size:4;white-space:pre;overflow:auto;caret-color:#fff}
+.ed textarea{position:relative;display:block;width:100%;height:100%;min-width:0;border:0;outline:0;resize:none;background:none;color:transparent;font:calc(16px*var(--t))/1.55 var(--mono);padding:12px 12px 12px 6px;tab-size:4;white-space:pre;overflow:auto;caret-color:#fff}
 .ed textarea::selection{background:#6cc3de55;color:transparent}
 @media (forced-colors:active){.ed textarea{color:CanvasText}.sous{display:none}}
 .ed:focus-within{box-shadow:inset 0 0 0 2px #6cc3de}
 .symboles{display:flex;gap:5px;overflow-x:auto;padding:6px 8px;background:#0003;scrollbar-width:none}
-.symboles button{flex:none;min-width:44px;height:44px;border:1px solid #ffffff2e;border-radius:7px;background:#ffffff14;color:var(--code);font:17px var(--mono)}
-.symboles button.large{padding:0 11px;font:600 14px system-ui,sans-serif}
+.symboles button{flex:none;min-width:44px;height:44px;border:1px solid #ffffff2e;border-radius:7px;background:#ffffff14;color:var(--code);font:calc(17px*var(--t)) var(--mono)}
+.symboles button.large{padding:0 11px;font:600 calc(14px*var(--t)) system-ui,sans-serif}
 .cmd{display:flex;gap:8px;padding:9px 10px;background:var(--carte);border-top:1px solid var(--trait);color:var(--encre)}
 .cmd .btn{flex:1;padding:0 10px}
 .cmd .petit{flex:none}
 .res{flex:none;height:38%;overflow:auto;padding:12px 14px 18px;background:var(--carte);color:var(--encre);display:grid;gap:9px;align-content:start}
-.res pre{margin:0;font:15px/1.5 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
-.res .brut{font:13px/1.45 var(--mono);opacity:.85;overflow-wrap:anywhere;display:block;margin-top:6px}
+.res pre{margin:0;font:calc(15px*var(--t))/1.5 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.res .brut{font:calc(13px*var(--t))/1.45 var(--mono);opacity:.85;overflow-wrap:anywhere;display:block;margin-top:6px}
 .compare{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .compare>div{min-width:0}
 
@@ -222,9 +222,9 @@ code,pre{hyphens:none;-webkit-hyphens:none;text-align:left}
 [data-mode=tel][data-clavier=ed] :is(.haut,.etapes,.onglets,.res),[data-mode=tel][data-clavier=res] :is(.haut,.etapes,.onglets,.symboles,.cmd){display:none!important}
 [data-mode=tel][data-clavier=res] .res{height:62%}
 [data-mode=tel] .etapes{padding:4px 8px;gap:3px}
-[data-mode=tel] .etapes button{font-size:13px}
+[data-mode=tel] .etapes button{font-size:calc(13px*var(--t))}
 [data-mode=tel] .etapes button.fait::before{content:none}
-.touche{font-weight:400;opacity:.8;font-size:14px}
+.touche{font-weight:400;opacity:.8;font-size:calc(14px*var(--t))}
 
 dialog{border:0;border-radius:12px;padding:22px;max-width:440px;background:var(--carte);color:var(--encre)}
 dialog::backdrop{background:#0008}
@@ -234,20 +234,21 @@ dialog div{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 #avis:empty{display:none}
 /* Thème « éditeur » : les couleurs du code deviennent celles de l'appli. */
 :root{
+  --t:1;
   --fond:#131c26; --carte:#1b2632; --encre:#e8edf2; --doux:#a3b2c0; --trait:#31404f;
   --action:#ffc861; --sur-action:#241a05; --teinte:#263543;
   --juste:#8fdc97; --juste-fond:#1b3a2c; --faux:#ff9d85; --faux-fond:#46262a;
   --code-fond:#0d141c; --code:#e8edf2; --code-doux:#8496a6; --code-faux:#ff9d85;
-  --une:#0d141c; --surligne:#5e4712; --bleu:#86cdf2; --violet:#cfa8f5; color-scheme:dark;
+  --une:#0d141c; --surligne:#5e4712; --onglets:#0d141c; --bleu:#86cdf2; --violet:#cfa8f5; color-scheme:dark;
 }
 .jt{color:#ffd58a}.jm{color:#cfa8f5}.jf{color:#86cdf2}.jn{color:#ffab8f}
 .lien,.reglages summary{color:var(--bleu)}
 /* Accueil : la séance du jour est un fichier ouvert dans l'éditeur. */
-.accueil h1{font:700 26px/1.2 var(--mono)}
+.accueil h1{font:700 calc(26px*var(--t))/1.2 var(--mono)}
 .accueil h1::after{content:"_";color:var(--action)}
 .une{position:relative;padding:22px 24px 26px 66px;border:1px solid var(--trait);border-radius:10px;overflow:hidden}
-.une::before{content:"1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9";white-space:pre;position:absolute;inset:0 auto 0 0;width:46px;padding:22px 12px 0 0;text-align:right;font:15px/1.75 var(--mono);color:var(--code-doux);background:#ffffff08;border-right:1px solid var(--trait);overflow:hidden}
-.une>p:first-child{font-family:var(--mono);font-size:15px;color:var(--juste)}
+.une::before{content:"1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9";white-space:pre;position:absolute;inset:0 auto 0 0;width:46px;padding:22px 12px 0 0;text-align:right;font:calc(15px*var(--t))/1.75 var(--mono);color:var(--code-doux);background:#ffffff08;border-right:1px solid var(--trait);overflow:hidden}
+.une>p:first-child{font-family:var(--mono);font-size:calc(15px*var(--t));color:var(--juste)}
 .une>p:first-child::before{content:"# "}
 .une h2{color:#fff}
 .une .btn{background:var(--action);border-color:var(--action);color:var(--sur-action)}
@@ -264,13 +265,13 @@ dialog div{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 .log button.ici{box-shadow:inset 0 0 0 2px var(--action);background:var(--teinte)}
 .log button.ici:first-child{border-radius:9px 9px 0 0}
 /* Étapes : de vrais onglets d'éditeur. */
-.etapes{padding:0;gap:0;background:var(--code-fond)}
+.etapes{padding:0;gap:0;background:var(--onglets)}
 [data-mode=tel] .etapes{padding:0;gap:0}
 .etapes button{border:0;border-top:3px solid transparent;border-right:1px solid var(--trait);color:var(--doux)}
 .etapes button.fait{border-color:transparent;border-right-color:var(--trait);color:var(--juste)}
 [data-mode=tel] .etapes button.fait{border-top-color:var(--juste)}
 .etapes button[aria-current],[data-mode=tel] .etapes button.fait[aria-current]{border-top-color:var(--action);background:var(--fond);color:var(--action)}
-.haut h1{font-family:var(--mono);font-size:16px}
+.haut h1{font-family:var(--mono);font-size:calc(16px*var(--t))}
 .essentiel{border-left:4px solid var(--action);padding-left:14px}
 .point h3{color:var(--bleu)}
 .essai h3{color:var(--juste)}
@@ -283,9 +284,48 @@ dialog{border:1px solid var(--trait)}
 /* Logo devant le nom, sur l'accueil. */
 .accueil h1{display:flex;align-items:center}
 .accueil h1::before{content:"";width:40px;height:40px;margin-right:12px;background:url("data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22%20role=%22img%22%20aria-label=%22PyTerrain%22%3E%3Crect%20width=%22100%22%20height=%22100%22%20rx=%2222%22%20fill=%22%230d141c%22/%3E%3Cpath%20d=%22M25%2013H52a23%2023%200%200%201%200%2046H25Z%20M41%2028V44H51a8%208%200%200%200%200-16Z%22%20fill=%22%23ffc861%22%20fill-rule=%22evenodd%22/%3E%3Cpath%20d=%22M25%2059H41V68H25Z%22%20fill=%22%23ff9d85%22/%3E%3Cpath%20d=%22M25%2068H41V77H25Z%22%20fill=%22%238fdc97%22/%3E%3Cpath%20d=%22M25%2077H41V87H25Z%22%20fill=%22%2386cdf2%22/%3E%3C/svg%3E") center/contain no-repeat}
+
+/* ---------- Réglages d'affichage ---------- */
+[data-taille=petit]{--t:.9}
+[data-taille=grand]{--t:1.2}
+/* Sous 16 px, l'iPhone zoome tout seul quand on touche une zone de saisie. */
+[data-taille=petit][data-mode=tel] :is(.ed,textarea){--t:1}
+[data-mode=pc][data-colonnes=cours] .double{grid-template-columns:7fr 6fr}
+[data-mode=pc][data-colonnes=code] .double{grid-template-columns:minmax(300px,4fr) 9fr}
+/* Thème clair : le code et la séance du jour gardent leur fond sombre. */
+[data-theme=clair]{
+  --fond:#f1f4f7; --carte:#fff; --encre:#17212c; --doux:#4d5c6a; --trait:#c6d0da;
+  --action:#0b5d78; --sur-action:#fff; --teinte:#dfe9f0;
+  --juste:#1d6b3a; --juste-fond:#e0f1e5; --faux:#a02a1c; --faux-fond:#fae6e2;
+  --surligne:#ffe9a8; --bleu:#0b5d78; --onglets:#dfe6ed; color-scheme:light;
+}
+[data-theme=clair] .une{--juste:#8fdc97;--bleu:#86cdf2;--action:#ffc861;--sur-action:#241a05;--trait:#31404f}
+[data-theme=clair] .module:nth-of-type(1){--m:#7a3fb0}[data-theme=clair] .module:nth-of-type(2){--m:#0b6390}[data-theme=clair] .module:nth-of-type(3){--m:#1d6b3a}[data-theme=clair] .module:nth-of-type(4){--m:#a8401f}
+.reglage{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:8px 0}
+.reglage>span{flex:0 0 9em}
+.reglage>div{display:flex;flex-wrap:wrap;gap:6px}
+.reglage button{min-height:44px;padding:0 14px;border:1px solid var(--trait);border-radius:8px;background:var(--carte)}
+.reglage button[aria-pressed=true]{border-color:var(--action);background:var(--action);color:var(--sur-action);font-weight:600}
+.reglages .outils{border-top:1px solid var(--trait);margin-top:14px;padding-top:8px}
+
+/* ---------- S'entraîner ---------- */
+.carte-code{height:140px;display:flex;border-radius:8px;overflow:hidden;background:var(--code-fond);color:var(--code)}
+.ordre{display:grid;gap:6px;width:100%}
+.ordre button{min-height:46px;text-align:left;padding:8px 14px;border:1px solid var(--trait);border-radius:8px;background:var(--code-fond);color:var(--code);overflow-x:auto}
+.ordre button[aria-pressed=true]{outline:3px solid var(--action);outline-offset:-1px}
+.ordre button:disabled{opacity:1}
+.ordre code{background:none;padding:0;white-space:pre;overflow-wrap:normal;font-size:calc(16px*var(--t))}
+.ordre-outils .btn{padding:0 12px;font-size:calc(15px*var(--t))}
+
+/* Bandeau de nouvelle version : dans la page, pour ne jamais cacher un bouton. */
+body{display:flex;flex-direction:column}
+#app{flex:1;min-height:0;height:auto}
+#maj{flex:none;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 18px;padding:6px 14px;background:var(--teinte);border-bottom:2px solid var(--action)}
+[data-clavier] #maj{display:none}
 </style>
 </head>
 <body>
+<div id="maj" role="status" hidden></div>
 <div id="app"></div>
 <div id="avis" role="status"></div>
 <dialog id="dlg"><p></p><div><button class="btn" value="non">Annuler</button><button class="btn fort" value="oui">Confirmer</button></div></dialog>
@@ -4733,7 +4773,53 @@ dialog{border:1px solid var(--trait)}
     "Un nom qui désigne une valeur"
    ]
   ]
- }
+ },
+ "fiches": [
+  {"id": "m1-l1-f1", "lecon": "m1-l1", "consigne": "Affiche le texte Bonjour.", "reponses": ["print(\"Bonjour\")"]},
+  {"id": "m1-l1-f2", "lecon": "m1-l1", "consigne": "Affiche le texte Un, puis le texte Deux, sur deux lignes.", "reponses": ["print(\"Un\")\nprint(\"Deux\")"]},
+  {"id": "m1-l1-f3", "lecon": "m1-l1", "consigne": "Affiche le texte 2 + 3, sans que Python fasse le calcul.", "reponses": ["print(\"2 + 3\")"]},
+  {"id": "m1-l2-f1", "lecon": "m1-l2", "consigne": "Range le nombre 20 dans une variable `age`.", "reponses": ["age = 20"]},
+  {"id": "m1-l2-f2", "lecon": "m1-l2", "consigne": "Affiche le contenu de la variable `ville`.", "reponses": ["print(ville)"]},
+  {"id": "m1-l2-f3", "lecon": "m1-l2", "consigne": "Copie dans `b` la valeur de la variable `a`.", "reponses": ["b = a"]},
+  {"id": "m1-l3-f1", "lecon": "m1-l3", "consigne": "Affiche combien de paquets complets de 6 on fait avec `n` objets.", "reponses": ["print(n // 6)"]},
+  {"id": "m1-l3-f2", "lecon": "m1-l3", "consigne": "Affiche ce qui reste quand on range `n` objets par paquets de 6.", "reponses": ["print(n % 6)"]},
+  {"id": "m1-l3-f3", "lecon": "m1-l3", "consigne": "Range dans `moyenne` la moyenne de `a` et `b`.", "reponses": ["moyenne = (a + b) / 2", "moyenne = (b + a) / 2"]},
+  {"id": "m1-l4-f1", "lecon": "m1-l4", "consigne": "`prix` est un texte, par exemple \"35\". Range dans `n` ce prix en nombre entier.", "reponses": ["n = int(prix)"]},
+  {"id": "m1-l4-f2", "lecon": "m1-l4", "consigne": "`masse` est un texte, par exemple \"2.5\". Range dans `m` cette masse en nombre à virgule.", "reponses": ["m = float(masse)"]},
+  {"id": "m1-l4-f3", "lecon": "m1-l4", "consigne": "Affiche le texte `Total : ` suivi du nombre `total`, en collant deux textes avec `+`.", "reponses": ["print(\"Total : \" + str(total))"]},
+  {"id": "m2-l1-f1", "lecon": "m2-l1", "consigne": "Affiche True si `age` vaut au moins 18, sinon False.", "reponses": ["print(age >= 18)", "print(18 <= age)"]},
+  {"id": "m2-l1-f2", "lecon": "m2-l1", "consigne": "Affiche True si `a` et `b` sont égaux, sinon False.", "reponses": ["print(a == b)", "print(b == a)"]},
+  {"id": "m2-l1-f3", "lecon": "m2-l1", "consigne": "Affiche True si `a` et `b` sont différents, sinon False.", "reponses": ["print(a != b)", "print(b != a)"]},
+  {"id": "m2-l2-f1", "lecon": "m2-l2", "consigne": "Si `n` est plus grand que 10, affiche le texte Grand.", "reponses": ["if n > 10:\n    print(\"Grand\")", "if 10 < n:\n    print(\"Grand\")"]},
+  {"id": "m2-l2-f2", "lecon": "m2-l2", "consigne": "Si `ville` vaut \"Lyon\", affiche le texte Oui.", "reponses": ["if ville == \"Lyon\":\n    print(\"Oui\")", "if \"Lyon\" == ville:\n    print(\"Oui\")"]},
+  {"id": "m2-l3-f1", "lecon": "m2-l3", "consigne": "Si `n` est positif ou nul, affiche Plus. Sinon, affiche Moins.", "reponses": ["if n >= 0:\n    print(\"Plus\")\nelse:\n    print(\"Moins\")", "if n < 0:\n    print(\"Moins\")\nelse:\n    print(\"Plus\")"]},
+  {"id": "m2-l3-f2", "lecon": "m2-l3", "consigne": "Si `n` dépasse 100, affiche A. Sinon, si `n` dépasse 10, affiche B.", "reponses": ["if n > 100:\n    print(\"A\")\nelif n > 10:\n    print(\"B\")"]},
+  {"id": "m2-l4-f1", "lecon": "m2-l4", "consigne": "Affiche True si `n` est à la fois plus grand que 1 et plus petit que 9.", "reponses": ["print(n > 1 and n < 9)", "print(n < 9 and n > 1)", "print(1 < n < 9)", "print(1 < n and n < 9)"]},
+  {"id": "m2-l4-f2", "lecon": "m2-l4", "consigne": "Affiche True si `n` est plus petit que 1 ou plus grand que 9.", "reponses": ["print(n < 1 or n > 9)", "print(n > 9 or n < 1)"]},
+  {"id": "m2-l4-f3", "lecon": "m2-l4", "consigne": "`ok` vaut True ou False. Affiche son contraire.", "reponses": ["print(not ok)"]},
+  {"id": "m3-l1-f1", "lecon": "m3-l1", "consigne": "Affiche les nombres de 0 à 4 avec une boucle sur `i`.", "reponses": ["for i in range(5):\n    print(i)", "for i in range(0, 5):\n    print(i)"]},
+  {"id": "m3-l1-f2", "lecon": "m3-l1", "consigne": "Affiche les nombres de 1 à 6 avec une boucle sur `i`.", "reponses": ["for i in range(1, 7):\n    print(i)"]},
+  {"id": "m3-l1-f3", "lecon": "m3-l1", "consigne": "Affiche 0, 2, 4, 6, 8 avec une boucle sur `i` et un pas de 2.", "reponses": ["for i in range(0, 10, 2):\n    print(i)", "for i in range(0, 9, 2):\n    print(i)"]},
+  {"id": "m3-l2-f1", "lecon": "m3-l2", "consigne": "Ajoute `x` à la variable `total`.", "reponses": ["total += x", "total = total + x", "total = x + total"]},
+  {"id": "m3-l2-f2", "lecon": "m3-l2", "consigne": "Augmente le compteur `c` de 1.", "reponses": ["c += 1", "c = c + 1", "c = 1 + c"]},
+  {"id": "m3-l3-f1", "lecon": "m3-l3", "consigne": "Tant que `x` est plus petit que 10, ajoute 1 à `x`.", "reponses": ["while x < 10:\n    x += 1", "while x < 10:\n    x = x + 1"]},
+  {"id": "m3-l3-f2", "lecon": "m3-l3", "consigne": "Tant que `eau` est plus grande que 0, enlève 3 à `eau`.", "reponses": ["while eau > 0:\n    eau -= 3", "while eau > 0:\n    eau = eau - 3"]},
+  {"id": "m3-l4-f1", "lecon": "m3-l4", "consigne": "Si `n` est divisible par 3, affiche `n`.", "reponses": ["if n % 3 == 0:\n    print(n)"]},
+  {"id": "m3-l4-f2", "lecon": "m3-l4", "consigne": "Avec une boucle sur `i`, teste chaque nombre de 0 à 9 et affiche seulement les pairs.", "reponses": ["for i in range(10):\n    if i % 2 == 0:\n        print(i)", "for i in range(0, 10):\n    if i % 2 == 0:\n        print(i)"]},
+  {"id": "m3-l4-f3", "lecon": "m3-l4", "consigne": "Écris l'instruction qui arrête une boucle tout de suite.", "reponses": ["break"]},
+  {"id": "m4-l1-f1", "lecon": "m4-l1", "consigne": "Crée une liste `t` qui contient 4, 8 et 6.", "reponses": ["t = [4, 8, 6]"]},
+  {"id": "m4-l1-f2", "lecon": "m4-l1", "consigne": "Affiche le premier élément de la liste `t`.", "reponses": ["print(t[0])"]},
+  {"id": "m4-l1-f3", "lecon": "m4-l1", "consigne": "Affiche le dernier élément de la liste `t`.", "reponses": ["print(t[-1])", "print(t[len(t) - 1])"]},
+  {"id": "m4-l2-f1", "lecon": "m4-l2", "consigne": "Affiche chaque élément de la liste `t` avec une boucle sur `x`.", "reponses": ["for x in t:\n    print(x)"]},
+  {"id": "m4-l2-f2", "lecon": "m4-l2", "consigne": "Affiche le nombre d'éléments de la liste `t`.", "reponses": ["print(len(t))"]},
+  {"id": "m4-l3-f1", "lecon": "m4-l3", "consigne": "Crée une liste vide `r`.", "reponses": ["r = []"]},
+  {"id": "m4-l3-f2", "lecon": "m4-l3", "consigne": "Ajoute 5 à la fin de la liste `t`.", "reponses": ["t.append(5)"]},
+  {"id": "m4-l3-f3", "lecon": "m4-l3", "consigne": "Affiche True si 8 est dans la liste `t`, sinon False.", "reponses": ["print(8 in t)"]},
+  {"id": "m4-l4-f1", "lecon": "m4-l4", "consigne": "Affiche les deux premiers éléments de la liste `t`, avec une tranche.", "reponses": ["print(t[:2])", "print(t[0:2])"]},
+  {"id": "m4-l4-f2", "lecon": "m4-l4", "consigne": "Affiche la moyenne des nombres de la liste `t`.", "reponses": ["print(sum(t) / len(t))"]},
+  {"id": "m4-l4-f3", "lecon": "m4-l4", "consigne": "Affiche une copie triée de la liste `t`, sans modifier `t`.", "reponses": ["print(sorted(t))"]},
+  {"id": "m4-l4-f4", "lecon": "m4-l4", "consigne": "Affiche l'écart entre le plus grand et le plus petit nombre de la liste `t`.", "reponses": ["print(max(t) - min(t))"]}
+ ]
 }
 </script>
 
@@ -4948,7 +5034,7 @@ onmessage = async ({data: m}) => {
 <script>
 "use strict";
 const $ = (s, r = document) => r.querySelector(s);
-const {modules: MODULES, lecons: LECONS, reserve: RESERVE, projets: PROJETS, controles: CONTROLES, defis: DEFIS, memos: MEMOS} = JSON.parse($("#contenu").textContent);
+const {modules: MODULES, lecons: LECONS, reserve: RESERVE, projets: PROJETS, controles: CONTROLES, defis: DEFIS, memos: MEMOS, fiches: FICHES} = JSON.parse($("#contenu").textContent);
 const CLE = "pyterrain", DELAI = 5000, ESSAIS_AVANT_SOLUTION = 3;
 const ETAPES = [["cours", "Cours"], ["qcm", "QCM"], ["reparer", "Réparer"], ["ecrire", "Écrire"], ["bilan", "Bilan"]];
 const BUTS = {cours: "Comprends l'idée, puis essaie.", qcm: "Vérifie que tu as compris, sans écrire de code.", reparer: "Trouve ce qui cloche dans un code presque juste.", ecrire: "Écris le programme toi-même.", bilan: "Explique la notion avec tes mots."};
@@ -5016,7 +5102,7 @@ const lundi = j => { const [a, m, d] = j.split("-").map(Number); return plus(j, 
 
 /* ---------- Progression ---------- */
 const INTERVALLES = [1, 2, 4, 8, 16], SEUIL = 4;
-const vide = () => ({version: 1, mode: null, lecons: {}, libre: {code: "", maj: 0}, exos: {}, cartes: {}, erreurs: [], jours: {}, controles: {}, defis: {}});
+const vide = () => ({version: 1, mode: null, affichage: {}, lecons: {}, libre: {code: "", maj: 0}, exos: {}, cartes: {}, erreurs: [], jours: {}, controles: {}, defis: {}});
 let etat = vide(), stockage = true;
 try { const s = JSON.parse(localStorage.getItem(CLE)); if (s && s.version === 1) etat = {...vide(), ...s}; } catch { stockage = false; }
 function sauver() {
@@ -5053,7 +5139,11 @@ function serie() {
 /* Révision espacée : une bonne réponse éloigne la carte, une mauvaise la ramène au lendemain. */
 function creerCartes() {
   for (const l of LECONS) if (finie(l)) { etat.lecons[l.id].finie ??= "avant"; l.qcm.forEach((_, i) => etat.cartes[`${l.id}/${i}`] ??= {boite: 1, du: plus(auj(), 1), maj: Date.now()}); }
+  for (const f of fichesOuvertes()) etat.cartes["fiche/" + f.id] ??= {boite: 1, du: plus(auj(), 1), maj: Date.now()};
 }
+// Cartes à écrire : seulement sur les leçons terminées.
+const fichesOuvertes = () => FICHES.filter(f => finie(lecon(f.lecon)));
+const fichesEnCartes = () => fichesOuvertes().map(f => ({type: "fiche", f, c: etat.cartes["fiche/" + f.id]}));
 function noterCarte(c, ok) {
   c.boite = ok ? Math.min(5, c.boite + 1) : 1;
   c.du = plus(auj(), INTERVALLES[c.boite - 1]); c.maj = Date.now();
@@ -5062,7 +5152,8 @@ function cartesDues() {
   const t = auj(), tri = (a, b) => a.c.boite - b.c.boite || a.c.du.localeCompare(b.c.du);
   const err = etat.erreurs.filter(e => e.du <= t).map(c => ({type: "erreur", c})).sort(tri).slice(0, 2);
   const q = Object.entries(etat.cartes).filter(([k, c]) => c.du <= t && lecon(k.split("/")[0])).map(([k, c]) => ({type: "qcm", k, c})).sort(tri);
-  return [...q.slice(0, 6 - err.length), ...err];
+  const fi = fichesEnCartes().filter(x => x.c.du <= t).sort(tri).slice(0, 2);
+  return [...q.slice(0, 6 - err.length - fi.length), ...fi, ...err];
 }
 /* Carnet d'erreurs */
 function noterErreur(code, e) {
@@ -5296,6 +5387,31 @@ function double(texte, at, onglet = "texte", nom = "Consigne", action = "Passer 
   return d;
 }
 
+/* ---------- Réglages d'affichage ---------- */
+// Le premier choix de chaque liste est celui par défaut. Ces réglages restent propres à l'appareil : l'import n'y touche pas.
+const REGLAGES = {
+  theme: ["Thème", [["sombre", "Sombre"], ["clair", "Clair"], ["auto", "Comme l'appareil"]]],
+  taille: ["Taille du texte", [["normal", "Normale"], ["petit", "Petite"], ["grand", "Grande"]]],
+  colonnes: ["Colonnes", [["normal", "Équilibrées"], ["cours", "Cours plus large"], ["code", "Code plus large"]]]
+};
+const reglage = k => REGLAGES[k][1].some(([v]) => v === etat.affichage?.[k]) ? etat.affichage[k] : REGLAGES[k][1][0][0];
+const appareilClair = matchMedia("(prefers-color-scheme:light)");
+function appliquerAffichage() {
+  const d = document.documentElement.dataset, t = reglage("theme");
+  d.theme = t === "auto" ? (appareilClair.matches ? "clair" : "sombre") : t;
+  d.taille = reglage("taille"); d.colonnes = reglage("colonnes");
+  $("meta[name=theme-color]").content = d.theme === "clair" ? "#f1f4f7" : "#131c26";
+}
+appareilClair.addEventListener("change", appliquerAffichage);
+function choixReglage(k) {
+  const [nom, choix] = REGLAGES[k];
+  const bs = choix.map(([v, t]) => el("button", {"aria-pressed": reglage(k) === v, onclick: () => {
+    etat.affichage = {...etat.affichage, [k]: v}; sauver(); appliquerAffichage();
+    bs.forEach((b, i) => b.setAttribute("aria-pressed", choix[i][0] === v));
+  }}, t));
+  return el("div", {class: "reglage", role: "group", "aria-label": nom}, el("span", {}, nom), el("div", {}, bs));
+}
+
 /* ---------- Écrans ---------- */
 const app = $("#app");
 const aller = h => { if (location.hash === h) afficher(); else location.hash = h; };
@@ -5349,16 +5465,20 @@ function ecranAccueil() {
             rang("motif5", "#b9ada0", controleReussi(m.n) ? 100 : 0, "Contrôle sans aide", c?.dernier != null ? `Meilleur score : ${c.meilleur} sur 5` : `15 min, ${SEUIL} sur 5 pour valider`, () => aller(`#/controle/${m.n}`))));
       }),
       el("p", {class: "doux"}, "On avance de haut en bas, comme un forage : chaque étape terminée remplit sa couche.")),
+    LECONS.some(finie) && el("section", {}, el("h2", {style: "margin-bottom:10px"}, "S'entraîner"), el("div", {class: "aides"},
+      outil("Express", "5 questions mélangées, 3 min", () => aller("#/express")),
+      outil("Cartes à écrire", fichesDues().length ? `${fichesDues().length} à revoir aujourd'hui` : "À jour, entraînement libre", () => aller("#/cartes")),
+      outil("Remettre en ordre", "Un programme mélangé, 5 min", () => aller("#/ordre")))),
     el("section", {}, el("h2", {style: "margin-bottom:10px"}, "Besoin d'aide ?"), el("div", {class: "aides"},
       outil("Mémo", "Retrouver une écriture ou un mot", () => ouvrirMemo(courant || MODULES.length)),
       outil("Méthode", "Que faire quand tu bloques", () => aller("#/methode")),
       outil("Carnet d'erreurs", etat.erreurs.length ? `${etat.erreurs.length} erreur${etat.erreurs.length > 1 ? "s" : ""} expliquée${etat.erreurs.length > 1 ? "s" : ""}` : "Tes erreurs, expliquées", () => aller("#/carnet")),
       outil("Essai libre", "Un éditeur vide pour tester", () => aller("#/libre")))),
-    el("details", {class: "reglages"}, el("summary", {}, "Réglages et sauvegarde"), el("div", {class: "outils"},
+    el("details", {class: "reglages"}, el("summary", {}, "Réglages et sauvegarde"), choixReglage("theme"), choixReglage("taille"), etat.mode === "pc" && choixReglage("colonnes"), el("div", {class: "outils"},
       el("button", {class: "lien", onclick: () => { etat.mode = etat.mode === "pc" ? "tel" : "pc"; sauver(); afficher(); avis(etat.mode === "pc" ? "Affichage ordinateur" : "Affichage téléphone"); }}, etat.mode === "pc" ? "Passer à l'affichage téléphone" : "Passer à l'affichage ordinateur"),
       el("button", {class: "lien", onclick: () => telecharger("PyTerrain_progression.json", JSON.stringify(etat, null, 1), "application/json")}, "Exporter ma progression"),
       el("button", {class: "lien", onclick: () => importer.click()}, "Importer une progression"), importer,
-      el("button", {class: "lien", onclick: async () => { if (await confirmer("Effacer toute ta progression sur cet appareil ? Exporte-la d'abord si tu veux la garder.")) { etat = {...vide(), mode: etat.mode}; sauver(); afficher(); } }}, "Tout effacer"))),
+      el("button", {class: "lien", onclick: async () => { if (await confirmer("Effacer toute ta progression sur cet appareil ? Exporte-la d'abord si tu veux la garder.")) { etat = {...vide(), mode: etat.mode, affichage: etat.affichage}; sauver(); afficher(); } }}, "Tout effacer"))),
     !stockage && el("p", {class: "retour non"}, "Ce navigateur ne garde pas ta progression. Exporte-la avant de fermer."))));
 }
 const haut = (titre, memo) => el("header", {class: "haut"}, el("button", {class: "lien", onclick: () => aller("#/")}, "Accueil"), el("h1", {}, titre), memo && el("button", {class: "lien", onclick: () => ouvrirMemo(memo)}, "Mémo"));
@@ -5489,7 +5609,7 @@ function ecranRenfort(x) {
 function ecranProjet(n) {
   const p = PROJETS[n];
   ecranExo("Mini-projet", n, {titre: p.titre, intro: "Une étape à la fois. Exécute après chaque ligne importante.", x: p, m: suiviExo("projet-" + n), surReussite: () => noterJour("nouv"),
-    bravo: "Garde ce programme : il prépare celui de mars.",
+    bravo: "Garde ce programme : il prépare ton script final.",
     suite: () => el("div", {class: "outils"}, el("button", {class: "btn", onclick: () => telecharger(`projet_${n}.py`, etat.exos["projet-" + n].code, "text/x-python")}, "Enregistrer en .py"), bAccueil("Continuer", "btn fort"))});
 }
 function ecranDefi(n) {
@@ -5501,39 +5621,140 @@ function ecranDefi(n) {
 /* Révision */
 let file = null;
 const melanger = t => { for (let i = t.length - 1; i > 0; i--) { const k = Math.floor(Math.random() * (i + 1)); [t[i], t[k]] = [t[k], t[i]]; } return t; };
-function ecranRevision() {
-  if (!file) file = {cartes: cartesDues(), i: 0, juste: 0};
-  const {cartes, i} = file;
-  if (i >= cartes.length) {
-    const n = cartes.length, r = renforts()[0], juste = file.juste; file = null;
-    if (n) noterJour("rev");
-    return page("Révision", el("h2", {}, n ? `${juste} sur ${n}` : "Rien à réviser aujourd'hui"),
-      el("p", {}, !n ? "Les questions reviennent au bon moment, un peu avant que tu les oublies." : juste === n ? "Tout est retenu : ces questions reviendront plus tard." : "Les questions ratées reviennent demain, les autres plus tard."),
+// Trois séries, un seul écran : la révision du jour, l'express et les cartes à écrire.
+const toutesQcm = () => LECONS.filter(finie).flatMap(l => l.qcm.map((_, i) => ({type: "qcm", k: `${l.id}/${i}`, c: etat.cartes[`${l.id}/${i}`]})));
+const fichesDues = () => fichesEnCartes().filter(x => x.c.du <= auj()).sort((a, b) => a.c.du.localeCompare(b.c.du));
+const SERIES = {
+  revision: {titre: "Révision", tirer: () => cartesDues()},
+  express: {titre: "Express", tirer: () => melanger(toutesQcm()).slice(0, 5)},
+  cartes: {titre: "Cartes à écrire", tirer: () => { const d = fichesDues(); return d.length ? d.slice(0, 8) : melanger(fichesEnCartes()).slice(0, 5); }}
+};
+// S'entraîner en avance ne repousse pas une carte. Se tromper la ramène toujours au lendemain.
+function noterReponse(c, ok) {
+  if (!ok || c.du <= auj()) noterCarte(c, ok);
+  if (ok) file.juste++;
+  file.i++; sauver();
+}
+// Deux codes sont jugés identiques si seuls changent les espaces, le type de guillemets ou les commentaires.
+function normaliser(code) {
+  return code.replace(/[“”]/g, '"').replace(/[‘’]/g, "'").replace(/\t/g, "    ").split("\n").map(l => {
+    let r = "";
+    for (const m of l.trim().matchAll(/("(?:[^"\\]|\\.)*"|'(?:[^'\\]|\\.)*')|(#.*)|([^"'#]+|["'])/g)) {
+      if (m[1]) r += '"' + m[1].slice(1, -1) + '"';
+      else if (m[3]) r += m[3].replace(/\s+/g, " ").replace(/ ?([^\w ]) ?/g, "$1");
+    }
+    return r.trim() && " ".repeat(l.search(/\S/)) + r.trim();
+  }).filter(Boolean).join("\n");
+}
+const memeCode = (a, b) => normaliser(a) === normaliser(b);
+function ecranSerie(mode) {
+  const {titre, tirer} = SERIES[mode];
+  if (!file) file = {mode, cartes: tirer(), i: 0, juste: 0};
+  const {cartes, i} = file, n = cartes.length;
+  if (i >= n) {
+    const r = renforts()[0], juste = file.juste, revision = mode === "revision"; file = null;
+    if (n) noterJour(revision ? "rev" : "actif");
+    return page(titre, el("h2", {}, n ? `${juste} sur ${n}` : revision ? "Rien à réviser aujourd'hui" : "Termine d'abord une leçon"),
+      el("p", {}, !n ? (revision ? "Les questions reviennent au bon moment, un peu avant que tu les oublies." : "L'entraînement porte seulement sur les leçons que tu as terminées.") : juste === n ? "Tout est retenu." : "Ce que tu as raté revient demain."),
       r && el("div", {class: "indice"}, el("p", {style: "margin-bottom:8px"}, `« ${lecon(r.lecon).titre} » t'a résisté. Un exercice de renfort, environ 3 min.`), el("button", {class: "btn", onclick: () => aller(`#/renfort/${r.id}`)}, r.titre)),
-      el("div", {}, bAccueil("Continuer", "btn fort")));
+      el("div", {class: "outils"}, bAccueil("Continuer", "btn fort"), n > 0 && !revision && el("button", {class: "btn", onclick: () => ecranSerie(mode)}, "Encore une série")));
   }
-  const k = cartes[i]; let question, code, options, source;
-  if (k.type === "qcm") {
-    const [id, j] = k.k.split("/"), l = lecon(id), q = l.qcm[j];
+  const x = cartes[i], suite = el("div", {"aria-live": "polite"});
+  const suivant = () => el("button", {class: "btn fort", onclick: () => ecranSerie(mode)}, file.i < n ? "Suivante" : "Voir le résultat");
+  if (x.type === "fiche") {
+    const ed = editeur("", () => {}, () => comparerCode());
+    const boutons = el("div", {class: "outils"}, el("button", {class: "btn fort", onclick: () => comparerCode()}, "Comparer"), el("button", {class: "lien", onclick: () => finir(false, "Voici le code")}, "Je ne sais pas"));
+    const modele = () => [el("p", {}, "Une réponse possible :"), extrait(x.f.reponses[0])];
+    const figer = () => { ed.t.readOnly = true; boutons.remove(); };
+    function finir(ok, tete) {
+      noterReponse(x.c, ok); figer();
+      suite.replaceChildren(el("div", {class: "retour " + (ok ? "ok" : "non"), style: "margin-bottom:12px"}, el("p", {class: "tete"}, tete), !ok && modele()), suivant());
+      suite.lastChild.focus({preventScroll: false});
+    }
+    function comparerCode() {
+      if (ed.t.readOnly) return;
+      if (!ed.t.value.trim()) return ed.t.focus();
+      if (x.f.reponses.some(r => memeCode(r, ed.t.value))) return finir(true, "Exact");
+      // Plusieurs codes peuvent être justes : en cas d'écart, c'est à toi de juger.
+      figer();
+      const juger = ok => { noterReponse(x.c, ok); ecranSerie(mode); };
+      suite.replaceChildren(el("div", {class: "retour non"}, el("p", {class: "tete"}, "Ton code est différent"), modele(), el("p", {}, "Compare lettre par lettre. Ton code ferait-il exactement la même chose ?"),
+        el("div", {class: "outils"}, el("button", {class: "btn", onclick: () => juger(false)}, "Non, à revoir"), el("button", {class: "btn", onclick: () => juger(true)}, "Oui, même résultat"))));
+      suite.scrollIntoView({block: "nearest"});
+    }
+    page(titre, el("p", {class: "doux"}, `Carte ${i + 1} sur ${n} · ${lecon(x.f.lecon).titre}`), el("section", {class: "q", style: "border:0"}, el("h3", {}, fmt(x.f.consigne)), el("div", {class: "carte-code"}, ed.boite), boutons, suite));
+    return ed.t.focus();
+  }
+  let question, code, options, source;
+  if (x.type === "qcm") {
+    const [id, j] = x.k.split("/"), l = lecon(id), q = l.qcm[j];
     question = q.question; code = q.code; source = l.titre; options = q.options.map((o, a) => ({...o, ok: a === q.bonne}));
   } else {
     // Les mauvaises réponses sont choisies pour être forcément fausses sur ce code.
-    const e = k.c, faux = [[/\//, "Python divise par zéro."], [/\[/, "Python cherche une position qui n'existe pas dans une liste."], [/(int|float)\(/, "Python essaie de convertir en nombre un texte qui n'en est pas un."], [/while|for/, "La boucle ne s'arrête jamais."]].filter(([r]) => !r.test(e.code)).slice(0, 2);
+    const e = x.c, faux = [[/\//, "Python divise par zéro."], [/\[/, "Python cherche une position qui n'existe pas dans une liste."], [/(int|float)\(/, "Python essaie de convertir en nombre un texte qui n'en est pas un."], [/while|for/, "La boucle ne s'arrête jamais."]].filter(([r]) => !r.test(e.code)).slice(0, 2);
     question = `Une de tes erreurs. Pourquoi Python s'arrête-t-il à la ligne ${e.ligne} ?`; code = e.code; source = "Carnet d'erreurs";
     options = [{texte: e.aide, retour: `Oui. Message d'origine : ${e.brut}`, ok: true}, ...faux.map(([, t]) => ({texte: t, retour: "Non : rien dans ce code ne provoque cela."}))];
   }
   melanger(options);
-  const suite = el("div", {"aria-live": "polite"});
   const bs = options.map(o => el("button", {class: "opt", onclick: e => {
     bs.forEach((b, a) => { b.disabled = true; if (options[a].ok) b.classList.add("ok"); });
     if (!o.ok) e.currentTarget.classList.add("non");
-    noterCarte(k.c, !!o.ok); if (o.ok) file.juste++; file.i++; sauver();
+    noterReponse(x.c, !!o.ok);
     const bonne = options.find(a => a.ok);
-    suite.replaceChildren(el("div", {class: "retour " + (o.ok ? "ok" : "non"), style: "margin-bottom:12px"}, el("p", {class: "tete"}, o.ok ? "Bonne réponse" : "Pas cette fois"), el("p", {}, fmt(sansOui(o.retour))), !o.ok && k.type === "qcm" && el("p", {}, el("strong", {}, "La bonne réponse : "), fmt(sansOui(bonne.retour)))),
-      el("button", {class: "btn fort", onclick: ecranRevision}, file.i < cartes.length ? "Suivante" : "Voir le résultat"));
+    suite.replaceChildren(el("div", {class: "retour " + (o.ok ? "ok" : "non"), style: "margin-bottom:12px"}, el("p", {class: "tete"}, o.ok ? "Bonne réponse" : "Pas cette fois"), el("p", {}, fmt(sansOui(o.retour))), !o.ok && x.type === "qcm" && el("p", {}, el("strong", {}, "La bonne réponse : "), fmt(sansOui(bonne.retour)))), suivant());
     suite.lastChild.focus({preventScroll: false});
   }}, fmt(o.texte)));
-  page("Révision", el("p", {class: "doux"}, `Question ${i + 1} sur ${cartes.length} · ${source}`), el("section", {class: "q", style: "border:0"}, el("h3", {}, fmt(question)), code && extrait(code), bs, suite));
+  page(titre, el("p", {class: "doux"}, `Question ${i + 1} sur ${n} · ${source}`), el("section", {class: "q", style: "border:0"}, el("h3", {}, fmt(question)), code && extrait(code), bs, suite));
+}
+
+/* Remise en ordre : le programme est exécuté, donc tout ordre qui marche est accepté. */
+const lignesUtiles = code => code.split("\n").filter(l => l.trim() && !l.trim().startsWith("#"));
+const programmes = () => LECONS.filter(finie).flatMap(l => [[l.id + "-reparer", l.reparer], [l.id + "-ecrire", l.ecrire], ...reserveDe(l.id).map(x => [x.id, x])].map(([id, x]) => ({id, x, l})))
+  .filter(p => { const n = lignesUtiles(p.x.solution).length; return n >= 3 && n <= 10; });
+function ecranOrdre() {
+  // D'abord les programmes jamais réussis, puis les plus anciens.
+  const vu = p => etat.exos["ordre-" + p.id] || {}, choix = melanger(programmes()).sort((a, b) => !!vu(a).reussi - !!vu(b).reussi || (vu(a).maj || 0) - (vu(b).maj || 0));
+  if (!choix.length) return page("Remettre en ordre", el("h2", {}, "Termine d'abord une leçon"), el("p", {}, "L'entraînement porte seulement sur les leçons que tu as terminées."), el("div", {}, bAccueil()));
+  const {id, x, l} = choix[0], vraies = lignesUtiles(x.solution).map(t => t.trim());
+  let sel = -1, rates = 0, fini = false;
+  const dispo = vraies.slice(), prog = [];
+  for (let k = 0; k < 20 && dispo.join("\n") === vraies.join("\n"); k++) melanger(dispo);
+  const zProg = el("div", {class: "ordre", role: "group", "aria-label": "Ton programme"}), zDispo = el("div", {class: "ordre", role: "group", "aria-label": "Lignes à placer"});
+  const res = el("div", {"aria-live": "polite"}), titreDispo = el("h3", {}, "Lignes à placer");
+  const action = (nom, f) => el("button", {class: "btn", onclick: () => { f(prog[sel]); dessiner(); }}, nom);
+  const deplacer = d => { const [p] = prog.splice(sel, 1); sel = Math.max(0, Math.min(prog.length, sel + d)); prog.splice(sel, 0, p); };
+  const outils = el("div", {class: "outils ordre-outils"}, action("Monter", () => deplacer(-1)), action("Descendre", () => deplacer(1)),
+    action("Décaler à gauche", p => { p.d = Math.max(0, p.d - 1); }), action("Décaler à droite", p => { p.d = Math.min(4, p.d + 1); }), action("Retirer", p => { dispo.push(p.t); prog.splice(sel, 1); sel = Math.min(sel, prog.length - 1); }));
+  const bVer = el("button", {class: "btn fort", onclick: verifier});
+  function majBouton() {
+    bVer.disabled = fini || (py.etat !== "echec" && (py.etat !== "pret" || dispo.length > 0));
+    bVer.textContent = py.etat === "echec" ? "Relancer Python" : dispo.length ? `Encore ${dispo.length} ligne${dispo.length > 1 ? "s" : ""} à placer` : py.etat === "charge" ? "Python se charge" : "Vérifier";
+  }
+  function dessiner() {
+    zProg.replaceChildren(...(prog.length ? prog.map((p, i) => el("button", {"aria-pressed": !fini && i === sel, disabled: fini, onclick: () => { sel = i; dessiner(); }}, el("code", {}, "    ".repeat(p.d), colorer(p.t)))) : [el("p", {class: "doux"}, "Touche une ligne ci-dessous pour la placer ici.")]));
+    zDispo.replaceChildren(...dispo.map((t, i) => el("button", {onclick: () => {
+      const p = prog[sel], d = p ? p.d + (/:$/.test(p.t) ? 1 : 0) : 0; // la ligne arrive sous celle qui est choisie
+      prog.splice(++sel, 0, {t, d}); dispo.splice(i, 1); dessiner();
+    }}, el("code", {}, colorer(t)))));
+    zDispo.hidden = titreDispo.hidden = !dispo.length; outils.hidden = fini || sel < 0; majBouton();
+  }
+  async function verifier() {
+    if (py.etat === "echec") return py.demarrer();
+    if (py.etat !== "pret" || dispo.length) return;
+    const r = await py.lancer(prog.map(p => "    ".repeat(p.d) + p.t).join("\n"), x.controles, () => {});
+    if (r.controle?.reussi) {
+      fini = true; const m = suiviExo("ordre-" + id); m.reussi = true; m.maj = Date.now(); noterJour("actif"); dessiner();
+      return res.replaceChildren(el("div", {class: "retour ok"}, el("p", {class: "tete"}, "Dans le bon ordre"), el("p", {}, "Explique à voix haute pourquoi chaque ligne est à sa place."), el("div", {class: "outils"}, el("button", {class: "btn fort", onclick: ecranOrdre}, "Un autre programme"), bAccueil())));
+    }
+    rates++;
+    res.replaceChildren(el("div", {class: "retour non"}, el("p", {class: "tete"}, "Pas encore"),
+      el("p", {}, r.interrompu ? "Le programme ne s'arrête pas : une ligne de la boucle est mal placée ou mal décalée." : r.erreur ? [r.erreur.ligne && `Ligne ${r.erreur.ligne} : `, fmt(r.erreur.aide)] : "Le programme s'exécute, mais le résultat n'est pas bon dans tous les cas. Vérifie l'ordre et les décalages."),
+      rates >= 3 && el("details", {}, el("summary", {}, "Voir un ordre qui marche"), extrait(lignesUtiles(x.solution).join("\n")))),
+      ...(r.erreur || r.interrompu ? [] : [comparer("Attendu", x.attendu.join("\n"), "Ton programme affiche", r.sortie)]));
+    res.scrollIntoView({block: "nearest"});
+  }
+  page("Remettre en ordre", el("p", {class: "doux"}, l.titre), el("p", {}, fmt(x.consigne)), sortie(x.attendu), el("h3", {}, "Ton programme"), zProg, outils, titreDispo, zDispo, el("div", {}, bVer), res);
+  py.suivre = majBouton; dessiner();
 }
 
 /* Contrôle : 3 lectures de code et 2 programmes, tirés selon la tentative. */
@@ -5608,7 +5829,7 @@ function ecranLibre() {
 }
 function afficher() {
   if (py.enCours) py.arreter("stop");
-  if (!location.hash.startsWith("#/revision")) file = null;
+  if (file && location.hash !== "#/" + file.mode) file = null;
   $("#memo").close();
   py.suivre = () => {};
   document.documentElement.dataset.mode = etat.mode || "";
@@ -5616,7 +5837,8 @@ function afficher() {
   const [, a, b] = location.hash.split("/"), l = LECONS.find(x => x.id === a);
   if (a === "libre") ecranLibre();
   else if (l) ecranLecon(l, ETAPES.some(e => e[0] === b) ? b : "cours");
-  else if (a === "revision") ecranRevision();
+  else if (Object.hasOwn(SERIES, a || "")) ecranSerie(a);
+  else if (a === "ordre") ecranOrdre();
   else if (a === "carnet") ecranCarnet();
   else if (a === "methode") ecranMethode();
   else if (a === "renfort" && RESERVE.some(x => x.id === b)) ecranRenfort(RESERVE.find(x => x.id === b));
@@ -5642,8 +5864,33 @@ addEventListener("hashchange", afficher);
 // Après minuit, la séance du jour se met à jour au retour sur la page.
 let jourAffiche = auj();
 document.addEventListener("visibilitychange", () => { if (!document.hidden && auj() !== jourAffiche) { jourAffiche = auj(); if (!location.hash.slice(2)) afficher(); } });
+
+/* Nouvelle version : version.json est écrit par construire.py et publié avec la page. */
+const VERSION = $("meta[name=version]").content;
+const plusRecente = (a, b) => { const [x, y] = a.split(".").map(Number), [z, t] = b.split(".").map(Number); return x > z || (x === z && y > t); };
+let majVue = 0, majRefusee = "";
+async function chercherMaj() {
+  if (!location.protocol.startsWith("http") || document.hidden || Date.now() - majVue < 60000) return;
+  majVue = Date.now();
+  try {
+    const {version} = await (await fetch("version.json?t=" + majVue, {cache: "no-store"})).json();
+    if (/^\d+\.\d+$/.test(version) && plusRecente(version, VERSION) && version !== majRefusee) proposerMaj(version);
+  } catch { /* hors ligne : on réessaiera */ }
+}
+function proposerMaj(version) {
+  const b = el("button", {class: "btn fort", onclick: async () => {
+    b.disabled = true; sauver();
+    try { await fetch(location.pathname, {cache: "reload"}); } catch { /* on recharge quand même */ }
+    location.reload();
+  }}, "Recharger");
+  $("#maj").replaceChildren(el("span", {}, `La version ${version} est en ligne. Ta progression est gardée.`), el("div", {class: "outils"}, b, el("button", {class: "lien", onclick: () => { majRefusee = version; $("#maj").hidden = true; }}, "Plus tard")));
+  $("#maj").hidden = false;
+}
+document.addEventListener("visibilitychange", chercherMaj);
+setInterval(chercherMaj, 600000);
+
 creerCartes(); if (etat.mode) sauver();
-hauteur(); afficher(); py.demarrer();
+appliquerAffichage(); hauteur(); afficher(); py.demarrer(); chercherMaj();
 </script>
 </body>
 </html>

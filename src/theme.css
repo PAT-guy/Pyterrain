@@ -1,19 +1,20 @@
 /* Thème « éditeur » : les couleurs du code deviennent celles de l'appli. */
 :root{
+  --t:1;
   --fond:#131c26; --carte:#1b2632; --encre:#e8edf2; --doux:#a3b2c0; --trait:#31404f;
   --action:#ffc861; --sur-action:#241a05; --teinte:#263543;
   --juste:#8fdc97; --juste-fond:#1b3a2c; --faux:#ff9d85; --faux-fond:#46262a;
   --code-fond:#0d141c; --code:#e8edf2; --code-doux:#8496a6; --code-faux:#ff9d85;
-  --une:#0d141c; --surligne:#5e4712; --bleu:#86cdf2; --violet:#cfa8f5; color-scheme:dark;
+  --une:#0d141c; --surligne:#5e4712; --onglets:#0d141c; --bleu:#86cdf2; --violet:#cfa8f5; color-scheme:dark;
 }
 .jt{color:#ffd58a}.jm{color:#cfa8f5}.jf{color:#86cdf2}.jn{color:#ffab8f}
 .lien,.reglages summary{color:var(--bleu)}
 /* Accueil : la séance du jour est un fichier ouvert dans l'éditeur. */
-.accueil h1{font:700 26px/1.2 var(--mono)}
+.accueil h1{font:700 calc(26px*var(--t))/1.2 var(--mono)}
 .accueil h1::after{content:"_";color:var(--action)}
 .une{position:relative;padding:22px 24px 26px 66px;border:1px solid var(--trait);border-radius:10px;overflow:hidden}
-.une::before{content:"1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9";white-space:pre;position:absolute;inset:0 auto 0 0;width:46px;padding:22px 12px 0 0;text-align:right;font:15px/1.75 var(--mono);color:var(--code-doux);background:#ffffff08;border-right:1px solid var(--trait);overflow:hidden}
-.une>p:first-child{font-family:var(--mono);font-size:15px;color:var(--juste)}
+.une::before{content:"1\A 2\A 3\A 4\A 5\A 6\A 7\A 8\A 9";white-space:pre;position:absolute;inset:0 auto 0 0;width:46px;padding:22px 12px 0 0;text-align:right;font:calc(15px*var(--t))/1.75 var(--mono);color:var(--code-doux);background:#ffffff08;border-right:1px solid var(--trait);overflow:hidden}
+.une>p:first-child{font-family:var(--mono);font-size:calc(15px*var(--t));color:var(--juste)}
 .une>p:first-child::before{content:"# "}
 .une h2{color:#fff}
 .une .btn{background:var(--action);border-color:var(--action);color:var(--sur-action)}
@@ -30,13 +31,13 @@
 .log button.ici{box-shadow:inset 0 0 0 2px var(--action);background:var(--teinte)}
 .log button.ici:first-child{border-radius:9px 9px 0 0}
 /* Étapes : de vrais onglets d'éditeur. */
-.etapes{padding:0;gap:0;background:var(--code-fond)}
+.etapes{padding:0;gap:0;background:var(--onglets)}
 [data-mode=tel] .etapes{padding:0;gap:0}
 .etapes button{border:0;border-top:3px solid transparent;border-right:1px solid var(--trait);color:var(--doux)}
 .etapes button.fait{border-color:transparent;border-right-color:var(--trait);color:var(--juste)}
 [data-mode=tel] .etapes button.fait{border-top-color:var(--juste)}
 .etapes button[aria-current],[data-mode=tel] .etapes button.fait[aria-current]{border-top-color:var(--action);background:var(--fond);color:var(--action)}
-.haut h1{font-family:var(--mono);font-size:16px}
+.haut h1{font-family:var(--mono);font-size:calc(16px*var(--t))}
 .essentiel{border-left:4px solid var(--action);padding-left:14px}
 .point h3{color:var(--bleu)}
 .essai h3{color:var(--juste)}
@@ -49,3 +50,41 @@ dialog{border:1px solid var(--trait)}
 /* Logo devant le nom, sur l'accueil. */
 .accueil h1{display:flex;align-items:center}
 .accueil h1::before{content:"";width:40px;height:40px;margin-right:12px;background:url("{{LOGO}}") center/contain no-repeat}
+
+/* ---------- Réglages d'affichage ---------- */
+[data-taille=petit]{--t:.9}
+[data-taille=grand]{--t:1.2}
+/* Sous 16 px, l'iPhone zoome tout seul quand on touche une zone de saisie. */
+[data-taille=petit][data-mode=tel] :is(.ed,textarea){--t:1}
+[data-mode=pc][data-colonnes=cours] .double{grid-template-columns:7fr 6fr}
+[data-mode=pc][data-colonnes=code] .double{grid-template-columns:minmax(300px,4fr) 9fr}
+/* Thème clair : le code et la séance du jour gardent leur fond sombre. */
+[data-theme=clair]{
+  --fond:#f1f4f7; --carte:#fff; --encre:#17212c; --doux:#4d5c6a; --trait:#c6d0da;
+  --action:#0b5d78; --sur-action:#fff; --teinte:#dfe9f0;
+  --juste:#1d6b3a; --juste-fond:#e0f1e5; --faux:#a02a1c; --faux-fond:#fae6e2;
+  --surligne:#ffe9a8; --bleu:#0b5d78; --onglets:#dfe6ed; color-scheme:light;
+}
+[data-theme=clair] .une{--juste:#8fdc97;--bleu:#86cdf2;--action:#ffc861;--sur-action:#241a05;--trait:#31404f}
+[data-theme=clair] .module:nth-of-type(1){--m:#7a3fb0}[data-theme=clair] .module:nth-of-type(2){--m:#0b6390}[data-theme=clair] .module:nth-of-type(3){--m:#1d6b3a}[data-theme=clair] .module:nth-of-type(4){--m:#a8401f}
+.reglage{display:flex;flex-wrap:wrap;align-items:center;gap:6px 14px;margin:8px 0}
+.reglage>span{flex:0 0 9em}
+.reglage>div{display:flex;flex-wrap:wrap;gap:6px}
+.reglage button{min-height:44px;padding:0 14px;border:1px solid var(--trait);border-radius:8px;background:var(--carte)}
+.reglage button[aria-pressed=true]{border-color:var(--action);background:var(--action);color:var(--sur-action);font-weight:600}
+.reglages .outils{border-top:1px solid var(--trait);margin-top:14px;padding-top:8px}
+
+/* ---------- S'entraîner ---------- */
+.carte-code{height:140px;display:flex;border-radius:8px;overflow:hidden;background:var(--code-fond);color:var(--code)}
+.ordre{display:grid;gap:6px;width:100%}
+.ordre button{min-height:46px;text-align:left;padding:8px 14px;border:1px solid var(--trait);border-radius:8px;background:var(--code-fond);color:var(--code);overflow-x:auto}
+.ordre button[aria-pressed=true]{outline:3px solid var(--action);outline-offset:-1px}
+.ordre button:disabled{opacity:1}
+.ordre code{background:none;padding:0;white-space:pre;overflow-wrap:normal;font-size:calc(16px*var(--t))}
+.ordre-outils .btn{padding:0 12px;font-size:calc(15px*var(--t))}
+
+/* Bandeau de nouvelle version : dans la page, pour ne jamais cacher un bouton. */
+body{display:flex;flex-direction:column}
+#app{flex:1;min-height:0;height:auto}
+#maj{flex:none;display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:4px 18px;padding:6px 14px;background:var(--teinte);border-bottom:2px solid var(--action)}
+[data-clavier] #maj{display:none}
