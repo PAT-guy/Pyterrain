@@ -23,6 +23,7 @@ les sources ont été reconstituées à partir de la V0.4.
 - `src/page.html` : squelette, avec des marqueurs comme `{{STYLE}}`.
 - `src/style.css` : mise en page. `src/theme.css` : thème « éditeur de code », chargé après, avec les réglages d'affichage (thème clair, taille, colonnes).
   Toute taille de texte en pixels s'écrit `calc(16px*var(--t))`, sinon le réglage de taille ne l'atteint pas.
+  Sur ordinateur, deux zones défilent au plus : le cours, et l'atelier entier (code, boutons, résultat). Ne pas remettre de défilement dans `.ed` ou `.res`.
 - `src/contenu.json` : 20 leçons, exercices, projets, contrôles, défis, mémos, 56 cartes à écrire (`fiches`).
 - `src/moteur.py` : exécute le code de l'élève, le contrôle et explique les erreurs.
 - `src/worker.js` : charge Pyodide 0.29.4 depuis jsDelivr, à part de la page. `pandas` et `matplotlib` ne sont chargés que si le code les utilise, avant le chronomètre de 5 secondes.
@@ -44,7 +45,7 @@ Pas de score ni de nouveaux modes pour l'instant.
     npm install --no-save playwright pyodide@0.29.4
     node tests/test_navigateur.js
 
-Le second (environ une minute, ou une partie seule avec `parcours`, `affichage` ou `entrainement`, `donnees`, `maj` en argument) utilise le vrai Pyodide, mais servi en local et non par jsDelivr.
+Le second (environ une minute, ou une partie seule avec `parcours`, `affichage` ou `entrainement`, `donnees`, `ergonomie`, `maj` en argument) utilise le vrai Pyodide, mais servi en local et non par jsDelivr.
 Les parties `parcours`, `entrainement` et `donnees` ont besoin des fichiers `.whl` de `pandas`, `matplotlib` et leurs dépendances dans le dossier de Pyodide : les prendre dans `pyodide-0.29.4.tar.bz2`, publié sur le GitHub de Pyodide (400 Mo).
 Si Playwright est déjà installé, n'installer que Pyodide, ou indiquer son dossier avec `PYODIDE=`.
 

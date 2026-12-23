@@ -95,3 +95,14 @@ body{display:flex;flex-direction:column}
 .sortie .lien{font-size:calc(15px*var(--t));padding:0}
 .ordi{display:grid;gap:10px;justify-items:start}
 .ordi .sortie{background:var(--carte)}
+
+/* ---------- Une seule zone à droite (ordinateur) : code, boutons et résultat défilent ensemble ---------- */
+[data-mode=pc] .atelier{overflow:auto;scroll-padding-block:70px}
+[data-mode=pc] .atelier .ed{flex:none;min-height:calc(190px*var(--t))}
+[data-mode=pc] .atelier .ed textarea{position:absolute;inset:0;overflow-y:hidden}
+[data-mode=pc] .atelier .cmd{position:sticky;top:0;bottom:0;z-index:2;flex:none}
+[data-mode=pc] .atelier .res{flex:1 0 auto;height:auto;overflow:visible}
+[data-mode=pc] .atelier .graphe{width:auto;max-width:100%;max-height:var(--graphe,300px)}
+[data-mode=tel]:not([data-clavier]) .res:has(.graphe){height:58%}
+/* Un texte justifié qui contient du code laisse de grands blancs. */
+:is(.texte>p,.point p,.essai p,.retenir p):has(code){text-align:left!important}
