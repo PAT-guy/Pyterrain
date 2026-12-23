@@ -91,9 +91,50 @@ async function parcours(b, m, options) {
   panne = true; await va("libre"); await p.reload(); await p.locator(".panne").waitFor(); panne = false; await clic("Relancer Python"); await pret(); dire(m, "panne réseau puis relance", true);
   await c.close();
 }
+
+// Réglages d'affichage : de vrais clics, puis chaque écran dans les deux thèmes et les trois tailles.
+async function affichage(b, m, options) {
+  const c = await b.newContext({...options, colorScheme: "light"}); await c.route("https://cdn.jsdelivr.net/**", r => r.abort());
+  await c.route(SITE + "**", r => r.fulfill({body: fs.readFileSync(path.join(R, "index.html")), contentType: "text/html; charset=utf-8"}));
+  const p = await c.newPage(); p.setDefaultTimeout(10000); p.on("pageerror", e => dire(m, "erreur JavaScript : " + e.message, false));
+  const clic = n => p.getByRole("button", {name: n, exact: true}).click(), donnees = k => p.evaluate(k => document.documentElement.dataset[k], k);
+  await p.goto(SITE);
+  // Une sauvegarde d'avant les réglages doit rester lisible.
+  await p.evaluate(m => { const v = {...vide(), mode: m}; delete v.affichage; v.lecons = {"m1-l1": {cours: true, qcm: {0: {juste: true, essais: 1}}, ex: {}, bilan: "x", derniere: "qcm"}}; v.erreurs = [{type: "NameError", texte: "print(a)", code: "print(a)", ligne: 1, aide: "Aide", brut: "NameError", nb: 1, vu: auj(), boite: 1, du: auj(), maj: 1}]; localStorage.setItem("pyterrain", JSON.stringify(v)); }, m);
+  await p.reload(); dire(m, "ancienne sauvegarde : thème sombre, leçon gardée", await donnees("theme") === "sombre" && await p.evaluate(() => etat.lecons["m1-l1"].cours));
+  await p.locator("summary", {hasText: "Réglages"}).click();
+  await clic("Comme l'appareil"); dire(m, "thème de l'appareil", await donnees("theme") === "clair");
+  await p.emulateMedia({colorScheme: "dark"}); await p.waitForFunction(() => document.documentElement.dataset.theme === "sombre"); dire(m, "suit l'appareil en direct", true);
+  await clic("Clair"); await clic("Grande"); await p.reload();
+  dire(m, "réglages gardés après rechargement", await donnees("theme") === "clair" && await donnees("taille") === "grand");
+  dire(m, "taille du texte", await p.evaluate(() => getComputedStyle(document.body).fontSize) === "20.4px");
+  if (m === "pc") {
+    const largeur = {};
+    for (const [v, n] of [["cours", "Cours plus large"], ["normal", "Équilibrées"], ["code", "Code plus large"]]) {
+      await p.evaluate(() => { location.hash = "#/"; }); await p.locator("summary", {hasText: "Réglages"}).click(); await clic(n);
+      await p.evaluate(() => { location.hash = "#/m1-l2/cours"; }); await p.locator(".double .texte").waitFor(); largeur[v] = (await p.locator(".double .texte").boundingBox()).width;
+    }
+    dire(m, "colonnes " + JSON.stringify(largeur), largeur.cours > largeur.normal && largeur.normal > largeur.code);
+  } else dire(m, "colonnes masquées sur téléphone", await p.getByRole("button", {name: "Code plus large"}).count() === 0);
+  for (const theme of ["clair", "sombre"]) for (const taille of ["petit", "normal", "grand"]) {
+    await p.evaluate(a => { etat.affichage = a; appliquerAffichage(); }, {theme, taille, colonnes: "normal"});
+    const mauvais = [];
+    for (const h of ["", "m1-l1/cours", "m1-l1/qcm", "m1-l1/reparer", "m1-l1/bilan", "controle/1", "projet/2", "defi/1", "revision", "carnet", "methode", "libre"]) {
+      await p.evaluate(h => { location.hash = "#/" + h; }, h); await p.waitForTimeout(40);
+      if (!h) await p.evaluate(() => document.querySelectorAll("details").forEach(d => { d.open = true; }));
+      if (m === "tel" && h === "libre") { const x = await p.evaluate(() => parseFloat(getComputedStyle(document.querySelector(".ed textarea")).fontSize)); if (x < 16) mauvais.push("éditeur trop petit"); }
+      const aligne = await p.evaluate(() => { const t = document.querySelector(".ed textarea"); return !t || ["fontSize", "lineHeight"].every(k => ["num", "sous"].every(c => getComputedStyle(document.querySelector("." + c))[k] === getComputedStyle(t)[k])); });
+      if (!aligne) mauvais.push(h + " éditeur désaligné");
+      const r = await p.evaluate(controleVisuel); if (r.length) mauvais.push(h + " : " + r.join(" | "));
+      if (["", "m1-l1/cours"].includes(h)) await p.screenshot({path: path.join(CAP, `${m}-${theme}-${taille}-${h ? "cours" : "accueil"}.png`)});
+    }
+    dire(m, `12 écrans, thème ${theme}, taille ${taille} ${mauvais.join(" ; ")}`, !mauvais.length);
+  }
+  await c.close();
+}
 (async () => {
   const b = await chromium.launch();
-  const r = await Promise.allSettled([parcours(b, "pc", {viewport: {width: 1280, height: 800}}), parcours(b, "tel", devices["Pixel 7"])]);
+  const r = await Promise.allSettled([parcours(b, "pc", {viewport: {width: 1280, height: 800}}), parcours(b, "tel", devices["Pixel 7"]), affichage(b, "pc", {viewport: {width: 1280, height: 800}}), affichage(b, "tel", devices["Pixel 7"])]);
   for (const x of r) if (x.status === "rejected") dire("", String(x.reason), false);
   await b.close(); console.log(echecs ? `${echecs} échec(s)` : "Tout passe."); process.exit(echecs ? 1 : 0);
 })();

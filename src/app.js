@@ -68,7 +68,7 @@ const lundi = j => { const [a, m, d] = j.split("-").map(Number); return plus(j, 
 
 /* ---------- Progression ---------- */
 const INTERVALLES = [1, 2, 4, 8, 16], SEUIL = 4;
-const vide = () => ({version: 1, mode: null, lecons: {}, libre: {code: "", maj: 0}, exos: {}, cartes: {}, erreurs: [], jours: {}, controles: {}, defis: {}});
+const vide = () => ({version: 1, mode: null, affichage: {}, lecons: {}, libre: {code: "", maj: 0}, exos: {}, cartes: {}, erreurs: [], jours: {}, controles: {}, defis: {}});
 let etat = vide(), stockage = true;
 try { const s = JSON.parse(localStorage.getItem(CLE)); if (s && s.version === 1) etat = {...vide(), ...s}; } catch { stockage = false; }
 function sauver() {
@@ -348,6 +348,31 @@ function double(texte, at, onglet = "texte", nom = "Consigne", action = "Passer 
   return d;
 }
 
+/* ---------- Réglages d'affichage ---------- */
+// Le premier choix de chaque liste est celui par défaut. Ces réglages restent propres à l'appareil : l'import n'y touche pas.
+const REGLAGES = {
+  theme: ["Thème", [["sombre", "Sombre"], ["clair", "Clair"], ["auto", "Comme l'appareil"]]],
+  taille: ["Taille du texte", [["normal", "Normale"], ["petit", "Petite"], ["grand", "Grande"]]],
+  colonnes: ["Colonnes", [["normal", "Équilibrées"], ["cours", "Cours plus large"], ["code", "Code plus large"]]]
+};
+const reglage = k => REGLAGES[k][1].some(([v]) => v === etat.affichage?.[k]) ? etat.affichage[k] : REGLAGES[k][1][0][0];
+const appareilClair = matchMedia("(prefers-color-scheme:light)");
+function appliquerAffichage() {
+  const d = document.documentElement.dataset, t = reglage("theme");
+  d.theme = t === "auto" ? (appareilClair.matches ? "clair" : "sombre") : t;
+  d.taille = reglage("taille"); d.colonnes = reglage("colonnes");
+  $("meta[name=theme-color]").content = d.theme === "clair" ? "#f1f4f7" : "#131c26";
+}
+appareilClair.addEventListener("change", appliquerAffichage);
+function choixReglage(k) {
+  const [nom, choix] = REGLAGES[k];
+  const bs = choix.map(([v, t]) => el("button", {"aria-pressed": reglage(k) === v, onclick: () => {
+    etat.affichage = {...etat.affichage, [k]: v}; sauver(); appliquerAffichage();
+    bs.forEach((b, i) => b.setAttribute("aria-pressed", choix[i][0] === v));
+  }}, t));
+  return el("div", {class: "reglage", role: "group", "aria-label": nom}, el("span", {}, nom), el("div", {}, bs));
+}
+
 /* ---------- Écrans ---------- */
 const app = $("#app");
 const aller = h => { if (location.hash === h) afficher(); else location.hash = h; };
@@ -406,11 +431,11 @@ function ecranAccueil() {
       outil("Méthode", "Que faire quand tu bloques", () => aller("#/methode")),
       outil("Carnet d'erreurs", etat.erreurs.length ? `${etat.erreurs.length} erreur${etat.erreurs.length > 1 ? "s" : ""} expliquée${etat.erreurs.length > 1 ? "s" : ""}` : "Tes erreurs, expliquées", () => aller("#/carnet")),
       outil("Essai libre", "Un éditeur vide pour tester", () => aller("#/libre")))),
-    el("details", {class: "reglages"}, el("summary", {}, "Réglages et sauvegarde"), el("div", {class: "outils"},
+    el("details", {class: "reglages"}, el("summary", {}, "Réglages et sauvegarde"), choixReglage("theme"), choixReglage("taille"), etat.mode === "pc" && choixReglage("colonnes"), el("div", {class: "outils"},
       el("button", {class: "lien", onclick: () => { etat.mode = etat.mode === "pc" ? "tel" : "pc"; sauver(); afficher(); avis(etat.mode === "pc" ? "Affichage ordinateur" : "Affichage téléphone"); }}, etat.mode === "pc" ? "Passer à l'affichage téléphone" : "Passer à l'affichage ordinateur"),
       el("button", {class: "lien", onclick: () => telecharger("PyTerrain_progression.json", JSON.stringify(etat, null, 1), "application/json")}, "Exporter ma progression"),
       el("button", {class: "lien", onclick: () => importer.click()}, "Importer une progression"), importer,
-      el("button", {class: "lien", onclick: async () => { if (await confirmer("Effacer toute ta progression sur cet appareil ? Exporte-la d'abord si tu veux la garder.")) { etat = {...vide(), mode: etat.mode}; sauver(); afficher(); } }}, "Tout effacer"))),
+      el("button", {class: "lien", onclick: async () => { if (await confirmer("Effacer toute ta progression sur cet appareil ? Exporte-la d'abord si tu veux la garder.")) { etat = {...vide(), mode: etat.mode, affichage: etat.affichage}; sauver(); afficher(); } }}, "Tout effacer"))),
     !stockage && el("p", {class: "retour non"}, "Ce navigateur ne garde pas ta progression. Exporte-la avant de fermer."))));
 }
 const haut = (titre, memo) => el("header", {class: "haut"}, el("button", {class: "lien", onclick: () => aller("#/")}, "Accueil"), el("h1", {}, titre), memo && el("button", {class: "lien", onclick: () => ouvrirMemo(memo)}, "Mémo"));
@@ -695,4 +720,4 @@ addEventListener("hashchange", afficher);
 let jourAffiche = auj();
 document.addEventListener("visibilitychange", () => { if (!document.hidden && auj() !== jourAffiche) { jourAffiche = auj(); if (!location.hash.slice(2)) afficher(); } });
 creerCartes(); if (etat.mode) sauver();
-hauteur(); afficher(); py.demarrer();
+appliquerAffichage(); hauteur(); afficher(); py.demarrer();
