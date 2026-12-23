@@ -37,8 +37,23 @@ les sources ont été reconstituées à partir de la V0.4.
 Le second (environ une minute) utilise le vrai Pyodide, mais servi en local et non par jsDelivr.
 Si Playwright est déjà installé, n'installer que Pyodide, ou indiquer son dossier avec `PYODIDE=`.
 
+## Plan validé le 23 décembre 2026
+
+Priorité : un module 5, « Du fichier au graphique », à construire quand l'utilisateur aura terminé
+le module 2, et au plus tard le 15 janvier 2027. D'ici là, seulement des corrections de bugs.
+
+1. Sortir de l'appli : fichier, dossier, chemin ; installer Python et lancer un `.py`.
+2. Lire un CSV : `read_csv`, choisir une colonne.
+3. Calculer : moyenne, minimum, filtre.
+4. Tracer : courbe, titre, axes, enregistrer en image.
+
+Chaque leçon finit par un exercice sur l'ordinateur. Le projet final se fait hors de l'appli et va sur GitHub.
+Cinq ou six commandes de `pandas` et `matplotlib`, pas un cours complet.
+Technique : charger ces bibliothèques avant le chronomètre de 5 secondes, et savoir afficher une image.
+Calendrier : module 5 du 15 janvier au 5 février, puis script personnel jusqu'au 28 février.
+Refusé pour l'instant : badges, comptes, synchronisation, nouveau design, exercices en plus sur les modules 1 à 4.
+
 ## Reste à faire
 
-- Module sur les fichiers CSV et les graphiques : l'appli n'en parle pas encore.
 - Le message de réussite des mini-projets parle d'un programme « de mars », alors que l'objectif est fin février.
 - Jamais testé : vrai téléphone, Safari, Firefox.
