@@ -497,11 +497,11 @@
    "notion": [
     "Chaque valeur a un type. `\"20\"` est un texte (`str`), `20` un entier (`int`), `20.0` un nombre à virgule (`float`). Ils se ressemblent à l'écran, mais pas pour Python.",
     "Avec des nombres, `+` additionne. Avec des textes, `+` colle : `\"20\" + \"1\"` donne `\"201\"`. Mélanger les deux provoque une erreur.",
-    "On convertit avec `int()`, `float()` ou `str()`. `type(x)` indique le type.",
-    "C'est un piège quotidien : les valeurs lues dans un fichier arrivent toujours sous forme de texte."
+    "On convertit avec `int()`, `float()` ou `str()`. C'est un réflexe quotidien : les valeurs lues dans un fichier arrivent souvent sous forme de texte. `type(x)` indique le type.",
+    "Pour glisser une valeur dans une phrase, mets un `f` juste avant le guillemet et la variable entre accolades : `print(f\"Total : {b}\")`. Pas besoin de `str()` : Python convertit. Sans le `f`, il affiche les accolades telles quelles."
    ],
-   "exemple": "a = \"20\"\nb = 20\nprint(a + a)\nprint(b + b)\nprint(type(a))\nprint(int(a) + b)",
-   "essai": "Prédis les quatre lignes avant d'exécuter. Ajoute ensuite `print(a + b)` et lis l'erreur.",
+   "exemple": "a = \"20\"\nb = 20\nprint(a + a)\nprint(b + b)\nprint(type(a))\nprint(int(a) + b)\nprint(f\"Total : {b}\")",
+   "essai": "Prédis les cinq lignes avant d'exécuter. Enlève ensuite le `f` de la dernière : que s'affiche-t-il ?",
    "qcm": [
     {
      "question": "Qu'affiche `print(\"5\" + \"3\")` ?",
@@ -523,20 +523,20 @@
      "bonne": 1
     },
     {
-     "question": "Quel est le type de `3.0` ?",
-     "code": null,
+     "question": "`age` vaut 20. Qu'affiche ce code ?",
+     "code": "print(f\"Âge : {age}\")",
      "options": [
       {
-       "texte": "`int`",
-       "retour": "Le point suffit à en faire un nombre à virgule, même si la partie décimale est nulle."
+       "texte": "`Âge : {age}`",
+       "retour": "Ce serait le cas sans le `f` devant le guillemet."
       },
       {
-       "texte": "`str`",
-       "retour": "Il n'y a pas de guillemets, ce n'est pas un texte."
+       "texte": "Une erreur, car `age` est un nombre",
+       "retour": "Avec `+`, il faudrait convertir. Avec un `f`, Python convertit pour toi."
       },
       {
-       "texte": "`float`",
-       "retour": "Oui : un nombre avec un point est un `float`."
+       "texte": "`Âge : 20`",
+       "retour": "Oui : le `f` demande à Python de remplacer `{age}` par sa valeur."
       }
      ],
      "bonne": 2
@@ -605,13 +605,13 @@
      ]
     ],
     "indices": [
-     "Deux conversions sont utiles : une avant le calcul, une avant l'affichage.",
-     "`float(prix_texte)` donne le nombre. Pour coller le résultat à une phrase, il faut `str()`.",
-     "Écris `total = float(prix_texte) * quantite`, puis `print(\"Total : \" + str(total))`."
+     "Il faut convertir le prix avant le calcul, puis glisser le total dans une phrase.",
+     "`float(prix_texte)` donne le nombre. Pour la phrase, pense au `f` devant le guillemet et aux accolades.",
+     "Écris `total = float(prix_texte) * quantite`, puis `print(f\"Total : {total}\")`."
     ],
-    "solution": "prix_texte = \"12.5\"\nquantite = 4\ntotal = float(prix_texte) * quantite\nprint(\"Total : \" + str(total))"
+    "solution": "prix_texte = \"12.5\"\nquantite = 4\ntotal = float(prix_texte) * quantite\nprint(f\"Total : {total}\")"
    },
-   "retenir": "`\"20\"` n'est pas `20`. On convertit avec `int()`, `float()` et `str()`. Devant un résultat étrange, vérifie d'abord les types.",
+   "retenir": "`\"20\"` n'est pas `20` : on convertit avec `int()` ou `float()`. Pour afficher une valeur dans une phrase : `print(f\"Total : {total}\")`.",
    "oral": {
     "question": "Pourquoi `\"20\" + 1` provoque-t-il une erreur ?",
     "modele": "\"20\" est un texte et 1 un nombre. Pour un texte, + veut dire coller ; pour un nombre, additionner. Python refuse de deviner, donc c'est à moi de convertir."
@@ -621,7 +621,7 @@
     "Chaque valeur a un type",
     "Le + change de sens",
     "Convertir",
-    "Pourquoi c'est important"
+    "Glisser une valeur dans une phrase"
    ],
    "anatomie": [
     [
@@ -1333,7 +1333,7 @@
     "Un troisième nombre fixe le pas : `range(0, 10, 2)` donne 0, 2, 4, 6, 8.",
     "Comme pour `if`, c'est le décalage qui dit ce qui est répété."
    ],
-   "exemple": "for i in range(3):\n    print(\"Tour \" + str(i))\nprint(\"Fini\")\n\nfor n in range(10, 31, 10):\n    print(n)",
+   "exemple": "for i in range(3):\n    print(f\"Tour {i}\")\nprint(\"Fini\")\n\nfor n in range(10, 31, 10):\n    print(n)",
    "essai": "Prédis toutes les lignes, y compris la première valeur de `i`. Ensuite, fais afficher les nombres pairs de 2 à 10.",
    "qcm": [
     {
@@ -1505,7 +1505,7 @@
     "`total = total + i` se lit « prends l'ancien total, ajoute i, range le résultat ». On l'abrège en `total += i`.",
     "L'erreur classique est de remettre la variable à zéro dans la boucle : tout ce qui a été accumulé disparaît à chaque tour."
    ],
-   "exemple": "total = 0\nfor i in range(1, 5):\n    total += i\n    print(total)\nprint(\"Résultat : \" + str(total))",
+   "exemple": "total = 0\nfor i in range(1, 5):\n    total += i\n    print(total)\nprint(f\"Résultat : {total}\")",
    "essai": "Écris sur papier la valeur de `total` à chaque tour avant d'exécuter. Puis place `total = 0` dans la boucle et observe.",
    "qcm": [
     {
@@ -1616,9 +1616,9 @@
     "indices": [
      "Une ligne s'affiche à chaque tour, une autre après la boucle.",
      "Prépare `somme = 0`. À la semaine `s`, ajoute `s`, puis affiche.",
-     "Dans `for s in range(1, semaines + 1):`, écris `somme += s` puis `print(somme)`. Termine au bord gauche avec `\"Total : \" + str(somme)`."
+     "Dans `for s in range(1, semaines + 1):`, écris `somme += s` puis `print(somme)`. Termine au bord gauche avec `f\"Total : {somme}\"`."
     ],
-    "solution": "semaines = 4\nsomme = 0\nfor s in range(1, semaines + 1):\n    somme += s\n    print(somme)\nprint(\"Total : \" + str(somme))"
+    "solution": "semaines = 4\nsomme = 0\nfor s in range(1, semaines + 1):\n    somme += s\n    print(somme)\nprint(f\"Total : {somme}\")"
    },
    "retenir": "Préparer avant, mettre à jour dedans, utiliser après. `x += 1` ajoute 1 à `x`.",
    "oral": {
@@ -2155,7 +2155,7 @@
     "Tout ce que tu sais faire dans une boucle s'applique : additionner, compter, tester avec `if`.",
     "Si tu as besoin de la position, utilise `for i in range(len(villes)):`, puis `villes[i]`. C'est utile quand deux listes se correspondent."
    ],
-   "exemple": "prix = [4, 10, 6]\ntotal = 0\nfor p in prix:\n    total += p\nprint(total)\n\nnoms = [\"thé\", \"livre\", \"pain\"]\nfor i in range(len(noms)):\n    print(noms[i] + \" : \" + str(prix[i]))",
+   "exemple": "prix = [4, 10, 6]\ntotal = 0\nfor p in prix:\n    total += p\nprint(total)\n\nnoms = [\"thé\", \"livre\", \"pain\"]\nfor i in range(len(noms)):\n    print(f\"{noms[i]} : {prix[i]}\")",
    "essai": "Prédis les quatre lignes. Ajoute un article dans les deux listes. Que se passe-t-il si tu l'ajoutes dans une seule ?",
    "qcm": [
     {
@@ -3532,11 +3532,11 @@
     ]
    ],
    "indices": [
-    "Une conversion avant la soustraction, une autre avant l'affichage.",
+    "Convertis le texte avant la soustraction, puis glisse le résultat dans une phrase.",
     "`int(naissance)` donne un nombre.",
-    "Écris `age = annee - int(naissance)`, puis `print(\"Âge : \" + str(age))`."
+    "Écris `age = annee - int(naissance)`, puis `print(f\"Âge : {age}\")`."
    ],
-   "solution": "naissance = \"2004\"\nannee = 2026\nage = annee - int(naissance)\nprint(\"Âge : \" + str(age))"
+   "solution": "naissance = \"2004\"\nannee = 2026\nage = annee - int(naissance)\nprint(f\"Âge : {age}\")"
   },
   {
    "id": "m1-l4-r2",
@@ -4140,9 +4140,9 @@
    "indices": [
     "Il faut la position pour lire les deux listes.",
     "Parcours `range(len(noms))`.",
-    "Affiche `noms[i] + \" : \" + str(ages[i])`."
+    "Affiche `f\"{noms[i]} : {ages[i]}\"`."
    ],
-   "solution": "noms = [\"Ana\", \"Léo\"]\nages = [20, 31]\nfor i in range(len(noms)):\n    print(noms[i] + \" : \" + str(ages[i]))"
+   "solution": "noms = [\"Ana\", \"Léo\"]\nages = [20, 31]\nfor i in range(len(noms)):\n    print(f\"{noms[i]} : {ages[i]}\")"
   },
   {
    "id": "m4-l3-r1",
@@ -4533,9 +4533,9 @@
    "indices": [
     "Fais une ligne à la fois et exécute après chacune.",
     "Densité : `float(masse_g) / float(volume_cm3)`. Caisses : `//` et `%` avec 8.",
-    "Chaque ligne affichée a la forme `print(\"Densité : \" + str(densite))`."
+    "Chaque ligne affichée a la forme `print(f\"Densité : {densite}\")`."
    ],
-   "solution": "roche = \"Granite\"\nmasse_g = \"540\"\nvolume_cm3 = \"200\"\nechantillons = 30\n\ndensite = float(masse_g) / float(volume_cm3)\npleines = echantillons // 8\nreste = echantillons % 8\n\nprint(\"Roche : \" + roche)\nprint(\"Densité : \" + str(densite))\nprint(\"Caisses pleines : \" + str(pleines))\nprint(\"Échantillons restants : \" + str(reste))",
+   "solution": "roche = \"Granite\"\nmasse_g = \"540\"\nvolume_cm3 = \"200\"\nechantillons = 30\n\ndensite = float(masse_g) / float(volume_cm3)\npleines = echantillons // 8\nreste = echantillons % 8\n\nprint(\"Roche : \" + roche)\nprint(f\"Densité : {densite}\")\nprint(f\"Caisses pleines : {pleines}\")\nprint(f\"Échantillons restants : {reste}\")",
    "etapes": [
     "Convertis la masse et le volume, puis calcule la densité.",
     "Calcule les caisses pleines et le reste.",
@@ -4620,7 +4620,7 @@
     "Tableau : `for p in range(0, fond + 1, 100):` et `surface + p // 100 * 3`. Recherche : `while`.",
     "Dans le `while temperature < cible:`, ajoute 100 à la profondeur et 3 à la température."
    ],
-   "solution": "surface = 12\nfond = 500\ncible = 60\n\nfor p in range(0, fond + 1, 100):\n    t = surface + p // 100 * 3\n    print(str(p) + \" m : \" + str(t) + \" °C\")\n\nprofondeur = 0\ntemperature = surface\nwhile temperature < cible:\n    profondeur += 100\n    temperature += 3\nprint(\"Cible atteinte à \" + str(profondeur) + \" m\")",
+   "solution": "surface = 12\nfond = 500\ncible = 60\n\nfor p in range(0, fond + 1, 100):\n    t = surface + p // 100 * 3\n    print(f\"{p} m : {t} °C\")\n\nprofondeur = 0\ntemperature = surface\nwhile temperature < cible:\n    profondeur += 100\n    temperature += 3\nprint(f\"Cible atteinte à {profondeur} m\")",
    "etapes": [
     "Affiche le tableau de 0 à `fond`, tous les 100 m, sous la forme `100 m : 15 °C`.",
     "Descends de 100 m en 100 m jusqu'à atteindre ou dépasser `cible`.",
@@ -4659,7 +4659,7 @@
     "Parcours les positions avec `range(len(roches))` pour lire les deux listes.",
     "Dans la boucle : `mur = toit + epaisseurs[i]`, affiche la couche, puis `toit = mur`. Pour le sable, accumule dans un `if`."
    ],
-   "solution": "roches = [\"sable\", \"argile\", \"sable\", \"calcaire\"]\nepaisseurs = [3, 5, 2, 10]\n\ntoit = 0\nsable = 0\nfor i in range(len(roches)):\n    mur = toit + epaisseurs[i]\n    print(str(toit) + \" à \" + str(mur) + \" m : \" + roches[i])\n    if roches[i] == \"sable\":\n        sable += epaisseurs[i]\n    toit = mur\n\nprint(\"Profondeur : \" + str(sum(epaisseurs)) + \" m\")\nprint(\"Sable : \" + str(sable) + \" m\")\nprint(\"Couche la plus épaisse : \" + str(max(epaisseurs)) + \" m\")",
+   "solution": "roches = [\"sable\", \"argile\", \"sable\", \"calcaire\"]\nepaisseurs = [3, 5, 2, 10]\n\ntoit = 0\nsable = 0\nfor i in range(len(roches)):\n    mur = toit + epaisseurs[i]\n    print(f\"{toit} à {mur} m : {roches[i]}\")\n    if roches[i] == \"sable\":\n        sable += epaisseurs[i]\n    toit = mur\n\nprint(f\"Profondeur : {sum(epaisseurs)} m\")\nprint(f\"Sable : {sable} m\")\nprint(f\"Couche la plus épaisse : {max(epaisseurs)} m\")",
    "etapes": [
     "Affiche chaque couche sous la forme `0 à 3 m : sable`.",
     "Affiche `Profondeur : 20 m`.",
@@ -4725,7 +4725,7 @@
     "`str(...)` transforme un nombre en texte pour le coller avec `+`. La moyenne s'arrondit avec `round(..., 1)`.",
     "`bas = df[df[\"niveau\"] < 7]`, puis `len(bas)`. Le graphique suit le modèle de la leçon 4."
    ],
-   "solution": "import pandas as pd\nimport matplotlib.pyplot as plt\n\ndf = pd.read_csv(\"piezo.csv\", sep=\";\")\n\nprint(\"Mesures : \" + str(len(df)))\nprint(\"Moyenne : \" + str(round(df[\"niveau\"].mean(), 1)) + \" m\")\nbas = df[df[\"niveau\"] < 7]\nprint(\"Mois bas : \" + str(len(bas)))\n\nplt.plot(df[\"mois\"], df[\"niveau\"])\nplt.title(\"Niveau de la nappe sur un an\")\nplt.xlabel(\"Mois\")\nplt.ylabel(\"Niveau (m)\")\nplt.savefig(\"nappe.png\")",
+   "solution": "import pandas as pd\nimport matplotlib.pyplot as plt\n\ndf = pd.read_csv(\"piezo.csv\", sep=\";\")\n\nprint(f\"Mesures : {len(df)}\")\nmoyenne = round(df[\"niveau\"].mean(), 1)\nprint(f\"Moyenne : {moyenne} m\")\nbas = df[df[\"niveau\"] < 7]\nprint(f\"Mois bas : {len(bas)}\")\n\nplt.plot(df[\"mois\"], df[\"niveau\"])\nplt.title(\"Niveau de la nappe sur un an\")\nplt.xlabel(\"Mois\")\nplt.ylabel(\"Niveau (m)\")\nplt.savefig(\"nappe.png\")",
    "visuel": "Et une courbe du niveau sur 12 mois, enregistrée sous `nappe.png`."
   }
  },
@@ -4814,7 +4814,7 @@
       ]
      ],
      "indices": [],
-     "solution": "budget = 100\nprix = \"35\"\nprint(\"Reste : \" + str(budget - int(prix)))"
+     "solution": "budget = 100\nprix = \"35\"\nprint(f\"Reste : {budget - int(prix)}\")"
     },
     {
      "lecon": "m1-l2",
@@ -5378,7 +5378,7 @@
     ]
    ],
    "indices": [],
-   "solution": "duree = 8130\nheures = duree // 3600\nreste = duree % 3600\nminutes = reste // 60\nsecondes = reste % 60\nprint(str(heures) + \" h \" + str(minutes) + \" min \" + str(secondes) + \" s\")"
+   "solution": "duree = 8130\nheures = duree // 3600\nreste = duree % 3600\nminutes = reste // 60\nsecondes = reste % 60\nprint(f\"{heures} h {minutes} min {secondes} s\")"
   },
   "2": {
    "titre": "L'année bissextile",
@@ -5555,6 +5555,10 @@
    [
     "str(20)",
     "Nombre vers texte"
+   ],
+   [
+    "f\"Total : {n}\"",
+    "Glisse la valeur de `n` dans le texte"
    ],
    [
     "\"a\" + \"b\"",
@@ -5817,6 +5821,7 @@
   {"id": "m1-l4-f1", "lecon": "m1-l4", "consigne": "`prix` est un texte, par exemple \"35\". Range dans `n` ce prix en nombre entier.", "reponses": ["n = int(prix)"]},
   {"id": "m1-l4-f2", "lecon": "m1-l4", "consigne": "`masse` est un texte, par exemple \"2.5\". Range dans `m` cette masse en nombre à virgule.", "reponses": ["m = float(masse)"]},
   {"id": "m1-l4-f3", "lecon": "m1-l4", "consigne": "Affiche le texte `Total : ` suivi du nombre `total`, en collant deux textes avec `+`.", "reponses": ["print(\"Total : \" + str(total))"]},
+  {"id": "m1-l4-f4", "lecon": "m1-l4", "consigne": "Affiche le texte `Total : ` suivi du nombre `total`, avec un `f` et des accolades.", "reponses": ["print(f\"Total : {total}\")"]},
   {"id": "m2-l1-f1", "lecon": "m2-l1", "consigne": "Affiche True si `age` vaut au moins 18, sinon False.", "reponses": ["print(age >= 18)", "print(18 <= age)"]},
   {"id": "m2-l1-f2", "lecon": "m2-l1", "consigne": "Affiche True si `a` et `b` sont égaux, sinon False.", "reponses": ["print(a == b)", "print(b == a)"]},
   {"id": "m2-l1-f3", "lecon": "m2-l1", "consigne": "Affiche True si `a` et `b` sont différents, sinon False.", "reponses": ["print(a != b)", "print(b != a)"]},

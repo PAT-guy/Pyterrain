@@ -155,6 +155,8 @@ def _expliquer(e, ns, texte):
             return "Cette ligne est décalée alors que rien ne l'exige. Enlève les espaces au début."
         return "Les décalages en début de ligne ne correspondent pas. Aligne les lignes d'un même bloc."
     if t == "SyntaxError":
+        if "f-string" in m:
+            return "Dans un texte qui commence par `f`, chaque accolade ouverte doit être fermée, avec un nom ou un calcul entre les deux, comme `{total}`."
         if "unterminated string" in m:
             return "Un texte est ouvert mais jamais fermé : il manque un guillemet, ou une apostrophe a fermé le texte trop tôt."
         if "was never closed" in m:
@@ -176,7 +178,7 @@ def _expliquer(e, ns, texte):
         return "Python ne comprend pas cette ligne. Cherche un guillemet, une parenthèse, une virgule ou un `:` manquant, y compris juste avant."
     if t == "TypeError":
         if "concatenate str" in m or "unsupported operand" in m:
-            return "Tu mélanges du texte et un nombre dans un calcul. Convertis l'un des deux avec `int()`, `float()` ou `str()`."
+            return "Tu mélanges du texte et un nombre dans un calcul. Convertis l'un des deux avec `int()` ou `float()`. Pour une phrase, écris plutôt `f\"Total : {total}\"`."
         if "not supported between" in m:
             return "Tu compares un texte et un nombre. Convertis l'un des deux avant de comparer."
         if "keyword argument" in m:
@@ -239,6 +241,8 @@ def executer(source, controles_json="null", direct=None, fichiers_json="null"):
             except Exception:
                 ok = False
             if not ok:
+                if re.search(r"\{\w+\}", texte):
+                    message = "Ton programme affiche des accolades au lieu de la valeur. Il manque la lettre `f` juste avant le guillemet."
                 res["controle"] = {"reussi": False, "message": message}
                 break
     return json.dumps(res)

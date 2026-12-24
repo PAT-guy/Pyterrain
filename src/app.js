@@ -68,7 +68,7 @@ const lundi = j => { const [a, m, d] = j.split("-").map(Number); return plus(j, 
 
 /* ---------- Progression ---------- */
 const INTERVALLES = [1, 2, 4, 8, 16], SEUIL = 4;
-const vide = () => ({version: 1, mode: null, affichage: {}, lecons: {}, libre: {code: "", maj: 0}, exos: {}, cartes: {}, erreurs: [], jours: {}, controles: {}, defis: {}});
+const vide = () => ({version: 1, mode: null, affichage: {}, echeance: "2027-02-28", copie: "", plusTard: "", lecons: {}, libre: {code: "", maj: 0}, exos: {}, cartes: {}, erreurs: [], jours: {}, controles: {}, defis: {}});
 let etat = vide(), stockage = true;
 try { const s = JSON.parse(localStorage.getItem(CLE)); if (s && s.version === 1) etat = {...vide(), ...s}; } catch { stockage = false; }
 function sauver() {
@@ -102,6 +102,25 @@ function serie() {
     else { const s = lundi(d); if (jokers.has(s)) return n; jokers.add(s); }
   }
 }
+const joursEntre = (a, b) => { const t = j => { const [x, m, d] = j.split("-").map(Number); return Date.UTC(x, m - 1, d); }; return Math.round((t(b) - t(a)) / 864e5); };
+// Les trois dernières semaines avant l'échéance sont gardées pour le script personnel.
+function rythme(reste) {
+  if (!estJour(etat.echeance)) return null;
+  const jours = joursEntre(auj(), etat.echeance), utiles = jours - 21, date = j => j.split("-").reverse().slice(0, 2).join("/"), s = n => n > 1 ? "s" : "";
+  if (jours < 0) return "L'échéance est passée. Choisis-en une nouvelle dans les réglages.";
+  if (!reste) return `Leçons terminées. Il te reste ${jours} jour${s(jours)} pour ton script.`;
+  if (utiles < 7) return `Il reste ${jours} jour${s(jours)} avant ton échéance. Priorité au module 5 et à ton script, même si tout n'est pas terminé.`;
+  const n = Math.ceil(reste / (utiles / 7));
+  return `Vise ${n} étape${s(n)} par semaine pour finir le ${date(plus(etat.echeance, -21))}. Il restera trois semaines pour ton script, avant le ${date(etat.echeance)}.`;
+}
+// Une copie de la progression est proposée après trois jours de travail, puis chaque semaine travaillée.
+function copieConseillee() {
+  if (etat.plusTard && joursEntre(etat.plusTard, auj()) < 3) return false;
+  const depuis = Object.keys(etat.jours).filter(j => j > etat.copie).length;
+  return etat.copie ? depuis > 0 && joursEntre(etat.copie, auj()) >= 7 : depuis >= 3;
+}
+function exporter() { etat.copie = auj(); sauver(); telecharger("PyTerrain_progression.json", JSON.stringify(etat, null, 1), "application/json"); }
+
 /* Révision espacée : une bonne réponse éloigne la carte, une mauvaise la ramène au lendemain. */
 function creerCartes() {
   for (const l of LECONS) if (finie(l)) { etat.lecons[l.id].finie ??= "avant"; l.qcm.forEach((_, i) => etat.cartes[`${l.id}/${i}`] ??= {boite: 1, du: plus(auj(), 1), maj: Date.now()}); }
@@ -448,8 +467,15 @@ function ecranAccueil() {
     el("div", {class: "titre"}, el("h1", {}, "PyTerrain"), s > 0 && el("p", {class: "serie"}, el("strong", {}, String(s)), s > 1 ? " jours d'affilée" : " jour d'affilée")),
     el("section", {class: "une"}, une),
     debut && el("section", {}, el("h2", {}, "Comment se passe une leçon"), el("ol", {class: "etapes-projet"}, [["Tu lis", "une idée courte et un exemple."], ["Tu vérifies", "avec trois questions."], ["Tu répares", "un code qui contient une erreur."], ["Tu écris", "ton propre programme, contrôlé tout de suite."], ["Tu expliques", "la notion avec tes mots."]].map(([a, b]) => el("li", {}, el("strong", {}, a), " ", b)))),
+    copieConseillee() && el("section", {class: "carte-defi copie"}, el("div", {}, el("strong", {}, "Garde une copie de ta progression"), el("p", {class: "doux"}, "Elle n'existe que dans ce navigateur. Un nettoyage suffit à l'effacer.")),
+      el("div", {class: "outils"}, el("button", {class: "btn", onclick: () => { exporter(); afficher(); avis("Copie enregistrée dans tes téléchargements."); }}, "Enregistrer"), el("button", {class: "lien", onclick: () => { etat.plusTard = auj(); sauver(); afficher(); }}, "Plus tard"))),
     defi && el("section", {class: "carte-defi"}, el("div", {}, el("strong", {}, `Défi de la semaine : ${defi.titre}`), el("p", {class: "doux"}, "45 min sur ordinateur, sans indice")), el("button", {class: "btn", onclick: () => aller(`#/defi/${defi.n}`)}, "Relever")),
+    LECONS.some(finie) && el("section", {}, el("h2", {style: "margin-bottom:10px"}, "S'entraîner"), el("div", {class: "aides"},
+      outil("Express", "5 questions mélangées, 3 min", () => aller("#/express")),
+      outil("Cartes à écrire", fichesDues().length ? `${fichesDues().length} à revoir aujourd'hui` : "À jour, entraînement libre", () => aller("#/cartes")),
+      outil("Remettre en ordre", "Un programme mélangé, 5 min", () => aller("#/ordre")))),
     el("section", {class: "parcours"}, el("div", {class: "titre"}, el("h2", {}, "Ton parcours"), el("span", {class: "doux"}, `${faites} étape${faites > 1 ? "s" : ""} sur ${PARCOURS}`)),
+      rythme(PARCOURS - faites) && el("p", {class: "doux rythme"}, rythme(PARCOURS - faites)),
       MODULES.map(m => {
         const c = etat.controles[m.n], seg = segments(m.n);
         return el("details", {class: "module", open: m.n === courant}, el("summary", {}, el("h3", {}, `${m.n}. ${m.titre}`), el("span", {class: "segments", role: "img", "aria-label": `${seg.filter(Boolean).length} étapes sur 6`}, seg.map(x => el("i", {class: x ? "plein" : null})))),
@@ -458,20 +484,18 @@ function ecranAccueil() {
             rang("motif5", "#b9ada0", controleReussi(m.n) ? 100 : 0, "Contrôle sans aide", c?.dernier != null ? `Meilleur score : ${c.meilleur} sur 5` : `15 min, ${SEUIL} sur 5 pour valider`, () => aller(`#/controle/${m.n}`))));
       }),
       el("p", {class: "doux"}, "On avance de haut en bas, comme un forage : chaque étape terminée remplit sa couche.")),
-    LECONS.some(finie) && el("section", {}, el("h2", {style: "margin-bottom:10px"}, "S'entraîner"), el("div", {class: "aides"},
-      outil("Express", "5 questions mélangées, 3 min", () => aller("#/express")),
-      outil("Cartes à écrire", fichesDues().length ? `${fichesDues().length} à revoir aujourd'hui` : "À jour, entraînement libre", () => aller("#/cartes")),
-      outil("Remettre en ordre", "Un programme mélangé, 5 min", () => aller("#/ordre")))),
     el("section", {}, el("h2", {style: "margin-bottom:10px"}, "Besoin d'aide ?"), el("div", {class: "aides"},
       outil("Mémo", "Retrouver une écriture ou un mot", () => ouvrirMemo(courant || MODULES.length)),
       outil("Méthode", "Que faire quand tu bloques", () => aller("#/methode")),
+      outil("Sur mon ordinateur", "Quand Python plante hors de l'appli", () => aller("#/ordinateur")),
       outil("Carnet d'erreurs", etat.erreurs.length ? `${etat.erreurs.length} erreur${etat.erreurs.length > 1 ? "s" : ""} expliquée${etat.erreurs.length > 1 ? "s" : ""}` : "Tes erreurs, expliquées", () => aller("#/carnet")),
       outil("Essai libre", "Un éditeur vide pour tester", () => aller("#/libre")))),
-    el("details", {class: "reglages"}, el("summary", {}, "Réglages et sauvegarde"), choixReglage("theme"), choixReglage("taille"), etat.mode === "pc" && choixReglage("colonnes"), el("div", {class: "outils"},
+    el("details", {class: "reglages"}, el("summary", {}, "Réglages et sauvegarde"), choixReglage("theme"), choixReglage("taille"), etat.mode === "pc" && choixReglage("colonnes"),
+      el("div", {class: "reglage"}, el("label", {for: "echeance"}, "Échéance"), el("input", {type: "date", id: "echeance", value: etat.echeance, onchange: e => { etat.echeance = e.target.value; sauver(); const p = $(".rythme"), t = rythme(PARCOURS - faites); if (p && t) p.textContent = t; else afficher(); }})), el("div", {class: "outils"},
       el("button", {class: "lien", onclick: () => { etat.mode = etat.mode === "pc" ? "tel" : "pc"; sauver(); afficher(); avis(etat.mode === "pc" ? "Affichage ordinateur" : "Affichage téléphone"); }}, etat.mode === "pc" ? "Passer à l'affichage téléphone" : "Passer à l'affichage ordinateur"),
-      el("button", {class: "lien", onclick: () => telecharger("PyTerrain_progression.json", JSON.stringify(etat, null, 1), "application/json")}, "Exporter ma progression"),
+      el("button", {class: "lien", onclick: exporter}, "Exporter ma progression"),
       el("button", {class: "lien", onclick: () => importer.click()}, "Importer une progression"), importer,
-      el("button", {class: "lien", onclick: async () => { if (await confirmer("Effacer toute ta progression sur cet appareil ? Exporte-la d'abord si tu veux la garder.")) { etat = {...vide(), mode: etat.mode, affichage: etat.affichage}; sauver(); afficher(); } }}, "Tout effacer"))),
+      el("button", {class: "lien", onclick: async () => { if (await confirmer("Effacer toute ta progression sur cet appareil ? Exporte-la d'abord si tu veux la garder.")) { etat = {...vide(), mode: etat.mode, affichage: etat.affichage, echeance: etat.echeance}; sauver(); afficher(); } }}, "Tout effacer"))),
     !stockage && el("p", {class: "retour non"}, "Ce navigateur ne garde pas ta progression. Exporte-la avant de fermer."))));
 }
 const haut = (titre, memo) => el("header", {class: "haut"}, el("button", {class: "lien", onclick: () => aller("#/")}, "Accueil"), el("h1", {}, titre), memo && el("button", {class: "lien", onclick: () => ouvrirMemo(memo)}, "Mémo"));
@@ -563,7 +587,7 @@ function ecranLecon(l, etape) {
       const opts = q.options.map((o, j) => el("button", {class: "opt", onclick: e => {
         const m = s.qcm[i] ??= {juste: false, essais: 0};
         if (!m.juste) { m.essais++; m.juste = j === q.bonne; sauver(); }
-        montrer(e.currentTarget, j); majFin(); majNav();
+        montrer(e.currentTarget, j); majFin(); majNav(); retour.scrollIntoView({block: "nearest"});
         // La question suivante n'apparaît qu'une fois celle-ci comprise.
         const suivante = e.currentTarget.closest(".q").nextElementSibling;
         if (j === q.bonne && suivante) suivante.hidden = false;
@@ -599,7 +623,7 @@ function surOrdinateur(l, s) {
   const b = el("button", {class: "btn", "aria-pressed": s.ordi, onclick: () => { s.ordi = !s.ordi; sauver(); maj(); }}), maj = () => { b.textContent = s.ordi ? "Fait sur mon ordinateur ✓" : "Je l'ai fait sur mon ordinateur"; b.setAttribute("aria-pressed", !!s.ordi); };
   maj();
   return el("section", {class: "retenir ordi"}, el("h3", {}, "Sur ton ordinateur : " + l.ordi.titre), el("p", {}, fmt(l.ordi.but)), el("ol", {class: "etapes-projet"}, l.ordi.etapes.map(t => el("li", {}, fmt(t)))),
-    voirFichiers(l.ordi.fichiers), l.ordi.code && [extrait(l.ordi.code), el("button", {class: "lien", onclick: () => telecharger(l.ordi.nom, l.ordi.code, "text/x-python")}, `Enregistrer ${l.ordi.nom}`)], el("div", {}, b));
+    voirFichiers(l.ordi.fichiers), l.ordi.code && [extrait(l.ordi.code), el("button", {class: "lien", onclick: () => telecharger(l.ordi.nom, l.ordi.code, "text/x-python")}, `Enregistrer ${l.ordi.nom}`)], el("div", {class: "outils"}, b, el("button", {class: "lien", onclick: () => aller("#/ordinateur")}, "Ça ne marche pas ?")));
 }
 function ecranRenfort(x) {
   const m = suiviExo(x.id);
@@ -810,6 +834,23 @@ function ecranCarnet() {
     el("p", {}, e.length ? `La plus fréquente : ${top[0]}, ${top[1]} fois. Ces erreurs reviennent dans tes révisions.` : "Quand Python s'arrêtera sur ton code, la ligne fautive sera rangée ici avec son explication, puis reviendra dans tes révisions."),
     e.map(x => el("section", {class: "q"}, el("p", {class: "doux"}, `${x.type} · ${x.nb} fois · ${x.vu.split("-").reverse().join("/")}`), extrait(x.texte), el("p", {}, fmt(x.aide)))));
 }
+// Les pannes les plus courantes hors de l'appli. Le message d'abord, tel qu'il apparaît dans le terminal.
+const PANNES = [
+  ["'py' n'est pas reconnu / command not found: python3", "Le terminal ne trouve pas Python.", ["Ferme le terminal, ouvres-en un nouveau et réessaie : il ne voit pas ce qui a été installé après son ouverture.", "Sous Windows, essaie `python premier.py` à la place de `py premier.py`.", "Si rien ne change, réinstalle Python depuis `python.org/downloads`. Sous Windows, coche « Add python.exe to PATH » si la case apparaît."]],
+  ["can't open file 'premier.py': No such file or directory", "Python marche, mais ton programme n'est pas dans le dossier où se trouve le terminal.", ["Affiche le contenu du dossier : `dir` sous Windows, `ls` sur Mac.", "Si `premier.py` n'y est pas, rouvre le terminal dans le bon dossier.", "Si tu vois `premier.py.txt`, renomme le fichier : ton éditeur a ajouté une extension."]],
+  ["FileNotFoundError: No such file or directory: 'meteo.csv'", "Ton programme se lance, mais il ne trouve pas le fichier de données.", ["Range le CSV dans le même dossier que le programme.", "Ouvre le terminal dans ce dossier avant de lancer.", "Compare le nom lettre par lettre, avec l'extension."]],
+  ["ModuleNotFoundError: No module named 'pandas'", "L'outil n'est pas installé pour le Python que tu utilises.", ["Sous Windows : `py -m pip install pandas matplotlib`.", "Sur Mac : `python3 -m pip install pandas matplotlib`.", "Lance ensuite ton programme avec la même commande, `py` ou `python3`."]],
+  ["AttributeError: module 'pandas' has no attribute 'read_csv'", "Un de tes fichiers s'appelle sans doute `pandas.py`. Python l'ouvre à la place du vrai outil.", ["Renomme ton fichier, par exemple en `calcul.py`.", "Ne donne jamais à un programme le nom d'un outil : ni `pandas.py`, ni `matplotlib.py`."]],
+  ["UnicodeDecodeError: 'utf-8' codec can't decode byte...", "Le CSV vient souvent d'Excel, qui a enregistré les accents autrement.", ["Ajoute `encoding=\"cp1252\"` dans `pd.read_csv(...)`.", "Ou enregistre de nouveau le fichier depuis Excel, au format « CSV UTF-8 »."]],
+  [">>> py premier.py puis SyntaxError", "Les trois chevrons `>>>` indiquent que tu es déjà dans Python. La commande `py premier.py` s'écrit dans le terminal, pas ici.", ["Tape `exit()`, puis Entrée.", "Relance ta commande."]],
+  ["Une fenêtre s'ouvre et se referme aussitôt", "Le programme s'est exécuté, mais la fenêtre a disparu avec le résultat.", ["Ne double-clique pas sur le fichier : lance-le depuis un terminal."]],
+  ["Rien ne s'affiche, sans erreur", "Le programme a peut-être fait son travail en silence.", ["Pour voir une valeur, il faut un `print()`.", "Pour un graphique, regarde si l'image est dans le dossier, ou ajoute `plt.show()` à la fin."]]
+];
+function ecranOrdinateur() {
+  page("Sur mon ordinateur", el("h2", {}, "Quand ça plante hors de l'appli"), el("p", {}, "Lis d'abord la dernière ligne du message : c'est elle qui nomme l'erreur. Cherche-la ensuite ci-dessous."),
+    PANNES.map(([m, cause, quoi]) => el("details", {class: "panne-ordi"}, el("summary", {}, el("code", {}, m)), el("p", {}, fmt(cause)), el("ol", {class: "etapes-projet"}, quoi.map(x => el("li", {}, fmt(x)))))),
+    el("p", {class: "doux"}, "Ton erreur n'est pas là ? Copie la dernière ligne dans un moteur de recherche, sans le nom de tes fichiers."), el("div", {}, bAccueil()));
+}
 function ecranMethode() {
   const bloc = (t, ...p) => el("section", {class: "q"}, el("h3", {}, t), p.map(x => Array.isArray(x) ? el("ol", {class: "etapes-projet"}, x.map(y => el("li", {}, fmt(y)))) : el("p", {}, fmt(x))));
   page("Méthode", el("h2", {}, "Comment travailler avec PyTerrain"),
@@ -846,6 +887,7 @@ function afficher() {
   else if (a === "projet" && PROJETS[b]) ecranProjet(b);
   else if (a === "defi" && DEFIS[b]) ecranDefi(b);
   else if (a === "controle" && CONTROLES[b]) ecranControle(b);
+  else if (a === "ordinateur") ecranOrdinateur();
   else ecranAccueil();
 }
 /* Clavier du téléphone : la hauteur suit la zone visible, la barre de symboles reste au-dessus. */

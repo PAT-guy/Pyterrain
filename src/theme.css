@@ -106,3 +106,16 @@ body{display:flex;flex-direction:column}
 [data-mode=tel]:not([data-clavier]) .res:has(.graphe){height:58%}
 /* Un texte justifié qui contient du code laisse de grands blancs. */
 :is(.texte>p,.point p,.essai p,.retenir p):has(code){text-align:left!important}
+
+/* ---------- V0.11 ---------- */
+.q .opt:disabled{opacity:1;color:var(--doux)}.q .opt.ok:disabled{color:var(--encre)}
+.q>[aria-live]{scroll-margin-bottom:96px}
+.rythme{margin:4px 0 12px}
+.copie{flex-wrap:wrap}.copie>div:first-child{flex:1 1 260px}.copie .outils{flex:none}
+.reglage input{min-height:44px;padding:6px 10px;border:1px solid var(--trait);border-radius:8px;background:var(--carte);color:var(--encre);font:inherit;color-scheme:dark}
+[data-theme=clair] .reglage input{color-scheme:light}
+.panne-ordi{border:1px solid var(--trait);border-radius:10px;background:var(--carte);padding:0 14px}
+.panne-ordi summary{min-height:50px;display:flex;align-items:center;cursor:pointer;padding:8px 0}
+.panne-ordi summary::before{content:"+";flex:none;width:22px;color:var(--action);font-weight:700}.panne-ordi[open] summary::before{content:"-"}
+.panne-ordi summary code{background:none;padding:0}
+.panne-ordi>:last-child{margin-bottom:14px}.panne-ordi>p{margin-bottom:8px}
