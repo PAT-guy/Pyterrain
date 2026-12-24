@@ -176,6 +176,8 @@ def _expliquer(e, ns, texte):
         if re.match(r"\s*(else|elif)\b", texte or ""):
             return "Ce `else` ou ce `elif` n'est rattaché à aucun `if`. Vérifie qu'il est aligné avec son `if`."
         return "Python ne comprend pas cette ligne. Cherche un guillemet, une parenthèse, une virgule ou un `:` manquant, y compris juste avant."
+    if t == "TypeError" and re.search(r"\]\.(mean|sum|min|max)\(", texte):
+        return "Cette colonne contient du texte, pas des nombres. Cause fréquente : des nombres écrits `2,5`. Ajoute `decimal=\",\"` dans `read_csv`."
     if t == "TypeError":
         if "concatenate str" in m or "unsupported operand" in m:
             return "Tu mélanges du texte et un nombre dans un calcul. Convertis l'un des deux avec `int()` ou `float()`. Pour une phrase, écris plutôt `f\"Total : {total}\"`."

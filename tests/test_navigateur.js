@@ -122,7 +122,7 @@ async function affichage(b, m, options) {
   for (const theme of ["clair", "sombre"]) for (const taille of ["petit", "normal", "grand"]) {
     await p.evaluate(a => { etat.affichage = a; appliquerAffichage(); }, {theme, taille, colonnes: "normal"});
     const mauvais = [];
-    for (const h of ["", "m1-l1/cours", "m1-l1/qcm", "m1-l1/reparer", "m1-l1/bilan", "m5-l1/bilan", "m5-l2/cours", "m5-l4/ecrire", "projet/5", "controle/1", "projet/2", "defi/1", "revision", "express", "cartes", "ordre", "carnet", "methode", "ordinateur", "libre"]) {
+    for (const h of ["", "m1-l1/cours", "m1-l1/qcm", "m1-l1/reparer", "m1-l1/bilan", "m5-l1/bilan", "m5-l2/cours", "m5-l4/ecrire", "projet/5", "controle/1", "projet/2", "defi/1", "revision", "express", "cartes", "ordre", "carnet", "methode", "ordinateur", "script", "libre"]) {
       await p.evaluate(h => { location.hash = "#/" + h; }, h); await p.waitForTimeout(40);
       if (!h) await p.evaluate(() => document.querySelectorAll("details").forEach(d => { d.open = true; }));
       if (m === "tel" && h === "libre") { const x = await p.evaluate(() => parseFloat(getComputedStyle(document.querySelector(".ed textarea")).fontSize)); if (x < 16) mauvais.push("éditeur trop petit"); }
@@ -131,7 +131,7 @@ async function affichage(b, m, options) {
       const r = await p.evaluate(controleVisuel); if (r.length) mauvais.push(h + " : " + r.join(" | "));
       if (["", "m1-l1/cours"].includes(h)) await p.screenshot({path: path.join(CAP, `${m}-${theme}-${taille}-${h ? "cours" : "accueil"}.png`)});
     }
-    dire(m, `20 écrans, thème ${theme}, taille ${taille} ${mauvais.join(" ; ")}`, !mauvais.length);
+    dire(m, `21 écrans, thème ${theme}, taille ${taille} ${mauvais.join(" ; ")}`, !mauvais.length);
   }
   await c.close();
 }
@@ -281,6 +281,43 @@ async function accueil(b, m, options) {
   await c.close();
 }
 
+// V0.12 : erreurs en anglais, exercices sans résultat donné, fichier à nettoyer, installation de Python, script final.
+async function autonomie(b, m, options) {
+  const c = await b.newContext({...options, acceptDownloads: true});
+  await c.route("https://cdn.jsdelivr.net/**", r => { const n = r.request().url().split("/full/")[1]; return r.fulfill({body: fs.readFileSync(path.join(P, n)), contentType: TYPES[path.extname(n)] || "application/octet-stream", headers: {"access-control-allow-origin": "*"}}); });
+  await c.route(SITE + "**", r => r.fulfill({body: fs.readFileSync(path.join(R, "index.html")), contentType: "text/html; charset=utf-8"}));
+  const p = await c.newPage(); p.setDefaultTimeout(15000); p.on("pageerror", e => dire(m, "erreur JavaScript : " + e.message, false));
+  const clic = n => p.getByRole("button", {name: n, exact: true}).filter({visible: true}).first().click(), pret = () => p.waitForFunction(() => py.etat === "pret", null, OUTILS), va = h => p.evaluate(h => { location.hash = "#/" + h; }, h);
+  const visuel = async nom => { const r = await p.evaluate(controleVisuel); dire(m, "visuel " + nom + " " + r.join(" | "), !r.length); await p.screenshot({path: path.join(CAP, `${m}-${nom}.png`)}); };
+  const onglet = async n => { if (m === "tel") await p.locator(".onglets button").nth(n).click(); };
+  const essayer = async (code, bouton) => { await onglet(1); await p.locator(".ed textarea").fill(code); await pret(); await clic(bouton); await p.locator(".res .retour").first().waitFor(OUTILS); await pret(); };
+  const L = id => D.lecons.find(l => l.id === id), prevoir = async t => { await onglet(0); await p.getByLabel("Ton calcul à la main").fill(t); };
+  // Une sauvegarde de la V0.11, sans script.
+  await p.goto(SITE); await p.evaluate(m => { const v = {...vide(), mode: m}; delete v.script; v.lecons = {"m1-l1": {cours: true, qcm: {}, ex: {}, bilan: "", derniere: "qcm"}}; localStorage.setItem("pyterrain", JSON.stringify(v)); }, m); await p.reload();
+  dire(m, "31 étapes, ancienne progression gardée", await p.getByText("0 étape sur 31").count() === 1 && await p.evaluate(() => etat.lecons["m1-l1"].cours)); await p.locator(".script").scrollIntoViewIfNeeded(); await visuel("accueil-script");
+  await va("m1-l2/ecrire"); await p.locator(".ed").waitFor({state: "attached"}); await essayer("print(a)", "Valider"); dire(m, "module 1 : erreur expliquée en français", await p.locator(".res .trace").count() === 0 && await p.locator(".res", {hasText: "Python ne connaît pas"}).count() === 1);
+  await va("m3-l3/ecrire"); await p.getByLabel("Ton calcul à la main").waitFor({state: "attached"}); await essayer("print(a)", "Valider");
+  const trace = await p.locator(".res .trace").textContent(), aide = p.locator(".res .retour details p"), cache = !await aide.isVisible(); await visuel("erreur-anglais"); await p.locator(".res summary").click();
+  dire(m, "module 3 : erreur en anglais, explication derrière un bouton", trace.includes('File "programme.py", line 1') && trace.endsWith("NameError: name 'a' is not defined") && cache && await aide.isVisible());
+  await va("m5-l5/ecrire"); await p.locator("h2", {hasText: "À toi d'écrire"}).waitFor(); await p.locator(".texte", {hasText: "article;poids"}).waitFor({state: "attached"});
+  const faux = "print(1)\nprint(3)", diag = () => p.locator(".diagnostic").textContent();
+  await visuel("sans-resultat"); await essayer(faux, "Valider"); dire(m, "résultat non dévoilé, calcul demandé", (await diag()).startsWith("Note d'abord") && !await p.locator(".res").getByText("Attendu").count());
+  await prevoir("1\n3"); await essayer(faux, "Valider"); dire(m, "calcul à la main faux", (await diag()).includes("ne correspond pas non plus"));
+  await prevoir("1\n2,0"); await essayer(faux, "Valider"); dire(m, "calcul à la main juste", (await diag()).includes("L'erreur est dans le code")); await visuel("diagnostic");
+  await p.reload(); await p.locator(".ed").waitFor({state: "attached"}); dire(m, "calcul gardé après rechargement", await p.getByLabel("Ton calcul à la main").inputValue() === "1\n2,0");
+  await essayer(L("m5-l5").ecrire.solution, "Valider"); dire(m, "bonne réponse acceptée", await p.locator(".res .retour.ok").count() === 1);
+  await va("m5-l5/reparer"); await p.locator("h2", {hasText: "Répare ce code"}).waitFor(); await essayer(L("m5-l5").reparer.code, "Valider"); await p.locator(".res summary").click(); dire(m, "colonne lue comme du texte : l'aide cite decimal", (await p.locator(".res .retour details").textContent()).includes("decimal")); await visuel("erreur-decimal");
+  await va("m1-l4/bilan"); const [f] = await Promise.all([p.waitForEvent("download"), clic("Enregistrer premier.py")]); dire(m, "Python à installer dès le module 1", fs.readFileSync(await f.path(), "utf8") === L("m1-l4").ordi.code); await p.locator(".ordi").scrollIntoViewIfNeeded(); await visuel("installer");
+  // Script final : cocher, noter, télécharger, exporter puis importer.
+  await va("script"); await p.locator("h1", {hasText: "Ton script final"}).waitFor(); await visuel("script"); await p.getByLabel("Ma question et mon fichier").fill("Pleut-il plus en hiver ?"); await clic("Marquer comme fait");
+  const une = await p.getByText("1 étape sur 8").count() === 1; await p.reload(); await p.locator(".etape-script").first().waitFor();
+  dire(m, "étape cochée et gardée, la suivante s'ouvre", une && await p.locator(".etape-script").nth(1).getAttribute("open") !== null && await p.getByLabel("Ma question et mon fichier").inputValue() === "Pleut-il plus en hiver ?");
+  await p.locator(".etape-script summary").nth(6).click(); const [g] = await Promise.all([p.waitForEvent("download"), clic("Enregistrer README.md")]); dire(m, "modèle de README", fs.readFileSync(await g.path(), "utf8").startsWith("# Titre du projet"));
+  dire(m, "import : script et calculs gardés", await p.evaluate(() => { const b = JSON.parse(JSON.stringify(etat)); etat = {...vide(), mode: b.mode}; fusionner(b); return etat.script.fait.sujet && etat.script.idee.startsWith("Pleut") && etat.lecons["m5-l5"].ex.ecrire.prevu === "1\n2,0"; }));
+  dire(m, "une progression effacée repart de zéro", await p.evaluate(() => !vide().script.fait.sujet));
+  await c.close();
+}
+
 // Nouvelle version : le bandeau apparaît, se ferme, et recharge vraiment la nouvelle page.
 async function maj(b, m, options) {
   const c = await b.newContext(options), page = fs.readFileSync(path.join(R, "index.html"), "utf8"), V = page.match(/name="version" content="([^"]+)"/)[1];
@@ -304,7 +341,7 @@ async function maj(b, m, options) {
 (async () => {
   const b = await chromium.launch();
   // node tests/test_navigateur.js entrainement : une seule partie, pour aller plus vite.
-  const parties = Object.entries({parcours, affichage, entrainement, donnees, ergonomie, accueil, maj}).filter(([n]) => !process.argv[2] || n === process.argv[2]).map(x => x[1]);
+  const parties = Object.entries({parcours, affichage, entrainement, donnees, ergonomie, accueil, autonomie, maj}).filter(([n]) => !process.argv[2] || n === process.argv[2]).map(x => x[1]);
   const r = await Promise.allSettled(parties.flatMap(f => [f(b, "pc", {viewport: {width: 1280, height: 800}}), f(b, "tel", devices["Pixel 7"])]));
   for (const x of r) if (x.status === "rejected") dire("", String(x.reason), false);
   await b.close(); console.log(echecs ? `${echecs} échec(s)` : "Tout passe."); process.exit(echecs ? 1 : 0);

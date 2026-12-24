@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <title>PyTerrain</title>
-<meta name="version" content="0.11">
+<meta name="version" content="0.12">
 <meta name="theme-color" content="#131c26">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns=%22http://www.w3.org/2000/svg%22%20viewBox=%220%200%20100%20100%22%20role=%22img%22%20aria-label=%22PyTerrain%22%3E%3Crect%20width=%22100%22%20height=%22100%22%20rx=%2222%22%20fill=%22%230d141c%22/%3E%3Cpath%20d=%22M25%2013H52a23%2023%200%200%201%200%2046H25Z%20M41%2028V44H51a8%208%200%200%200%200-16Z%22%20fill=%22%23ffc861%22%20fill-rule=%22evenodd%22/%3E%3Cpath%20d=%22M25%2059H41V68H25Z%22%20fill=%22%23ff9d85%22/%3E%3Cpath%20d=%22M25%2068H41V77H25Z%22%20fill=%22%238fdc97%22/%3E%3Cpath%20d=%22M25%2077H41V87H25Z%22%20fill=%22%2386cdf2%22/%3E%3C/svg%3E">
 <style>
@@ -92,6 +92,7 @@ code{font-family:var(--mono);font-size:.9em;background:var(--teinte);padding:.08
 .motif2{background-image:linear-gradient(#0005 1px,transparent 1px),linear-gradient(90deg,#0005 1px,transparent 1px);background-size:19px 11px}
 .motif3{background-image:repeating-linear-gradient(135deg,#0004 0 1px,transparent 1px 8px)}
 .motif4{background-image:radial-gradient(#0007 1.6px,transparent 1.9px);background-size:14px 12px}
+.motif6{background-image:repeating-linear-gradient(90deg,#0004 0 1px,transparent 1px 9px)}
 .motif5{background-image:repeating-linear-gradient(45deg,#0004 0 1px,transparent 1px 7px),repeating-linear-gradient(135deg,#0004 0 1px,transparent 1px 7px)}
 .outils{display:flex;flex-wrap:wrap;gap:6px 14px;align-items:center}
 .aide{display:grid;gap:10px;justify-items:start}
@@ -259,7 +260,7 @@ dialog div{display:flex;gap:8px;justify-content:flex-end;flex-wrap:wrap}
 .module summary h3{color:var(--m)}
 .module summary h3::before{color:var(--m);font-family:var(--mono)}
 .segments i.plein{background:var(--m)}
-.log button:nth-child(1){--v:#c98be0}.log button:nth-child(2){--v:#4cc9e0}.log button:nth-child(3){--v:#93d86a}.log button:nth-child(4){--v:#ffa964}.log button:nth-child(5){--v:#ffe14d}.log button:nth-child(6){--v:#d8c6b4}
+.log button:nth-child(1){--v:#c98be0}.log button:nth-child(2){--v:#4cc9e0}.log button:nth-child(3){--v:#93d86a}.log button:nth-child(4){--v:#ffa964}.log button:nth-child(5){--v:#f0a3c0}.log button:nth-last-child(2){--v:#ffe14d}.log button:nth-last-child(1){--v:#d8c6b4}
 .couche{background:color-mix(in srgb,var(--v) 20%,var(--carte))}
 .couche i{background-color:var(--v)}
 .log button.ici{box-shadow:inset 0 0 0 2px var(--action);background:var(--teinte)}
@@ -353,6 +354,13 @@ body{display:flex;flex-direction:column}
 .panne-ordi summary::before{content:"+";flex:none;width:22px;color:var(--action);font-weight:700}.panne-ordi[open] summary::before{content:"-"}
 .panne-ordi summary code{background:none;padding:0}
 .panne-ordi>:last-child{margin-bottom:14px}.panne-ordi>p{margin-bottom:8px}
+
+/* ---------- V0.12 ---------- */
+.res .trace{margin:0 0 10px;white-space:pre-wrap;opacity:1;font-size:calc(14px*var(--t))}
+.res .retour details>p{margin-top:8px}
+.diagnostic{border-left:4px solid var(--action);padding:8px 12px}
+.script{margin-top:14px}
+.etape-script{display:block}.etape-script[open]>*+*{margin-top:12px}.etape-script .outils{margin-bottom:14px}
 </style>
 </head>
 <body>
@@ -1015,7 +1023,21 @@ body{display:flex;flex-direction:column}
      "1",
      "Un nombre"
     ]
-   ]
+   ],
+   "ordi": {
+    "titre": "installe Python et lance ton premier programme",
+    "but": "Compte 20 à 30 minutes, sur un ordinateur. C'est le passage le plus pénible, et on ne le fait qu'une fois. Tu n'as pas d'ordinateur sous la main ? Continue, tu y reviendras.",
+    "etapes": [
+     "Va sur `python.org/downloads`, télécharge Python et installe-le. Sous Windows, si une case « Add python.exe to PATH » apparaît, coche-la.",
+     "Crée un dossier `pyterrain` dans tes documents. Enregistre dedans le fichier ci-dessous.",
+     "Ouvre un terminal dans ce dossier. Sous Windows : ouvre le dossier, clique dans la barre d'adresse, tape `cmd`, puis Entrée. Sur Mac : ouvre l'application Terminal, tape `cd` suivi d'une espace, fais glisser le dossier dans la fenêtre, puis Entrée.",
+     "Lance le programme. Sous Windows : `py premier.py`. Sur Mac : `python3 premier.py`.",
+     "Ouvre `premier.py` avec IDLE, l'éditeur fourni avec Python. Change la masse, enregistre et relance : le résultat doit changer.",
+     "Enlève un guillemet, relance et lis l'erreur : c'est la même que dans l'appli, en anglais. Remets-le ensuite."
+    ],
+    "nom": "premier.py",
+    "code": "masse = 540\nvolume = 200\ndensite = masse / volume\nprint(f\"Densité : {densite}\")\n"
+   }
   },
   {
    "id": "m2-l1",
@@ -2149,7 +2171,8 @@ body{display:flex;flex-direction:column}
      "On continue tant que la population est inférieure à l'objectif. Il faut aussi un compteur d'années.",
      "Prépare `annees = 0`. Dans `while population < objectif:`, ajoute 500 à la population et 1 aux années."
     ],
-    "solution": "population = 8200\nobjectif = 10000\nannees = 0\nwhile population < objectif:\n    population += 500\n    annees += 1\nprint(annees)\nprint(population)"
+    "solution": "population = 8200\nobjectif = 10000\nannees = 0\nwhile population < objectif:\n    population += 500\n    annees += 1\nprint(annees)\nprint(population)",
+    "aveugle": true
    },
    "retenir": "`while` tourne tant que la condition est vraie. Vérifie toujours ce qui, dans le bloc, la rendra fausse.",
    "oral": {
@@ -2629,7 +2652,8 @@ body{display:flex;flex-direction:column}
      "Le nombre de températures est donné par `len(temperatures)`.",
      "Prépare `total = 0`, ajoute chaque `t` dans la boucle, puis affiche `total / len(temperatures)`."
     ],
-    "solution": "temperatures = [12, 15, 18, 11]\ntotal = 0\nfor t in temperatures:\n    total += t\nprint(total / len(temperatures))"
+    "solution": "temperatures = [12, 15, 18, 11]\ntotal = 0\nfor t in temperatures:\n    total += t\nprint(total / len(temperatures))",
+    "aveugle": true
    },
    "retenir": "`for x in liste:` donne les éléments. `for i in range(len(liste)):` donne les positions.",
    "oral": {
@@ -2940,7 +2964,8 @@ body{display:flex;flex-direction:column}
      "La moyenne est la somme divisée par le nombre d'éléments.",
      "Utilise `min(durees)`, `max(durees)`, puis `sum(durees) / len(durees)`."
     ],
-    "solution": "durees = [32, 28, 45, 35]\nprint(min(durees))\nprint(max(durees))\nprint(sum(durees) / len(durees))"
+    "solution": "durees = [32, 28, 45, 35]\nprint(min(durees))\nprint(max(durees))\nprint(sum(durees) / len(durees))",
+    "aveugle": true
    },
    "retenir": "`t[a:b]` exclut `b`. `sum`, `min`, `max`, `len` et `sorted` résument une liste sans la modifier.",
    "oral": {
@@ -3140,17 +3165,16 @@ body{display:flex;flex-direction:column}
     "modele": "Parce que je lui donne seulement le nom du fichier. Python le cherche dans le dossier où le programme est lancé. Si le fichier est ailleurs, il ne le trouve pas."
    },
    "ordi": {
-    "titre": "lance ton premier programme",
-    "but": "Compte 20 à 30 minutes, installation comprise. C'est l'étape la plus pénible du module, et on ne la fait qu'une fois.",
+    "titre": "lis un fichier avec ton programme",
+    "but": "Compte 10 minutes si Python est déjà installé. Sinon, fais d'abord l'étape « Sur ton ordinateur » de la leçon « Texte ou nombre » : bouton Accueil, module 1, puis Bilan.",
     "etapes": [
-     "Va sur `python.org/downloads`, télécharge Python et installe-le. Sous Windows, si une case « Add python.exe to PATH » apparaît, coche-la.",
-     "Crée un dossier `pyterrain` dans tes documents. Enregistre dedans les deux fichiers ci-dessous.",
-     "Ouvre un terminal dans ce dossier. Sous Windows : ouvre le dossier, clique dans la barre d'adresse, tape `cmd`, puis Entrée. Sur Mac : ouvre l'application Terminal, tape `cd` suivi d'une espace, fais glisser le dossier dans la fenêtre, puis Entrée.",
-     "Lance le programme. Sous Windows : `py premier.py`. Sur Mac : `python3 premier.py`.",
+     "Enregistre les deux fichiers ci-dessous dans ton dossier `pyterrain`.",
+     "Ouvre un terminal dans ce dossier.",
+     "Lance le programme. Sous Windows : `py compter.py`. Sur Mac : `python3 compter.py`.",
      "Ajoute une ligne à `notes.txt`, enregistre et relance. Le nombre affiché doit changer.",
-     "Pour modifier un programme, ouvre-le avec IDLE, l'éditeur fourni avec Python."
+     "Déplace `notes.txt` ailleurs et relance : lis l'erreur, puis remets le fichier en place."
     ],
-    "nom": "premier.py",
+    "nom": "compter.py",
     "code": "texte = open(\"notes.txt\").read()\nlignes = texte.splitlines()\nprint(len(lignes))\nprint(lignes[0])\n",
     "fichiers": {
      "notes.txt": "sable\nargile\ncalcaire\n"
@@ -3497,7 +3521,8 @@ body{display:flex;flex-direction:column}
      "Pour les jours sans pluie, il faut un filtre avec `== 0`, puis `len`.",
      "`secs = df[df[\"pluie\"] == 0]`, puis `print(len(secs))`."
     ],
-    "solution": "import pandas as pd\n\ndf = pd.read_csv(\"meteo.csv\")\nprint(df[\"pluie\"].sum())\nprint(df[\"temperature\"].max())\nsecs = df[df[\"pluie\"] == 0]\nprint(len(secs))"
+    "solution": "import pandas as pd\n\ndf = pd.read_csv(\"meteo.csv\")\nprint(df[\"pluie\"].sum())\nprint(df[\"temperature\"].max())\nsecs = df[df[\"pluie\"] == 0]\nprint(len(secs))",
+    "aveugle": true
    },
    "retenir": "`df[\"col\"].mean()` résume une colonne. `df[df[\"col\"] > 5]` garde les lignes où la condition est vraie.",
    "oral": {
@@ -3513,6 +3538,188 @@ body{display:flex;flex-direction:column}
      "Ouvre-le avec un éditeur de texte pour voir le séparateur et le nom exact des colonnes.",
      "Écris `calcul.py` : lis le fichier, affiche une moyenne et le nombre de lignes au-dessus d'une limite de ton choix.",
      "Vérifie un des résultats à la main."
+    ]
+   }
+  },
+  {
+   "id": "m5-l5",
+   "module": 5,
+   "titre": "Nettoyer un fichier",
+   "essentiel": "Un vrai fichier a des trous et des virgules françaises. On le répare avant de calculer.",
+   "titres": [
+    "La virgule française",
+    "Les cases vides",
+    "Enlever les lignes à trous",
+    "Le bon réflexe"
+   ],
+   "notion": [
+    "Python attend `2.5`, mais un fichier français contient souvent `2,5`. Sans précision, pandas lit alors du texte et le calcul échoue. Ajoute `decimal=\",\"` dans `read_csv`.",
+    "Une case vide devient `NaN`, qui veut dire « pas de valeur ». `df[\"pluie\"].isna().sum()` compte les cases vides de la colonne.",
+    "`df.dropna()` renvoie un nouveau tableau sans les lignes qui ont un trou. Range-le dans une variable : `df` ne change pas.",
+    "`mean()`, `min()` et `max()` ignorent déjà les cases vides. Ne remplace jamais un trou par 0 sans raison : tu inventerais une mesure, et la moyenne serait fausse."
+   ],
+   "exemple": "import pandas as pd\n\ndf = pd.read_csv(\"station.csv\", sep=\";\", decimal=\",\")\nprint(len(df))\nprint(df[\"pluie\"].isna().sum())\n\npropre = df.dropna()\nprint(len(propre))\nprint(round(propre[\"pluie\"].mean(), 1))",
+   "fichiers": {
+    "station.csv": "jour;pluie\n1;2,5\n2;\n3;4,5\n4;0\n"
+   },
+   "essai": "Prédis les quatre lignes. Enlève ensuite `, decimal=\",\"` et exécute : lis l'erreur, tu la rencontreras souvent.",
+   "anatomie": [
+    [
+     "pd.read_csv(",
+     null
+    ],
+    [
+     "\"station.csv\"",
+     "Le fichier"
+    ],
+    [
+     ", ",
+     null
+    ],
+    [
+     "sep=\";\"",
+     "Ce qui sépare les colonnes"
+    ],
+    [
+     ", ",
+     null
+    ],
+    [
+     "decimal=\",\"",
+     "La virgule des nombres"
+    ],
+    [
+     ")",
+     null
+    ]
+   ],
+   "qcm": [
+    {
+     "question": "Une colonne contient `3,5` et `4,2`. Que faut-il ajouter dans `read_csv` ?",
+     "code": null,
+     "options": [
+      {
+       "texte": "`sep=\",\"`",
+       "retour": "`sep` indique ce qui sépare les colonnes, pas la virgule des nombres."
+      },
+      {
+       "texte": "`decimal=\",\"`",
+       "retour": "Oui : pandas comprend alors que ce sont des nombres."
+      },
+      {
+       "texte": "Rien, pandas devine",
+       "retour": "Non : il lit du texte, et la moyenne échoue."
+      }
+     ],
+     "bonne": 1
+    },
+    {
+     "question": "Un capteur est tombé en panne un jour, la case est vide. Que faire pour la moyenne ?",
+     "code": null,
+     "options": [
+      {
+       "texte": "Mettre 0 à la place",
+       "retour": "Tu inventerais une mesure, et la moyenne baisserait."
+      },
+      {
+       "texte": "Supprimer le fichier",
+       "retour": "Les autres jours restent valables."
+      },
+      {
+       "texte": "Ignorer ce jour",
+       "retour": "Oui : `mean()` le fait déjà, et `dropna()` enlève la ligne."
+      }
+     ],
+     "bonne": 2
+    },
+    {
+     "question": "Après `propre = df.dropna()`, que contient `df` ?",
+     "code": null,
+     "options": [
+      {
+       "texte": "Toutes les lignes, trous compris",
+       "retour": "Oui : le tableau nettoyé est dans `propre`."
+      },
+      {
+       "texte": "Seulement les lignes complètes",
+       "retour": "C'est `propre` qui les contient. `df` ne change pas."
+      },
+      {
+       "texte": "Des zéros à la place des trous",
+       "retour": "`dropna` enlève des lignes, il n'écrit aucune valeur."
+      }
+     ],
+     "bonne": 0
+    }
+   ],
+   "reparer": {
+    "consigne": "Le programme doit afficher le nombre de mesures valables, puis le niveau moyen arrondi à un chiffre. Le fichier `releves.csv` vient d'un tableur français.",
+    "code": "import pandas as pd\n\ndf = pd.read_csv(\"releves.csv\", sep=\";\")\npropre = df.dropna()\nprint(len(df))\nprint(round(propre[\"niveau\"].mean(), 1))",
+    "attendu": [
+     "3",
+     "3.6"
+    ],
+    "fichiers": {
+     "releves.csv": "heure;niveau\n8;3,2\n9;\n10;3,6\n11;\n12;4,1\n"
+    },
+    "controles": [
+     [
+      "lignes == ['3', '3.6']",
+      "L'affichage ne correspond pas à ce qui est demandé."
+     ],
+     [
+      "rejouer_fichier('releves.csv', 'heure;niveau\\n1;\\n2;1,5\\n3;2,5\\n') == ['2', '2.0']",
+      "Correct avec ce fichier, mais faux si son contenu change. Calcule les résultats à partir du fichier, sans les écrire à la main."
+     ]
+    ],
+    "indices": [
+     "Il y a deux erreurs. La première empêche le calcul : regarde comment les nombres sont écrits dans le fichier.",
+     "Ajoute `decimal=\",\"` dans `read_csv`.",
+     "Le nombre affiché compte aussi les lignes à trous. Les mesures valables sont dans `propre`."
+    ],
+    "solution": "import pandas as pd\n\ndf = pd.read_csv(\"releves.csv\", sep=\";\", decimal=\",\")\npropre = df.dropna()\nprint(len(propre))\nprint(round(propre[\"niveau\"].mean(), 1))"
+   },
+   "ecrire": {
+    "consigne": "Lis `stock.csv`. Affiche le nombre de cases vides dans la colonne `poids`, puis le nombre d'articles de plus de 1 kg.",
+    "code": "# Regarde bien le fichier avant de le lire",
+    "attendu": [
+     "1",
+     "2"
+    ],
+    "aveugle": true,
+    "fichiers": {
+     "stock.csv": "article;poids\nvis;1,5\nclou;\nbois;12,5\ncolle;0,8\n"
+    },
+    "controles": [
+     [
+      "lignes == ['1', '2']",
+      "L'affichage ne correspond pas à ce qui est demandé."
+     ],
+     [
+      "rejouer_fichier('stock.csv', 'article;poids\\na;\\nb;0,5\\nc;\\nd;2,5\\n') == ['2', '1']",
+      "Correct avec ce fichier, mais faux si son contenu change. Calcule les résultats à partir du fichier, sans les écrire à la main."
+     ]
+    ],
+    "indices": [
+     "Repère le séparateur et la virgule des nombres, puis règle `sep` et `decimal`.",
+     "Pour les cases vides : la colonne, puis `.isna().sum()`.",
+     "`lourds = df[df[\"poids\"] > 1]`, puis `print(len(lourds))`."
+    ],
+    "solution": "import pandas as pd\n\ndf = pd.read_csv(\"stock.csv\", sep=\";\", decimal=\",\")\nprint(df[\"poids\"].isna().sum())\nlourds = df[df[\"poids\"] > 1]\nprint(len(lourds))"
+   },
+   "retenir": "`decimal=\",\"` lit les nombres français, `isna().sum()` compte les trous, `dropna()` enlève les lignes incomplètes.",
+   "oral": {
+    "question": "Ton fichier a des cases vides. Que fais-tu, et pourquoi ne pas les remplacer par 0 ?",
+    "modele": "Je compte d'abord les cases vides pour savoir si le problème est important. Ensuite je les ignore ou j'enlève les lignes concernées. Je ne mets pas 0, car ce serait inventer une mesure, et la moyenne deviendrait fausse."
+   },
+   "ordi": {
+    "titre": "mets un vrai fichier en état",
+    "but": "Reprends le fichier `perso.csv` de la leçon précédente. Compte environ 15 minutes.",
+    "etapes": [
+     "Vide une case dans la colonne de nombres et enregistre le fichier.",
+     "Lance `calcul.py`. Lis l'erreur s'il y en a une, ou regarde ce qui change dans les résultats.",
+     "Ajoute une ligne qui affiche le nombre de cases vides.",
+     "Vérifie que la moyenne correspond à ton calcul à la main, sans la case vide."
     ]
    }
   },
@@ -4800,6 +5007,63 @@ body{display:flex;flex-direction:column}
    "solution": "import pandas as pd\n\ndf = pd.read_csv(\"meteo.csv\")\ndoux = df[df[\"temperature\"] > 12]\nprint(len(doux))\nprint(doux[\"pluie\"].sum())"
   },
   {
+   "id": "m5-l5-r1",
+   "lecon": "m5-l5",
+   "titre": "Compter les trous",
+   "consigne": "Affiche le nombre de lignes du fichier, puis le nombre de lignes complètes.",
+   "code": "import pandas as pd\n",
+   "attendu": [
+    "3",
+    "2"
+   ],
+   "fichiers": {
+    "arbres.csv": "nom;taille\nA;1,2\nB;\nC;1,8\n"
+   },
+   "controles": [
+    [
+     "lignes == ['3', '2']",
+     "L'affichage ne correspond pas à ce qui est demandé."
+    ],
+    [
+     "rejouer_fichier('arbres.csv', 'nom;taille\\nA;\\nB;\\nC;1,8\\nD;2,5\\nE;3,5\\n') == ['5', '3']",
+     "Correct avec ce fichier, mais faux si son contenu change. Calcule les résultats à partir du fichier, sans les écrire à la main."
+    ]
+   ],
+   "indices": [
+    "Il faut deux tableaux : l'entier et le nettoyé.",
+    "`dropna()` renvoie le tableau nettoyé."
+   ],
+   "solution": "import pandas as pd\n\ndf = pd.read_csv(\"arbres.csv\", sep=\";\", decimal=\",\")\nprint(len(df))\npropre = df.dropna()\nprint(len(propre))"
+  },
+  {
+   "id": "m5-l5-r2",
+   "lecon": "m5-l5",
+   "titre": "Une moyenne impossible",
+   "consigne": "Le programme doit afficher la taille moyenne, mais il s'arrête. Corrige la lecture du fichier.",
+   "code": "import pandas as pd\n\ndf = pd.read_csv(\"arbres.csv\", sep=\";\")\nmoyenne = df[\"taille\"].mean()\nprint(moyenne)",
+   "attendu": [
+    "1.5"
+   ],
+   "fichiers": {
+    "arbres.csv": "nom;taille\nA;1,2\nB;\nC;1,8\n"
+   },
+   "controles": [
+    [
+     "lignes == ['1.5']",
+     "L'affichage ne correspond pas à ce qui est demandé."
+    ],
+    [
+     "rejouer_fichier('arbres.csv', 'nom;taille\\nA;2,5\\nB;3,5\\n') == ['3.0']",
+     "Correct avec ce fichier, mais faux si son contenu change. Calcule les résultats à partir du fichier, sans les écrire à la main."
+    ]
+   ],
+   "indices": [
+    "Regarde comment les nombres sont écrits dans le fichier.",
+    "Il manque `decimal=\",\"`."
+   ],
+   "solution": "import pandas as pd\n\ndf = pd.read_csv(\"arbres.csv\", sep=\";\", decimal=\",\")\nmoyenne = df[\"taille\"].mean()\nprint(moyenne)"
+  },
+  {
    "id": "m5-l4-r1",
    "lecon": "m5-l4",
    "titre": "Des barres",
@@ -5089,8 +5353,8 @@ body{display:flex;flex-direction:column}
    ],
    "indices": [
     "Avance étape par étape et exécute à chaque fois. Commence par lire le fichier et afficher `len(df)`.",
-    "`str(...)` transforme un nombre en texte pour le coller avec `+`. La moyenne s'arrondit avec `round(..., 1)`.",
-    "`bas = df[df[\"niveau\"] < 7]`, puis `len(bas)`. Le graphique suit le modèle de la leçon 4."
+    "Glisse chaque valeur dans une phrase avec `f\"...\"`. La moyenne s'arrondit avec `round(..., 1)`.",
+    "`bas = df[df[\"niveau\"] < 7]`, puis `len(bas)`. Le graphique suit le modèle de la leçon « Tracer un graphique »."
    ],
    "solution": "import pandas as pd\nimport matplotlib.pyplot as plt\n\ndf = pd.read_csv(\"piezo.csv\", sep=\";\")\n\nprint(f\"Mesures : {len(df)}\")\nmoyenne = round(df[\"niveau\"].mean(), 1)\nprint(f\"Moyenne : {moyenne} m\")\nbas = df[df[\"niveau\"] < 7]\nprint(f\"Mois bas : {len(bas)}\")\n\nplt.plot(df[\"mois\"], df[\"niveau\"])\nplt.title(\"Niveau de la nappe sur un an\")\nplt.xlabel(\"Mois\")\nplt.ylabel(\"Niveau (m)\")\nplt.savefig(\"nappe.png\")",
    "visuel": "Et une courbe du niveau sur 12 mois, enregistrée sous `nappe.png`."
@@ -6134,6 +6398,10 @@ body{display:flex;flex-direction:column}
     "CSV à points-virgules"
    ],
    [
+    "pd.read_csv(\"a.csv\", decimal=\",\")",
+    "Nombres écrits `2,5`"
+   ],
+   [
     "df[\"prix\"]",
     "Une colonne"
    ],
@@ -6152,6 +6420,14 @@ body{display:flex;flex-direction:column}
    [
     "df[df[\"prix\"] > 5]",
     "Garde les lignes où c'est vrai"
+   ],
+   [
+    "df[\"prix\"].isna().sum()",
+    "Nombre de cases vides"
+   ],
+   [
+    "df.dropna()",
+    "Enlève les lignes à trous"
    ],
    [
     "import matplotlib.pyplot as plt",
@@ -6229,6 +6505,8 @@ body{display:flex;flex-direction:column}
   {"id": "m5-l3-f1", "lecon": "m5-l3", "consigne": "Affiche la moyenne de la colonne `pluie` du tableau `df`.", "reponses": ["print(df[\"pluie\"].mean())"]},
   {"id": "m5-l3-f2", "lecon": "m5-l3", "consigne": "Range dans `humides` les lignes de `df` où la colonne `pluie` dépasse 0.", "reponses": ["humides = df[df[\"pluie\"] > 0]"]},
   {"id": "m5-l3-f3", "lecon": "m5-l3", "consigne": "Affiche la plus grande valeur de la colonne `pluie` du tableau `df`.", "reponses": ["print(df[\"pluie\"].max())"]},
+  {"id": "m5-l5-f1", "lecon": "m5-l5", "consigne": "Affiche le nombre de cases vides de la colonne `pluie` du tableau `df`.", "reponses": ["print(df[\"pluie\"].isna().sum())"]},
+  {"id": "m5-l5-f2", "lecon": "m5-l5", "consigne": "Range dans `propre` les lignes complètes du tableau `df`.", "reponses": ["propre = df.dropna()"]},
   {"id": "m5-l4-f1", "lecon": "m5-l4", "consigne": "Importe l'outil de dessin de `matplotlib` sous son nom court habituel.", "reponses": ["import matplotlib.pyplot as plt", "from matplotlib import pyplot as plt"]},
   {"id": "m5-l4-f2", "lecon": "m5-l4", "consigne": "Trace la colonne `pluie` de `df` en fonction de la colonne `jour`.", "reponses": ["plt.plot(df[\"jour\"], df[\"pluie\"])"]},
   {"id": "m5-l4-f3", "lecon": "m5-l4", "consigne": "Donne au graphique le titre `Pluie`.", "reponses": ["plt.title(\"Pluie\")"]},
@@ -6416,6 +6694,8 @@ def _expliquer(e, ns, texte):
         if re.match(r"\s*(else|elif)\b", texte or ""):
             return "Ce `else` ou ce `elif` n'est rattaché à aucun `if`. Vérifie qu'il est aligné avec son `if`."
         return "Python ne comprend pas cette ligne. Cherche un guillemet, une parenthèse, une virgule ou un `:` manquant, y compris juste avant."
+    if t == "TypeError" and re.search(r"\]\.(mean|sum|min|max)\(", texte):
+        return "Cette colonne contient du texte, pas des nombres. Cause fréquente : des nombres écrits `2,5`. Ajoute `decimal=\",\"` dans `read_csv`."
     if t == "TypeError":
         if "concatenate str" in m or "unsupported operand" in m:
             return "Tu mélanges du texte et un nombre dans un calcul. Convertis l'un des deux avec `int()` ou `float()`. Pour une phrase, écris plutôt `f\"Total : {total}\"`."
@@ -6524,7 +6804,7 @@ const {modules: MODULES, lecons: LECONS, reserve: RESERVE, projets: PROJETS, con
 const CLE = "pyterrain", DELAI = 5000, ESSAIS_AVANT_SOLUTION = 3;
 const ETAPES = [["cours", "Cours"], ["qcm", "QCM"], ["reparer", "Réparer"], ["ecrire", "Écrire"], ["bilan", "Bilan"]];
 const BUTS = {cours: "Comprends l'idée, puis essaie.", qcm: "Vérifie que tu as compris, sans écrire de code.", reparer: "Trouve ce qui cloche dans un code presque juste.", ecrire: "Écris le programme toi-même.", bilan: "Explique la notion avec tes mots."};
-const COULEURS = ["#812b92", "#34b2c9", "#7fc64e", "#fd9a52"];
+const COULEURS = ["#812b92", "#34b2c9", "#7fc64e", "#fd9a52", "#e58fb1"];
 
 /* ---------- Petits outils ---------- */
 function el(balise, props = {}, ...enfants) {
@@ -6588,7 +6868,7 @@ const lundi = j => { const [a, m, d] = j.split("-").map(Number); return plus(j, 
 
 /* ---------- Progression ---------- */
 const INTERVALLES = [1, 2, 4, 8, 16], SEUIL = 4;
-const vide = () => ({version: 1, mode: null, affichage: {}, echeance: "2027-02-28", copie: "", plusTard: "", lecons: {}, libre: {code: "", maj: 0}, exos: {}, cartes: {}, erreurs: [], jours: {}, controles: {}, defis: {}});
+const vide = () => ({version: 1, mode: null, affichage: {}, echeance: "2027-02-28", copie: "", plusTard: "", lecons: {}, libre: {code: "", maj: 0}, exos: {}, cartes: {}, erreurs: [], jours: {}, controles: {}, defis: {}, script: {fait: {}, idee: "", oral: ""}});
 let etat = vide(), stockage = true;
 try { const s = JSON.parse(localStorage.getItem(CLE)); if (s && s.version === 1) etat = {...vide(), ...s}; } catch { stockage = false; }
 function sauver() {
@@ -6699,7 +6979,7 @@ function nouveaute() {
 // L'import fusionne : on ne perd jamais une étape réussie, et le plus récent gagne.
 function fusionnerExo(z, y) {
   const ok = z.reussi || !!y.reussi;
-  if ((+y.maj || 0) > z.maj) Object.assign(z, {code: y.code == null ? null : String(y.code), essais: +y.essais || 0, indices: +y.indices || 0, solution: !!y.solution, maj: +y.maj});
+  if ((+y.maj || 0) > z.maj) Object.assign(z, {code: y.code == null ? null : String(y.code), essais: +y.essais || 0, indices: +y.indices || 0, solution: !!y.solution, prevu: String(y.prevu || ""), maj: +y.maj});
   z.reussi = ok;
 }
 const estJour = j => /^\d{4}-\d\d-\d\d$/.test(j);
@@ -6726,6 +7006,10 @@ function fusionner(b) {
   for (const [n, c] of Object.entries(b.controles || {})) { const z = etat.controles[n]; if (!z || (c.tentatives || 0) > z.tentatives || (c.meilleur || 0) > z.meilleur) etat.controles[n] = {...c, meilleur: Math.max(c.meilleur || 0, z?.meilleur || 0)}; }
   for (const [n, j] of Object.entries(b.defis || {})) if (estJour(j)) etat.defis[n] ??= j;
   if (b.libre && b.libre.maj > etat.libre.maj) etat.libre = {code: String(b.libre.code), maj: +b.libre.maj};
+  if (b.script && typeof b.script === "object") {
+    for (const {id} of SCRIPT) if (b.script.fait?.[id]) etat.script.fait[id] = true;
+    for (const k of ["idee", "oral"]) if (String(b.script[k] || "").length > etat.script[k].length) etat.script[k] = String(b.script[k]);
+  }
   creerCartes();
 }
 
@@ -6826,6 +7110,20 @@ const resultatAttendu = x => [x.attendu.length > 0 && sortie(x.attendu), x.visue
 const image = r => r.image && el("img", {class: "graphe", alt: "Graphique dessiné par ton programme", src: "data:image/png;base64," + r.image});
 
 /* ---------- Atelier ---------- */
+// À partir du module 3, l'erreur s'affiche comme sur un vrai ordinateur : en anglais, l'explication derrière un bouton.
+function moduleEnCours() {
+  const m = location.hash.match(/(?:\/m|projet\/|controle\/|defi\/)(\d)/);
+  return m ? +m[1] : MODULES.find(m => !controleReussi(m.n))?.n ?? MODULES.length;
+}
+const anglaisDabord = e => moduleEnCours() >= 3 && !/^(TropDeTexte|InputIndisponible)/.test(e.brut);
+const trace = e => (/^(SyntaxError|IndentationError|TabError)/.test(e.brut) ? "" : "Traceback (most recent call last):\n") + (e.ligne ? `  File "programme.py", line ${e.ligne}\n    ${e.texte}\n` : "") + e.brut;
+// Exercices sans résultat donné : l'élève le calcule à la main, et l'appli dit si l'erreur vient du calcul ou du code.
+const memeResultat = (a, b) => { const x = lignesDe(a), y = lignesDe(b), n = t => Number(t.replace(",", ".")); return x.length === y.length && x.every((l, i) => l === y[i] || n(l) === n(y[i])); };
+function aPrevoir(m) {
+  const t = el("textarea", {class: "libre-texte court", "aria-label": "Ton calcul à la main", placeholder: "Une ligne par résultat", oninput: () => { m.prevu = t.value; m.maj = Date.now(); sauver(); }});
+  t.value = m.prevu || "";
+  return [el("p", {}, "Il n'est pas donné, comme au travail. Calcule-le à la main et note-le ici avant de coder. Si ton programme est refusé, l'appli te dira si l'erreur vient de ton calcul ou de ton code."), t];
+}
 function atelier({code, depart, surChange, exercice, fichiers, surResultat, predire, unique, apres}) {
   let aPredire = !!predire, fige = false;
   const res = el("div", {class: "res", "aria-live": "polite"});
@@ -6857,11 +7155,13 @@ function atelier({code, depart, surChange, exercice, fichiers, surResultat, pred
       if (!r.sortie) pre.remove();
       ed.marquer(e.ligne);
       if (source !== depart) noterErreur(source, e);
-      res.append(el("div", {class: "retour non"}, el("p", {class: "tete"}, e.ligne ? `Python s'arrête à la ligne ${e.ligne}` : "Python s'est arrêté"), e.texte && extrait(e.texte), el("p", {}, fmt(e.aide)), el("details", {}, el("summary", {}, "Message d'origine, en anglais"), el("span", {class: "brut"}, e.brut))));
+      res.append(el("div", {class: "retour non"}, el("p", {class: "tete"}, e.ligne ? `Python s'arrête à la ligne ${e.ligne}` : "Python s'est arrêté"), anglaisDabord(e)
+        ? [el("pre", {class: "brut trace"}, trace(e)), el("p", {}, fmt("Lis la dernière ligne : le type d'erreur, puis ce qui bloque. Quelle est ton hypothèse ?")), el("details", {}, el("summary", {}, "Voir l'explication en français"), el("p", {}, fmt(e.aide)))]
+        : [e.texte && extrait(e.texte), el("p", {}, fmt(e.aide)), el("details", {}, el("summary", {}, "Message d'origine, en anglais"), el("span", {class: "brut"}, e.brut))]));
     } else if (valider) {
       const c = r.controle;
       if (!c.reussi) {
-        res.replaceChildren(el("div", {class: "retour non"}, el("p", {class: "tete"}, "Pas encore"), el("p", {}, fmt(c.message))), ...(exercice.attendu.length ? [comparer("Attendu", exercice.attendu.join("\n"), "Ton programme affiche", r.sortie)] : []));
+        res.replaceChildren(el("div", {class: "retour non"}, el("p", {class: "tete"}, "Pas encore"), el("p", {}, fmt(c.message))), ...(exercice.attendu.length && !exercice.aveugle ? [comparer("Attendu", exercice.attendu.join("\n"), "Ton programme affiche", r.sortie)] : []));
       }
     } else if (prediction != null && prediction.trim()) {
       const ok = memeTexte(prediction, r.sortie);
@@ -6956,7 +7256,7 @@ function ecranChoix() {
     el("p", {class: "doux"}, "Tu pourras changer depuis l'accueil.")));
 }
 const ouvrir = l => aller(`#/${l.id}/${finie(l) ? "cours" : suivi(l.id).derniere}`);
-const PARCOURS = MODULES.length * 6;
+const PARCOURS = LECONS.length + MODULES.length * 2;
 const segments = n => [...leconsDe(n).map(finie), projetFait(n), controleReussi(n)];
 function ecranAccueil() {
   const j = etat.jours[auj()] || {}, dues = cartesDues(), nouv = nouveaute(), defi = defiDispo(), s = serie();
@@ -6974,7 +7274,7 @@ function ecranAccueil() {
     nouv && !j.nouv && el("p", {class: "ensuite"}, "Ensuite : ", el("button", {onclick: nouv.aller}, nom))];
   else if (nouv && !j.nouv) une = [el("p", {}, j.rev ? "Séance du jour, étape 2 sur 2" : "Séance du jour"), el("h2", {}, nom), el("p", {}, `${genre}, ${nouv.duree}`), bPrincipal(nouv.commence ? "Reprendre" : "Commencer", nouv.aller)];
   else if (nouv) une = [el("p", {}, "Séance du jour"), el("h2", {}, "C'est fait pour aujourd'hui"), el("p", {}, "Reviens demain : c'est la régularité qui compte."), el("p", {class: "ensuite"}, "Envie de continuer ? ", el("button", {onclick: nouv.aller}, nom))];
-  else une = [el("p", {}, "Parcours terminé"), el("h2", {}, "À toi : ton propre script"), el("p", {}, "Choisis un CSV qui t'intéresse. Sur ton ordinateur, écris un programme qui le lit, calcule et trace un graphique, puis mets-le sur GitHub.")];
+  else une = [el("p", {}, "Parcours terminé"), el("h2", {}, "À toi : ton propre script"), el("p", {}, `${etapesScript()} étape${etapesScript() > 1 ? "s" : ""} sur ${SCRIPT.length}`), bPrincipal(etapesScript() ? "Reprendre" : "Commencer", () => aller("#/script"))];
   const courant = MODULES.find(m => !controleReussi(m.n))?.n;
   let ici = false;
   const rang = (motif, couleur, h, titre, detail, action) => {
@@ -6998,12 +7298,13 @@ function ecranAccueil() {
       rythme(PARCOURS - faites) && el("p", {class: "doux rythme"}, rythme(PARCOURS - faites)),
       MODULES.map(m => {
         const c = etat.controles[m.n], seg = segments(m.n);
-        return el("details", {class: "module", open: m.n === courant}, el("summary", {}, el("h3", {}, `${m.n}. ${m.titre}`), el("span", {class: "segments", role: "img", "aria-label": `${seg.filter(Boolean).length} étapes sur 6`}, seg.map(x => el("i", {class: x ? "plein" : null})))),
-          el("div", {class: "log"}, leconsDe(m.n).map((l, i) => { const a = avancee(l); return rang("motif" + i, COULEURS[i], a * 25, `Leçon ${i + 1} : ${l.titre}`, a === 4 ? "Terminée" : a ? `${a} étape${a > 1 ? "s" : ""} sur 4` : "10 à 15 min", () => ouvrir(l)); }),
+        return el("details", {class: "module", open: m.n === courant}, el("summary", {}, el("h3", {}, `${m.n}. ${m.titre}`), el("span", {class: "segments", role: "img", "aria-label": `${seg.filter(Boolean).length} étapes sur ${seg.length}`}, seg.map(x => el("i", {class: x ? "plein" : null})))),
+          el("div", {class: "log"}, leconsDe(m.n).map((l, i) => { const a = avancee(l); return rang("motif" + (i < 4 ? i : 6), COULEURS[i], a * 25, `Leçon ${i + 1} : ${l.titre}`, a === 4 ? "Terminée" : a ? `${a} étape${a > 1 ? "s" : ""} sur 4` : "10 à 15 min", () => ouvrir(l)); }),
             rang("motif4", "#ffe619", projetFait(m.n) ? 100 : 0, `Mini-projet : ${PROJETS[m.n].titre}`, projetFait(m.n) ? "Réussi" : "20 à 30 min, après les leçons", () => aller(`#/projet/${m.n}`)),
             rang("motif5", "#b9ada0", controleReussi(m.n) ? 100 : 0, "Contrôle sans aide", c?.dernier != null ? `Meilleur score : ${c.meilleur} sur 5` : `15 min, ${SEUIL} sur 5 pour valider`, () => aller(`#/controle/${m.n}`))));
       }),
-      el("p", {class: "doux"}, "On avance de haut en bas, comme un forage : chaque étape terminée remplit sa couche.")),
+      el("p", {class: "doux"}, "On avance de haut en bas, comme un forage : chaque étape terminée remplit sa couche."),
+      el("div", {class: "carte-defi script"}, el("div", {}, el("strong", {}, "Ton script final"), el("p", {class: "doux"}, etapesScript() ? `${etapesScript()} étape${etapesScript() > 1 ? "s" : ""} sur ${SCRIPT.length}` : "Le projet à montrer en entretien. Tu peux déjà choisir ton sujet.")), el("button", {class: "btn", onclick: () => aller("#/script")}, "Ouvrir"))),
     el("section", {}, el("h2", {style: "margin-bottom:10px"}, "Besoin d'aide ?"), el("div", {class: "aides"},
       outil("Mémo", "Retrouver une écriture ou un mot", () => ouvrirMemo(courant || MODULES.length)),
       outil("Méthode", "Que faire quand tu bloques", () => aller("#/methode")),
@@ -7057,7 +7358,9 @@ function panneauExo({but, titre, x, m, intro, sansAide, bravo, suite, surReussit
     surResultat(ok, source, res) {
       if (ok) { m.reussi = true; noterJour("actif"); surReussite?.(); res.prepend(el("div", {class: "retour ok"}, el("p", {class: "tete"}, "Réussi"), el("p", {}, bravo), suite())); }
       else {
-        if (source !== m.dernierRate) { m.essais++; m.dernierRate = source; } // revalider le même code ne compte pas
+        if (source !== m.dernierRate) { m.essais++; m.dernierRate = source; }
+        if (x.aveugle && !$(".brut", res)) res.append(el("p", {class: "diagnostic"}, !m.prevu?.trim() ? "Note d'abord ton calcul à la main dans la consigne : tu sauras si l'erreur vient de lui ou de ton code." : memeResultat(m.prevu, x.attendu.join("\n")) ? "Ton calcul à la main est juste. L'erreur est dans le code." : "Ton calcul à la main ne correspond pas non plus. Relis la consigne avant de toucher au code."));
+        // revalider le même code ne compte pas
         // L'aide est proposée là où on échoue, sans avoir à la chercher.
         if (!sansAide) res.append(el("div", {}, el("button", {class: "btn", onclick: () => {
           if (m.indices < x.indices.length) { m.indices++; m.maj = Date.now(); sauver(); }
@@ -7068,7 +7371,7 @@ function panneauExo({but, titre, x, m, intro, sansAide, bravo, suite, surReussit
     }});
   const d = double(el("div", {class: "texte"}, but, el("h2", {}, titre), intro && el("p", {class: "doux"}, intro), el("p", {}, fmt(x.consigne)),
     x.etapes && el("ol", {class: "etapes-projet"}, x.etapes.map(t => el("li", {}, fmt(t)))),
-    voirFichiers(x.fichiers), el("h3", {}, "Résultat attendu"), resultatAttendu(x), el("h3", {}, sansAide ? "Pas d'indice" : "Si tu bloques"), aide), at);
+    voirFichiers(x.fichiers), el("h3", {}, "Résultat attendu"), x.aveugle ? aPrevoir(m) : resultatAttendu(x), el("h3", {}, sansAide ? "Pas d'indice" : "Si tu bloques"), aide), at);
   return d;
 }
 const ecranExo = (titre, memo, o) => app.replaceChildren(haut(titre, memo), el("main", {class: "corps"}, panneauExo(o)));
@@ -7138,7 +7441,7 @@ function ecranLecon(l, etape) {
   }
   app.replaceChildren(haut(l.titre, l.module), nav, el("main", {class: "corps"}, corps));
 }
-// Module 5 : chaque leçon se termine par le même travail, hors de l'appli.
+// Fin du module 1, puis chaque leçon du module 5 : le même travail, hors de l'appli.
 function surOrdinateur(l, s) {
   const b = el("button", {class: "btn", "aria-pressed": s.ordi, onclick: () => { s.ordi = !s.ordi; sauver(); maj(); }}), maj = () => { b.textContent = s.ordi ? "Fait sur mon ordinateur ✓" : "Je l'ai fait sur mon ordinateur"; b.setAttribute("aria-pressed", !!s.ordi); };
   maj();
@@ -7360,6 +7663,7 @@ const PANNES = [
   ["can't open file 'premier.py': No such file or directory", "Python marche, mais ton programme n'est pas dans le dossier où se trouve le terminal.", ["Affiche le contenu du dossier : `dir` sous Windows, `ls` sur Mac.", "Si `premier.py` n'y est pas, rouvre le terminal dans le bon dossier.", "Si tu vois `premier.py.txt`, renomme le fichier : ton éditeur a ajouté une extension."]],
   ["FileNotFoundError: No such file or directory: 'meteo.csv'", "Ton programme se lance, mais il ne trouve pas le fichier de données.", ["Range le CSV dans le même dossier que le programme.", "Ouvre le terminal dans ce dossier avant de lancer.", "Compare le nom lettre par lettre, avec l'extension."]],
   ["ModuleNotFoundError: No module named 'pandas'", "L'outil n'est pas installé pour le Python que tu utilises.", ["Sous Windows : `py -m pip install pandas matplotlib`.", "Sur Mac : `python3 -m pip install pandas matplotlib`.", "Lance ensuite ton programme avec la même commande, `py` ou `python3`."]],
+  ["TypeError sur une ligne avec .mean() ou .sum()", "La colonne contient du texte. Souvent, ses nombres sont écrits `2,5` au lieu de `2.5`.", ["Ajoute `decimal=\",\"` dans `pd.read_csv(...)`.", "Si l'erreur reste, ouvre le CSV et cherche un mot ou une unité au milieu des nombres."]],
   ["AttributeError: module 'pandas' has no attribute 'read_csv'", "Un de tes fichiers s'appelle sans doute `pandas.py`. Python l'ouvre à la place du vrai outil.", ["Renomme ton fichier, par exemple en `calcul.py`.", "Ne donne jamais à un programme le nom d'un outil : ni `pandas.py`, ni `matplotlib.py`."]],
   ["UnicodeDecodeError: 'utf-8' codec can't decode byte...", "Le CSV vient souvent d'Excel, qui a enregistré les accents autrement.", ["Ajoute `encoding=\"cp1252\"` dans `pd.read_csv(...)`.", "Ou enregistre de nouveau le fichier depuis Excel, au format « CSV UTF-8 »."]],
   [">>> py premier.py puis SyntaxError", "Les trois chevrons `>>>` indiquent que tu es déjà dans Python. La commande `py premier.py` s'écrit dans le terminal, pas ici.", ["Tape `exit()`, puis Entrée.", "Relance ta commande."]],
@@ -7370,6 +7674,35 @@ function ecranOrdinateur() {
   page("Sur mon ordinateur", el("h2", {}, "Quand ça plante hors de l'appli"), el("p", {}, "Lis d'abord la dernière ligne du message : c'est elle qui nomme l'erreur. Cherche-la ensuite ci-dessous."),
     PANNES.map(([m, cause, quoi]) => el("details", {class: "panne-ordi"}, el("summary", {}, el("code", {}, m)), el("p", {}, fmt(cause)), el("ol", {class: "etapes-projet"}, quoi.map(x => el("li", {}, fmt(x)))))),
     el("p", {class: "doux"}, "Ton erreur n'est pas là ? Copie la dernière ligne dans un moteur de recherche, sans le nom de tes fichiers."), el("div", {}, bAccueil()));
+}
+/* Projet final : des étapes, un critère pour chacune, mais jamais le code. */
+const SCRIPT = [
+  {id: "sujet", titre: "Choisis une question et un fichier", quoi: ["Pars d'une question à laquelle un graphique peut répondre, comme « pleut-il plus en hiver ? ».", "Cherche un CSV sur `data.gouv.fr`, ou prends le tien.", "Prends petit : moins de 5 000 lignes et une colonne de nombres au moins."], ok: "Tu peux dire ta question en une phrase, et le fichier est dans ton dossier."},
+  {id: "regarder", titre: "Regarde le fichier avant de coder", quoi: ["Ouvre-le avec un éditeur de texte.", "Note le séparateur, la virgule ou le point des nombres, et le nom exact de deux colonnes."], ok: "Tu sais quoi écrire dans `sep` et `decimal`.", aide: "m5-l2"},
+  {id: "lire", titre: "Lis-le avec Python", quoi: ["Crée un nouveau fichier `.py`, sans recopier un ancien programme.", "Affiche le nombre de lignes et une colonne."], ok: "Le nombre de lignes correspond à celui du fichier, sans compter l'en-tête.", aide: "m5-l2"},
+  {id: "nettoyer", titre: "Compte les trous", quoi: ["Affiche le nombre de cases vides de ta colonne.", "Décide quoi en faire et écris ta raison dans un commentaire."], ok: "Tu peux expliquer ton choix.", aide: "m5-l5"},
+  {id: "calculer", titre: "Calcule deux chiffres", quoi: ["Une moyenne ou un maximum, puis un nombre obtenu avec un filtre.", "Affiche-les dans une phrase."], ok: "Tu as vérifié un résultat à la main, sur quelques lignes.", aide: "m5-l3"},
+  {id: "tracer", titre: "Trace le graphique", quoi: ["Un titre qui répond à ta question, un nom et une unité sur chaque axe.", "Enregistre l'image."], ok: "Une personne qui ne connaît pas ton sujet comprend l'image sans toi.", aide: "m5-l4"},
+  {id: "publier", titre: "Publie sur GitHub", quoi: ["Enregistre le modèle de `README.md` ci-dessous et complète-le.", "Sur `github.com`, crée un dépôt public, puis ajoute tes fichiers avec « Add file » et « Upload files » : le programme, le CSV, l'image et le README.", "Ne publie aucune donnée personnelle : tout le monde pourra lire ces fichiers."], ok: "Le lien s'ouvre dans une fenêtre de navigation privée."},
+  {id: "raconter", titre: "Prépare-toi à en parler", quoi: ["Réécris le programme de mémoire, sans regarder la première version.", "Réponds à voix haute : quelle était ta question ? Qu'est-ce qui a bloqué ? Que ferais-tu avec une semaine de plus ?"], ok: "Tu expliques chaque ligne sans la lire."}
+];
+const etapesScript = () => SCRIPT.filter(x => etat.script.fait[x.id]).length;
+const README = "# Titre du projet\n\nMa question : ...\n\n![Graphique](graphique.png)\n\n## Réponse\n\nCe que montre le graphique, en deux phrases.\n\n## Données\n\nSource : ... (lien et date de téléchargement)\nNettoyage : ce que j'ai fait des cases vides, et pourquoi.\n\n## Lancer le programme\n\n    python -m pip install pandas matplotlib\n    python mon_script.py\n";
+function ecranScript() {
+  const compte = el("p", {class: "doux", "aria-live": "polite"}), maj = () => { compte.textContent = `${etapesScript()} étape${etapesScript() > 1 ? "s" : ""} sur ${SCRIPT.length}`; };
+  const note = (k, nom, ex) => { const t = el("textarea", {class: "libre-texte", "aria-label": nom, placeholder: ex, oninput: () => { etat.script[k] = t.value; sauver(); }}); t.value = etat.script[k]; return t; };
+  const suivante = SCRIPT.find(x => !etat.script.fait[x.id])?.id;
+  maj();
+  page("Ton script final", el("h2", {}, "Un fichier, une question, un graphique"), el("p", {}, fmt("Ce projet se fait sur ton ordinateur. L'appli te guide, mais n'affiche jamais le code : c'est ce qui le rendra défendable en entretien.")), compte,
+    SCRIPT.map((x, i) => {
+      const b = el("button", {class: "btn", onclick: () => { etat.script.fait[x.id] = !etat.script.fait[x.id]; if (etat.script.fait[x.id]) noterJour("actif"); sauver(); etatB(); maj(); }}), etatB = () => { const f = !!etat.script.fait[x.id]; b.textContent = f ? "Fait ✓" : "Marquer comme fait"; b.setAttribute("aria-pressed", f); };
+      etatB();
+      return el("details", {class: "panne-ordi etape-script", open: x.id === suivante}, el("summary", {}, el("strong", {}, `${i + 1}. ${x.titre}`)), el("ol", {class: "etapes-projet"}, x.quoi.map(t => el("li", {}, fmt(t)))),
+        x.id === "sujet" && note("idee", "Ma question et mon fichier", "Ma question, et où j'ai trouvé le fichier"), x.id === "raconter" && note("oral", "Mes réponses", "Tes réponses, en quelques mots"),
+        x.id === "publier" && el("div", {}, el("button", {class: "lien", onclick: () => telecharger("README.md", README, "text/markdown")}, "Enregistrer README.md")),
+        el("p", {class: "critere"}, el("strong", {}, "C'est bon quand : "), fmt(x.ok)),
+        el("div", {class: "outils"}, b, x.aide && el("button", {class: "lien", onclick: () => aller(`#/${x.aide}/cours`)}, `Revoir « ${lecon(x.aide).titre} »`)));
+    }), el("div", {class: "outils"}, bAccueil(), el("button", {class: "lien", onclick: () => aller("#/ordinateur")}, "Ça plante sur mon ordinateur")));
 }
 function ecranMethode() {
   const bloc = (t, ...p) => el("section", {class: "q"}, el("h3", {}, t), p.map(x => Array.isArray(x) ? el("ol", {class: "etapes-projet"}, x.map(y => el("li", {}, fmt(y)))) : el("p", {}, fmt(x))));
@@ -7408,6 +7741,7 @@ function afficher() {
   else if (a === "defi" && DEFIS[b]) ecranDefi(b);
   else if (a === "controle" && CONTROLES[b]) ecranControle(b);
   else if (a === "ordinateur") ecranOrdinateur();
+  else if (a === "script") ecranScript();
   else ecranAccueil();
 }
 /* Clavier du téléphone : la hauteur suit la zone visible, la barre de symboles reste au-dessus. */
