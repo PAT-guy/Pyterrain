@@ -224,6 +224,32 @@ async function donnees(b, m, options) {
   await c.close();
 }
 
+// Ordinateur : deux zones qui défilent au plus, graphique entier, boutons toujours visibles.
+async function ergonomie(b, m) {
+  if (m === "tel") return;
+  for (const [l, h] of [[1920, 900], [1366, 650]]) {
+    const c = await b.newContext({viewport: {width: l, height: h}}), n = `${l}x${h}`;
+    await c.route("https://cdn.jsdelivr.net/**", r => { const f = r.request().url().split("/full/")[1]; return r.fulfill({body: fs.readFileSync(path.join(P, f)), contentType: TYPES[path.extname(f)] || "application/octet-stream", headers: {"access-control-allow-origin": "*"}}); });
+    await c.route(SITE + "**", r => r.fulfill({body: fs.readFileSync(path.join(R, "index.html")), contentType: "text/html; charset=utf-8"}));
+    const p = await c.newPage(); p.setDefaultTimeout(30000); p.on("pageerror", e => dire(n, "erreur JavaScript : " + e.message, false));
+    const pret = () => p.waitForFunction(() => py.etat === "pret"), entier = s => p.locator(s).last().evaluate(e => { const r = e.getBoundingClientRect(), a = document.querySelector(".atelier").getBoundingClientRect(), k = document.querySelector(".cmd").getBoundingClientRect(); return r.height > 0 && r.top >= k.bottom - 1 && r.bottom <= a.bottom + 1; });
+    const boutons = () => p.locator(".cmd").evaluate(e => { const r = e.getBoundingClientRect(); return r.top >= 0 && r.bottom <= innerHeight + 1; });
+    await p.goto(SITE); await p.evaluate(() => { etat.mode = "pc"; sauver(); location.hash = "#/m5-l4/cours"; }); await pret(); await p.locator(".cmd .btn").first().click(); await p.locator(".graphe").waitFor(); await p.waitForTimeout(150);
+    const zones = await p.evaluate(() => [...document.querySelectorAll("#app *")].filter(e => e.scrollHeight > e.clientHeight + 1 && /auto|scroll/.test(getComputedStyle(e).overflowY)).map(e => e.className || e.tagName));
+    dire(n, "zones qui défilent : " + zones.join(", "), zones.length <= 2 && zones.every(z => ["texte", "atelier"].includes(z)));
+    dire(n, "graphique entier et boutons visibles", await entier(".graphe") && await boutons()); await p.screenshot({path: path.join(CAP, `ergo-${n}.png`)});
+    if (h === 900) dire(n, "code et graphique visibles ensemble, sans défiler", await p.locator(".atelier").evaluate(e => e.scrollHeight <= e.clientHeight + 1));
+    await p.evaluate(() => { location.hash = "#/m5-l4/ecrire"; }); await p.locator("h2", {hasText: "À toi d'écrire"}).waitFor(); await p.locator(".ed textarea").fill(D.lecons.at(-1).ecrire.solution.replace(/plt.title.*\n/, "")); await pret(); await p.locator(".cmd .btn").nth(1).click(); await p.locator(".retour.non").waitFor(); await p.waitForTimeout(150);
+    dire(n, "message d'erreur visible en premier", await p.locator(".retour.non").evaluate(e => { const r = e.getBoundingClientRect(); return r.top >= document.querySelector(".cmd").getBoundingClientRect().bottom - 1 && r.bottom <= innerHeight; })); await p.screenshot({path: path.join(CAP, `ergo-refus-${n}.png`)});
+    // Un programme de 50 lignes : tout s'affiche, le curseur reste visible en écrivant, les boutons aussi.
+    await p.evaluate(() => { location.hash = "#/libre"; }); await p.locator("h1", {hasText: "Essai libre"}).waitFor(); await p.locator(".ed textarea").fill(Array.from({length: 50}, (_, i) => "x = " + i).join("\n")); await p.keyboard.press("Control+End"); await p.keyboard.type("\nprint(x)");
+    const fin = await p.evaluate(() => { const t = document.querySelector(".ed textarea"), r = t.getBoundingClientRect(), y = r.top + 12 + 51 * parseFloat(getComputedStyle(t).lineHeight), k = document.querySelector(".cmd").getBoundingClientRect(); return {entier: t.scrollHeight <= t.clientHeight + 1, ligne: y - 20 > 60 && y <= k.top + 1}; });
+    dire(n, "programme long " + JSON.stringify(fin), fin.entier && fin.ligne && await boutons());
+    await pret(); await p.keyboard.press("Control+Enter"); await p.locator(".res pre", {hasText: "49"}).waitFor(); await pret(); dire(n, "résultat visible après un programme long", await entier(".res pre") && await boutons());
+    await c.close();
+  }
+}
+
 // Nouvelle version : le bandeau apparaît, se ferme, et recharge vraiment la nouvelle page.
 async function maj(b, m, options) {
   const c = await b.newContext(options), page = fs.readFileSync(path.join(R, "index.html"), "utf8"), V = page.match(/name="version" content="([^"]+)"/)[1];
@@ -247,7 +273,7 @@ async function maj(b, m, options) {
 (async () => {
   const b = await chromium.launch();
   // node tests/test_navigateur.js entrainement : une seule partie, pour aller plus vite.
-  const parties = Object.entries({parcours, affichage, entrainement, donnees, maj}).filter(([n]) => !process.argv[2] || n === process.argv[2]).map(x => x[1]);
+  const parties = Object.entries({parcours, affichage, entrainement, donnees, ergonomie, maj}).filter(([n]) => !process.argv[2] || n === process.argv[2]).map(x => x[1]);
   const r = await Promise.allSettled(parties.flatMap(f => [f(b, "pc", {viewport: {width: 1280, height: 800}}), f(b, "tel", devices["Pixel 7"])]));
   for (const x of r) if (x.status === "rejected") dire("", String(x.reason), false);
   await b.close(); console.log(echecs ? `${echecs} échec(s)` : "Tout passe."); process.exit(echecs ? 1 : 0);

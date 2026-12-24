@@ -300,7 +300,7 @@ function atelier({code, depart, surChange, exercice, fichiers, surResultat, pred
     res.replaceChildren(el("strong", {}, "Avant d'exécuter : que va afficher ce code ?"), t, el("div", {class: "outils"},
       el("button", {class: "btn fort", onclick: () => { aPredire = false; lancer(false, t.value); }}, "Comparer"),
       el("button", {class: "lien", onclick: () => { aPredire = false; lancer(false); }}, "Exécuter sans prédire")));
-    t.focus();
+    montrer(); t.focus({preventScroll: true});
   }
   async function lancer(valider, prediction) {
     if (py.etat !== "pret" || (valider && fige)) return;
@@ -328,10 +328,20 @@ function atelier({code, depart, surChange, exercice, fichiers, surResultat, pred
       const ok = memeTexte(prediction, r.sortie);
       res.replaceChildren(el("div", {class: "retour " + (ok ? "ok" : "non")}, el("p", {class: "tete"}, ok ? "Bien prédit" : "Il y a un écart"), el("p", {}, ok ? "Tu lis ce code comme Python." : "Cherche pourquoi la ligne surlignée diffère avant de continuer.")), comparer("Ta prédiction", prediction, "Python affiche", r.sortie));
     } else if (!r.sortie && !r.image) res.replaceChildren(el("p", {class: "doux"}, "Le code s'est exécuté sans rien afficher. Il manque peut-être un print()."));
-    if (r.image) res.append(image(r));
+    if (r.image) { const i = image(r); i.onload = montrer; res.append(i); }
     if (valider) { if (unique && !r.erreur && !r.interrompu) fige = true; surResultat(!!r.controle?.reussi, source, res, r); py.suivre(); }
     if (apres && !r.erreur && !r.interrompu) res.append(el("div", {}, apres()));
-    res.scrollTop = 0;
+    res.scrollTop = 0; montrer();
+  }
+  // Sur ordinateur, le code et le résultat défilent ensemble : on descend juste assez pour voir le résultat.
+  function montrer() {
+    if (etat.mode !== "pc" || !res.lastElementChild) return;
+    // Le graphique prend la place libre sous le code, sans descendre sous une taille lisible.
+    const autres = [...res.children].filter(e => !e.matches(".graphe")).reduce((s, e) => s + e.offsetHeight + 9, 0);
+    boite.style.setProperty("--graphe", Math.max(300, boite.clientHeight - ed.boite.offsetHeight - $(".cmd", boite).offsetHeight - autres - 34) + "px");
+    const cmd = $(".cmd", boite).offsetHeight, haut = boite.getBoundingClientRect().top;
+    const bas = res.lastElementChild.getBoundingClientRect().bottom + 18 - haut - boite.clientHeight, max = res.getBoundingClientRect().top - haut - cmd;
+    boite.scrollTop += Math.max(Math.min(bas, max), Math.min(max, 0));
   }
   py.suivre = () => {
     const s = Math.round((Date.now() - py.debut) / 1000);
