@@ -7,6 +7,8 @@ const TYPES = {".js": "text/javascript", ".wasm": "application/wasm", ".zip": "a
 const D = JSON.parse(fs.readFileSync(path.join(R, "src/contenu.json"), "utf8")), SITE = "https://pyterrain.test/";
 fs.mkdirSync(CAP, {recursive: true});
 let echecs = 0;
+// Le premier chargement de pandas prend 6 s au calme, 40 s si toutes les parties tournent à la fois.
+const OUTILS = {timeout: 60000};
 const dire = (m, nom, ok) => { if (!ok) echecs++; console.log(ok ? "ok    " : "ÉCHEC ", m, nom); };
 
 // Textes trop peu contrastés (moins de 4,5) et débordements en largeur.
@@ -120,7 +122,7 @@ async function affichage(b, m, options) {
   for (const theme of ["clair", "sombre"]) for (const taille of ["petit", "normal", "grand"]) {
     await p.evaluate(a => { etat.affichage = a; appliquerAffichage(); }, {theme, taille, colonnes: "normal"});
     const mauvais = [];
-    for (const h of ["", "m1-l1/cours", "m1-l1/qcm", "m1-l1/reparer", "m1-l1/bilan", "m5-l1/bilan", "m5-l2/cours", "m5-l4/ecrire", "projet/5", "controle/1", "projet/2", "defi/1", "revision", "express", "cartes", "ordre", "carnet", "methode", "libre"]) {
+    for (const h of ["", "m1-l1/cours", "m1-l1/qcm", "m1-l1/reparer", "m1-l1/bilan", "m5-l1/bilan", "m5-l2/cours", "m5-l4/ecrire", "projet/5", "controle/1", "projet/2", "defi/1", "revision", "express", "cartes", "ordre", "carnet", "methode", "ordinateur", "libre"]) {
       await p.evaluate(h => { location.hash = "#/" + h; }, h); await p.waitForTimeout(40);
       if (!h) await p.evaluate(() => document.querySelectorAll("details").forEach(d => { d.open = true; }));
       if (m === "tel" && h === "libre") { const x = await p.evaluate(() => parseFloat(getComputedStyle(document.querySelector(".ed textarea")).fontSize)); if (x < 16) mauvais.push("éditeur trop petit"); }
@@ -129,7 +131,7 @@ async function affichage(b, m, options) {
       const r = await p.evaluate(controleVisuel); if (r.length) mauvais.push(h + " : " + r.join(" | "));
       if (["", "m1-l1/cours"].includes(h)) await p.screenshot({path: path.join(CAP, `${m}-${theme}-${taille}-${h ? "cours" : "accueil"}.png`)});
     }
-    dire(m, `19 écrans, thème ${theme}, taille ${taille} ${mauvais.join(" ; ")}`, !mauvais.length);
+    dire(m, `20 écrans, thème ${theme}, taille ${taille} ${mauvais.join(" ; ")}`, !mauvais.length);
   }
   await c.close();
 }
@@ -190,10 +192,10 @@ async function entrainement(b, m, options) {
     const decaler = async t => { const zone = p.getByRole("group", {name: "Ton programme"}).locator("[aria-pressed=true]"); for (let g = 0; g < 9; g++) { const y = await zone.textContent(), e = y.length - y.trimStart().length, v = t.length - t.trimStart().length; if (e === v) break; await clic(e < v ? "Décaler à droite" : "Décaler à gauche"); } };
     for (const [i, t] of lignes.entries()) { await poser(t); await decaler(t); if (!k && i === 1) await visuel("ordre"); }
     if (!k) { // une ligne déplacée puis remise, une ligne retirée puis reposée
-      await clic("Monter"); await clic("Vérifier"); await p.locator(".retour").last().waitFor();
+      await clic("Monter"); await clic("Vérifier"); await p.locator(".retour").last().waitFor(OUTILS);
       if (await p.locator(".retour.non").count()) { await visuel("ordre-rate"); await clic("Descendre"); await clic("Retirer"); await poser(lignes.at(-1)); await decaler(lignes.at(-1)); await clic("Vérifier"); }
     } else await clic("Vérifier");
-    await p.locator(".retour.ok").waitFor(); if (k === 1) await visuel("ordre-reussi"); await clic("Un autre programme");
+    await p.locator(".retour.ok").waitFor(OUTILS); if (k === 1) await visuel("ordre-reussi"); await clic("Un autre programme");
   }
   dire(m, `${faits.size} programmes remis en ordre, tous différents`, faits.size === 7);
   await c.close();
@@ -250,6 +252,35 @@ async function ergonomie(b, m) {
   }
 }
 
+// V0.11 : échéance, copie de la progression, ordre de l'accueil, QCM lisible, page de dépannage.
+async function accueil(b, m, options) {
+  const c = await b.newContext({...options, acceptDownloads: true}); await c.route("https://cdn.jsdelivr.net/**", r => r.abort());
+  await c.route(SITE + "**", r => r.fulfill({body: fs.readFileSync(path.join(R, "index.html")), contentType: "text/html; charset=utf-8"}));
+  const p = await c.newPage(); p.setDefaultTimeout(8000); p.on("pageerror", e => dire(m, "erreur JavaScript : " + e.message, false));
+  await p.clock.setFixedTime(new Date("2026-12-24T12:00:00"));
+  const clic = n => p.getByRole("button", {name: n, exact: true}).filter({visible: true}).first().click(), rythme = () => p.locator(".rythme").textContent(), copie = () => p.locator(".copie").count();
+  const visuel = async nom => { const r = await p.evaluate(controleVisuel); dire(m, "visuel " + nom + " " + r.join(" | "), !r.length); await p.screenshot({path: path.join(CAP, `${m}-${nom}.png`)}); };
+  // Une sauvegarde de la V0.10, sans échéance ni copie.
+  await p.goto(SITE); await p.evaluate(m => { const v = {...vide(), mode: m}; for (const k of ["echeance", "copie", "plusTard"]) delete v[k]; v.jours = {"2026-12-22": {nouv: true}, "2026-12-23": {nouv: true}}; localStorage.setItem("pyterrain", JSON.stringify(v)); }, m); await p.reload();
+  dire(m, "rythme : " + await rythme(), (await rythme()).startsWith("Vise 5 étapes par semaine pour finir le 07/02.") && await copie() === 0);
+  await p.evaluate(() => { const l = lecon("m1-l1"), s = suivi("m1-l1"); s.cours = true; l.qcm.forEach((_, i) => { s.qcm[i] = {juste: true, essais: 1}; }); for (const k of ["reparer", "ecrire"]) suiviEx("m1-l1", k).reussi = true; creerCartes(); noterJour("nouv"); afficher(); });
+  dire(m, "S'entraîner avant le parcours", await p.evaluate(() => { const h = [...document.querySelectorAll("h2")].map(x => x.textContent); return h.indexOf("S'entraîner") > 0 && h.indexOf("S'entraîner") < h.indexOf("Ton parcours"); }));
+  dire(m, "copie proposée après trois jours", await copie() === 1); dire(m, "texte du rappel assez large", (await p.locator(".copie > div").first().boundingBox()).width >= 260); await visuel("accueil-copie");
+  await clic("Plus tard"); const cache = await copie() === 0; await p.clock.setFixedTime(new Date("2026-12-27T12:00:00")); await p.reload(); dire(m, "« Plus tard » attend trois jours", cache && await copie() === 1);
+  const [f] = await Promise.all([p.waitForEvent("download"), clic("Enregistrer")]); const j = JSON.parse(fs.readFileSync(await f.path(), "utf8"));
+  dire(m, "copie complète, puis plus de rappel", j.lecons["m1-l1"].cours && j.copie === "2026-12-27" && await copie() === 0);
+  await p.clock.setFixedTime(new Date("2027-01-04T12:00:00")); await p.reload(); const rien = await copie() === 0; await p.evaluate(() => { noterJour("nouv"); afficher(); }); dire(m, "rappel une semaine après, seulement si tu as travaillé", rien && await copie() === 1);
+  await p.locator("summary", {hasText: "Réglages"}).click(); await p.locator("#echeance").fill("2027-01-20"); dire(m, "échéance proche : " + await rythme(), (await rythme()).startsWith("Il reste 16 jours"));
+  await p.reload(); dire(m, "échéance gardée", (await rythme()).startsWith("Il reste 16 jours")); await p.locator("summary", {hasText: "Réglages"}).click(); await visuel("reglages-echeance");
+  await p.locator("#echeance").fill(""); dire(m, "sans échéance, rien ne s'affiche", await p.locator(".rythme").count() === 0);
+  // QCM : l'explication ne doit jamais finir sous le bouton du bas.
+  await p.evaluate(() => { location.hash = "#/m1-l4/qcm"; }); await p.locator("section.q").first().waitFor(); const caches = [];
+  for (const [i, q] of D.lecons[3].qcm.entries()) { await p.locator("section.q").nth(i).locator(".opt").nth(q.bonne).click(); const v = await p.locator("section.q").nth(i).locator(".retour").evaluate(e => e.getBoundingClientRect().bottom <= document.querySelector(".pied").getBoundingClientRect().top + 1); if (!v) caches.push(i + 1); }
+  dire(m, "explications du QCM visibles " + caches.join(), !caches.length); dire(m, "réponses non choisies lisibles", await p.evaluate(() => [...document.querySelectorAll(".opt:disabled")].every(e => getComputedStyle(e).opacity === "1"))); await visuel("qcm-lisible");
+  await p.evaluate(() => { location.hash = "#/m5-l1/bilan"; }); await clic("Ça ne marche pas ?"); await p.locator("h1", {hasText: "Sur mon ordinateur"}).waitFor(); await p.locator(".panne-ordi summary").nth(3).click(); dire(m, "page de dépannage", await p.getByText("py -m pip install pandas matplotlib").isVisible()); await visuel("depannage");
+  await c.close();
+}
+
 // Nouvelle version : le bandeau apparaît, se ferme, et recharge vraiment la nouvelle page.
 async function maj(b, m, options) {
   const c = await b.newContext(options), page = fs.readFileSync(path.join(R, "index.html"), "utf8"), V = page.match(/name="version" content="([^"]+)"/)[1];
@@ -273,7 +304,7 @@ async function maj(b, m, options) {
 (async () => {
   const b = await chromium.launch();
   // node tests/test_navigateur.js entrainement : une seule partie, pour aller plus vite.
-  const parties = Object.entries({parcours, affichage, entrainement, donnees, ergonomie, maj}).filter(([n]) => !process.argv[2] || n === process.argv[2]).map(x => x[1]);
+  const parties = Object.entries({parcours, affichage, entrainement, donnees, ergonomie, accueil, maj}).filter(([n]) => !process.argv[2] || n === process.argv[2]).map(x => x[1]);
   const r = await Promise.allSettled(parties.flatMap(f => [f(b, "pc", {viewport: {width: 1280, height: 800}}), f(b, "tel", devices["Pixel 7"])]));
   for (const x of r) if (x.status === "rejected") dire("", String(x.reason), false);
   await b.close(); console.log(echecs ? `${echecs} échec(s)` : "Tout passe."); process.exit(echecs ? 1 : 0);

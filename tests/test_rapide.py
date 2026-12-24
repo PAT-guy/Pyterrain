@@ -88,11 +88,14 @@ for code, extrait in [
     ("t = [1]\nprint(t[4])", "position"), ("x = 3\nprint(x[0])", "simple nombre"),
     ("t = [1]\nt = t.append(2)\nprint(t[0])", "`None`"), ("t = [1]\nt = t.append(2)\nt.append(3)", "`None`"),
     ("t = [1]\nt = t.append(2)\nfor x in t:\n    print(x)", "`None`"), ("t = [1]\nt.push(2)", "orthographe"),
-    ('open("rien.txt")', "ne trouve pas ce fichier"), ('df = pd.read_csv("a.csv")', "import pandas as pd"), ("plt.plot([1], [2])", "import matplotlib"),
+    ('open("rien.txt")', "ne trouve pas ce fichier"), ('df = pd.read_csv("a.csv")', "import pandas as pd"), ("plt.plot([1], [2])", "import matplotlib"), ('t = 1\nprint(f"a {t")', "accolade"),
     ('import pandas as pd\ndf = pd.DataFrame({"a": [1]})\nprint(df["A"])', "colonne"), ("import matplotlib.pyplot as plt\nplt.plot([1, 2], [1])", "même longueur"),
 ]:
     e = jouer(code)["erreur"]
     verifier(f"explication de {code!r}", e and extrait in e["aide"])
+
+r = jouer('n = 2\nprint("a {n}")', [["lignes == ['a 2']", "Faux."]])
+verifier("oubli du f devant le guillemet", "la lettre `f`" in r["controle"]["message"])
 
 version, page = construire.assembler()
 verifier("index.html n'est pas à jour : lance construire.py", (RACINE / "index.html").read_text(encoding="utf-8") == page)

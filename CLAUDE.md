@@ -24,7 +24,7 @@ les sources ont été reconstituées à partir de la V0.4.
 - `src/style.css` : mise en page. `src/theme.css` : thème « éditeur de code », chargé après, avec les réglages d'affichage (thème clair, taille, colonnes).
   Toute taille de texte en pixels s'écrit `calc(16px*var(--t))`, sinon le réglage de taille ne l'atteint pas.
   Sur ordinateur, deux zones défilent au plus : le cours, et l'atelier entier (code, boutons, résultat). Ne pas remettre de défilement dans `.ed` ou `.res`.
-- `src/contenu.json` : 20 leçons, exercices, projets, contrôles, défis, mémos, 56 cartes à écrire (`fiches`).
+- `src/contenu.json` : 20 leçons, exercices, projets, contrôles, défis, mémos, 57 cartes à écrire (`fiches`).
 - `src/moteur.py` : exécute le code de l'élève, le contrôle et explique les erreurs.
 - `src/worker.js` : charge Pyodide 0.29.4 depuis jsDelivr, à part de la page. `pandas` et `matplotlib` ne sont chargés que si le code les utilise, avant le chronomètre de 5 secondes.
 - `src/app.js` : écrans, progression, révision espacée.
@@ -45,7 +45,7 @@ Pas de score ni de nouveaux modes pour l'instant.
     npm install --no-save playwright pyodide@0.29.4
     node tests/test_navigateur.js
 
-Le second (environ une minute, ou une partie seule avec `parcours`, `affichage` ou `entrainement`, `donnees`, `ergonomie`, `maj` en argument) utilise le vrai Pyodide, mais servi en local et non par jsDelivr.
+Le second (environ une minute, ou une partie seule avec `parcours`, `affichage` ou `entrainement`, `donnees`, `ergonomie`, `accueil`, `maj` en argument) utilise le vrai Pyodide, mais servi en local et non par jsDelivr.
 Les parties `parcours`, `entrainement` et `donnees` ont besoin des fichiers `.whl` de `pandas`, `matplotlib` et leurs dépendances dans le dossier de Pyodide : les prendre dans `pyodide-0.29.4.tar.bz2`, publié sur le GitHub de Pyodide (400 Mo).
 Si Playwright est déjà installé, n'installer que Pyodide, ou indiquer son dossier avec `PYODIDE=`.
 
@@ -63,6 +63,14 @@ Cinq ou six commandes de `pandas` et `matplotlib`, pas un cours complet.
 Technique : un exercice peut avoir `fichiers` (nom et contenu) et `visuel` (graphique attendu, décrit). Contrôles disponibles : `g` (graphique), `cree(nom)`, `rejouer_fichier(nom, contenu)`, `regraphe(nom, contenu)`.
 Calendrier : module 5 du 15 janvier au 5 février, puis script personnel jusqu'au 28 février.
 Refusé pour l'instant : badges, comptes, synchronisation, nouveau design, exercices en plus sur les modules 1 à 4.
+
+## Améliorations retenues par le council le 24 décembre 2026
+
+Lot 1, fait dans la V0.11 : rappel de copie, échéance et rythme, « S'entraîner » remonté, QCM lisible, f-strings, page de dépannage.
+Lot 2, à lancer quand l'utilisateur aura fini le module 1, avant le 15 janvier : projet final guidé, installer Python dès la fin du module 1,
+données sales, erreur en anglais d'abord à partir du module 3, exercices sans résultat attendu.
+Lot 3, en février : réécrire un mini-projet de mémoire, mode « Entretien » avec les questions orales, appli installable et hors ligne, tests sur vrais appareils.
+L'échéance est dans `etat.echeance` (28 février 2027 par défaut). Les trois dernières semaines sont réservées au script.
 
 ## Reste à faire
 
