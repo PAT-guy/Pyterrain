@@ -6136,5 +6136,96 @@
   {"id": "m5-l4-f2", "lecon": "m5-l4", "consigne": "Trace la colonne `pluie` de `df` en fonction de la colonne `jour`.", "reponses": ["plt.plot(df[\"jour\"], df[\"pluie\"])"]},
   {"id": "m5-l4-f3", "lecon": "m5-l4", "consigne": "Donne au graphique le titre `Pluie`.", "reponses": ["plt.title(\"Pluie\")"]},
   {"id": "m5-l4-f4", "lecon": "m5-l4", "consigne": "Enregistre le graphique sous le nom `pluie.png`.", "reponses": ["plt.savefig(\"pluie.png\")"]}
+ ],
+ "entretien": [
+  {
+   "id": "erreur",
+   "apres": "m1-l4",
+   "question": "Ton programme affiche une erreur que tu n'as jamais vue. Que fais-tu ?",
+   "points": [
+    "Lire la dernière ligne du message, puis la ligne de code signalée.",
+    "Donner une hypothèse, puis changer une seule chose à la fois.",
+    "Chercher le message, puis demander de l'aide en disant ce que tu as déjà essayé."
+   ]
+  },
+  {
+   "id": "juste",
+   "apres": "m1-l4",
+   "question": "Ton programme ne plante pas. Comment sais-tu que son résultat est juste ?",
+   "points": [
+    "Un cas simple, calculé à la main.",
+    "Les limites : zéro, une liste vide, la valeur exacte du seuil.",
+    "Un exemple réel où tu as trouvé une erreur de cette façon."
+   ]
+  },
+  {
+   "id": "appris",
+   "apres": "m1-l4",
+   "question": "Comment as-tu appris Python ?",
+   "points": [
+    "Depuis quand et à quel rythme.",
+    "Ce que tu sais faire seul aujourd'hui, avec un exemple.",
+    "Reste exact : on peut te demander de le montrer."
+   ]
+  },
+  {
+   "id": "ia",
+   "apres": "m1-l4",
+   "question": "Utilises-tu une IA pour coder ?",
+   "points": [
+    "Dis la vérité, avec un exemple précis.",
+    "Ce que tu lui demandes, et ce que tu écris toi-même.",
+    "Comment tu vérifies ce qu'elle répond."
+   ]
+  },
+  {
+   "id": "limites",
+   "apres": "m2-l4",
+   "question": "Que ne sais-tu pas encore faire en Python ?",
+   "points": [
+    "Une vraie limite, sans t'excuser.",
+    "Ce que tu comptes apprendre ensuite, et pourquoi.",
+    "Un exemple de notion apprise récemment."
+   ]
+  },
+  {
+   "id": "tableur",
+   "apres": "m5-l2",
+   "question": "Pourquoi utiliser Python plutôt qu'un tableur ?",
+   "points": [
+    "On relance le même programme sur un nouveau fichier, sans refaire les gestes.",
+    "Chaque étape est écrite, donc on peut la vérifier.",
+    "Pour un petit calcul fait une seule fois, le tableur reste plus rapide."
+   ]
+  },
+  {
+   "id": "projet",
+   "apres": "script",
+   "question": "Présente ton projet Python en une minute.",
+   "points": [
+    "Ta question, puis d'où viennent les données.",
+    "Ce que montre le graphique, en une phrase.",
+    "Un choix que tu as fait, comme le traitement des cases vides."
+   ]
+  },
+  {
+   "id": "bloque",
+   "apres": "script",
+   "question": "Qu'est-ce qui t'a le plus bloqué dans ton projet ?",
+   "points": [
+    "Un seul problème, raconté dans l'ordre.",
+    "Ce que tu as essayé, même ce qui n'a pas marché.",
+    "Ce que tu ferais plus vite aujourd'hui."
+   ]
+  },
+  {
+   "id": "suite",
+   "apres": "script",
+   "question": "Que ferais-tu avec une semaine de plus sur ton projet ?",
+   "points": [
+    "Une amélioration précise, pas une liste.",
+    "Ce qu'elle apporterait à une personne qui lit ton graphique."
+   ]
+  }
  ]
 }

@@ -126,3 +126,9 @@ body{display:flex;flex-direction:column}
 .diagnostic{border-left:4px solid var(--action);padding:8px 12px}
 .script{margin-top:14px}
 .etape-script{display:block}.etape-script[open]>*+*{margin-top:12px}.etape-script .outils{margin-bottom:14px}
+
+/* ---------- V0.13 ---------- */
+.chrono{font-family:var(--mono);font-size:calc(22px*var(--t));color:var(--action)}
+.reponse{display:grid;gap:14px}.reponse:empty{display:none}
+.essais{list-style:none;margin:0;padding:0;display:grid;gap:8px}
+.essais li{border-left:4px solid var(--action);padding:4px 12px}.essais .oui{border-color:#8fdc97}

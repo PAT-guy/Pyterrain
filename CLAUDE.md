@@ -29,6 +29,8 @@ les sources ont été reconstituées à partir de la V0.4.
 - `src/worker.js` : charge Pyodide 0.29.4 depuis jsDelivr, à part de la page. `pandas` et `matplotlib` ne sont chargés que si le code les utilise, avant le chronomètre de 5 secondes.
 - `src/app.js` : écrans, progression, révision espacée.
 - `version.json` : généré. La page en ligne le lit pour proposer de recharger quand une version plus récente est publiée.
+- `src/sw.js` : mode hors ligne, copié à la racine par `construire.py`. La page vient du réseau d'abord (la copie sert en secours), les fichiers de Python de la copie d'abord. Ne pas inverser : l'utilisateur resterait bloqué sur une vieille version.
+- `manifest.webmanifest` et `icones/` : appli installable. Les PNG viennent de `src/logo.svg`, à refaire si le logo change.
 - `src/logo.svg` : logo et icône d'onglet.
 
 ## S'entraîner (V0.7)
@@ -36,7 +38,7 @@ les sources ont été reconstituées à partir de la V0.4.
 Trois modes sur l'accueil, limités aux leçons terminées : Express (QCM), Cartes à écrire, Remettre en ordre.
 Les cartes suivent les intervalles 1, 2, 4, 8, 16 jours sous la clé `fiche/<id>` : ne pas renommer un identifiant.
 S'entraîner en avance ne repousse pas une carte, se tromper la ramène au lendemain.
-Pas de score ni de nouveaux modes pour l'instant.
+Quatrième mode depuis la V0.13 : Entretien. Pas de score ni d'autre mode pour l'instant.
 
 ## Tests
 
@@ -45,8 +47,8 @@ Pas de score ni de nouveaux modes pour l'instant.
     npm install --no-save playwright pyodide@0.29.4
     node tests/test_navigateur.js
 
-Le second (environ une minute, ou une partie seule avec `parcours`, `affichage` ou `entrainement`, `donnees`, `ergonomie`, `accueil`, `autonomie`, `maj` en argument) utilise le vrai Pyodide, mais servi en local et non par jsDelivr.
-Les parties `parcours`, `entrainement`, `donnees` et `autonomie` ont besoin des fichiers `.whl` de `pandas`, `matplotlib` et leurs dépendances dans le dossier de Pyodide : les prendre dans `pyodide-0.29.4.tar.bz2`, publié sur le GitHub de Pyodide (400 Mo).
+Le second (environ une minute, ou une partie seule avec `parcours`, `affichage` ou `entrainement`, `donnees`, `ergonomie`, `accueil`, `autonomie`, `oral`, `horsligne`, `maj` en argument) utilise le vrai Pyodide, mais servi en local et non par jsDelivr.
+Les parties `parcours`, `entrainement`, `donnees`, `autonomie` et `horsligne` ont besoin des fichiers `.whl` de `pandas`, `matplotlib` et leurs dépendances dans le dossier de Pyodide : les prendre dans `pyodide-0.29.4.tar.bz2`, publié sur le GitHub de Pyodide (400 Mo).
 Si Playwright est déjà installé, n'installer que Pyodide, ou indiquer son dossier avec `PYODIDE=`.
 
 ## Plan validé le 23 décembre 2026
@@ -70,7 +72,9 @@ Lot 1, fait dans la V0.11 : rappel de copie, échéance et rythme, « S'entraîn
 Lot 2, fait dans la V0.12 : projet final guidé (`#/script`, tableau `SCRIPT`, état dans `etat.script`), Python installé au bilan de `m1-l4`,
 leçon `m5-l5` « Nettoyer un fichier » placée avant `m5-l4` (l'ordre du tableau compte, pas l'identifiant), erreur en anglais d'abord à partir du module 3,
 exercices sans résultat donné (`aveugle: true`, calcul à la main gardé dans `prevu`). Le script final n'affiche jamais de code : garder ce principe.
-Lot 3, en février : réécrire un mini-projet de mémoire, mode « Entretien » avec les questions orales, appli installable et hors ligne, tests sur vrais appareils.
+Lot 3, fait dans la V0.13 : mini-projet à réécrire de mémoire une semaine après (`#/memoire/<n>`, `etat.exos["memoire-<n>"]`), mode « Entretien » (`#/entretien`,
+questions orales des leçons finies et `entretien` dans `contenu.json`, réponses dans `etat.oral`), appli installable et hors ligne, test de l'appareil (`#/installer`).
+Reste du lot 3 : lancer ce test sur un vrai téléphone, Safari et Firefox. Seul l'utilisateur peut le faire, il envoie le rapport.
 L'échéance est dans `etat.echeance` (28 février 2027 par défaut). Les trois dernières semaines sont réservées au script.
 
 ## Reste à faire

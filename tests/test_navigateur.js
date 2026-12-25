@@ -1,7 +1,7 @@
 // Vraie page, vrai Pyodide, vrais clics, en affichage PC et téléphone.
 // Préparer : npm install --no-save playwright pyodide@0.29.4     Lancer : node tests/test_navigateur.js
 // PYODIDE=dossier permet d'indiquer où se trouvent les fichiers de Pyodide.
-const {chromium, devices} = require("playwright"), fs = require("fs"), path = require("path");
+const {chromium, devices} = require("playwright"), fs = require("fs"), path = require("path"), http = require("http");
 const R = path.join(__dirname, ".."), P = process.env.PYODIDE || path.join(R, "node_modules/pyodide"), CAP = path.join(__dirname, "captures");
 const TYPES = {".js": "text/javascript", ".wasm": "application/wasm", ".zip": "application/zip", ".json": "application/json"};
 const D = JSON.parse(fs.readFileSync(path.join(R, "src/contenu.json"), "utf8")), SITE = "https://pyterrain.test/";
@@ -119,10 +119,11 @@ async function affichage(b, m, options) {
     }
     dire(m, "colonnes " + JSON.stringify(largeur), largeur.cours > largeur.normal && largeur.normal > largeur.code);
   } else dire(m, "colonnes masquées sur téléphone", await p.getByRole("button", {name: "Code plus large"}).count() === 0);
+  await p.evaluate(() => { const l = lecon("m1-l1"), s = suivi("m1-l1"); s.cours = true; l.qcm.forEach((_, i) => { s.qcm[i] = {juste: true, essais: 1}; }); for (const k of ["reparer", "ecrire"]) suiviEx("m1-l1", k).reussi = true; suiviExo("projet-1").reussi = true; creerCartes(); });
   for (const theme of ["clair", "sombre"]) for (const taille of ["petit", "normal", "grand"]) {
     await p.evaluate(a => { etat.affichage = a; appliquerAffichage(); }, {theme, taille, colonnes: "normal"});
     const mauvais = [];
-    for (const h of ["", "m1-l1/cours", "m1-l1/qcm", "m1-l1/reparer", "m1-l1/bilan", "m5-l1/bilan", "m5-l2/cours", "m5-l4/ecrire", "projet/5", "controle/1", "projet/2", "defi/1", "revision", "express", "cartes", "ordre", "carnet", "methode", "ordinateur", "script", "libre"]) {
+    for (const h of ["", "m1-l1/cours", "m1-l1/qcm", "m1-l1/reparer", "m1-l1/bilan", "m5-l1/bilan", "m5-l2/cours", "m5-l4/ecrire", "projet/5", "controle/1", "projet/2", "defi/1", "revision", "express", "cartes", "ordre", "carnet", "methode", "ordinateur", "script", "entretien", "memoire/1", "installer", "libre"]) {
       await p.evaluate(h => { location.hash = "#/" + h; }, h); await p.waitForTimeout(40);
       if (!h) await p.evaluate(() => document.querySelectorAll("details").forEach(d => { d.open = true; }));
       if (m === "tel" && h === "libre") { const x = await p.evaluate(() => parseFloat(getComputedStyle(document.querySelector(".ed textarea")).fontSize)); if (x < 16) mauvais.push("éditeur trop petit"); }
@@ -131,7 +132,7 @@ async function affichage(b, m, options) {
       const r = await p.evaluate(controleVisuel); if (r.length) mauvais.push(h + " : " + r.join(" | "));
       if (["", "m1-l1/cours"].includes(h)) await p.screenshot({path: path.join(CAP, `${m}-${theme}-${taille}-${h ? "cours" : "accueil"}.png`)});
     }
-    dire(m, `21 écrans, thème ${theme}, taille ${taille} ${mauvais.join(" ; ")}`, !mauvais.length);
+    dire(m, `24 écrans, thème ${theme}, taille ${taille} ${mauvais.join(" ; ")}`, !mauvais.length);
   }
   await c.close();
 }
@@ -318,6 +319,65 @@ async function autonomie(b, m, options) {
   await c.close();
 }
 
+// V0.13 : réécrire un projet de mémoire, mode Entretien.
+async function oral(b, m, options) {
+  const c = await b.newContext(options);
+  await c.route("https://cdn.jsdelivr.net/**", r => { const n = r.request().url().split("/full/")[1]; return r.fulfill({body: fs.readFileSync(path.join(P, n)), contentType: TYPES[path.extname(n)] || "application/octet-stream", headers: {"access-control-allow-origin": "*"}}); });
+  await c.route(SITE + "**", r => r.fulfill({body: fs.readFileSync(path.join(R, "index.html")), contentType: "text/html; charset=utf-8"}));
+  const p = await c.newPage(); p.setDefaultTimeout(15000); p.on("pageerror", e => dire(m, "erreur JavaScript : " + e.message, false));
+  const clic = n => p.getByRole("button", {name: n, exact: true}).filter({visible: true}).first().click(), va = h => p.evaluate(h => { location.hash = "#/" + h; }, h);
+  const visuel = async nom => { const r = await p.evaluate(controleVisuel); dire(m, "visuel " + nom + " " + r.join(" | "), !r.length); await p.screenshot({path: path.join(CAP, `${m}-${nom}.png`)}); };
+  const finir = ids => p.evaluate(ids => { for (const id of ids) { const l = lecon(id), s = suivi(id); s.cours = true; l.qcm.forEach((_, i) => { s.qcm[i] = {juste: true, essais: 1}; }); for (const k of ["reparer", "ecrire"]) suiviEx(id, k).reussi = true; } creerCartes(); sauver(); afficher(); }, ids);
+  await p.goto(SITE); await p.evaluate(m => { const v = {...vide(), mode: m}; delete v.oral; localStorage.setItem("pyterrain", JSON.stringify(v)); }, m); await p.reload();
+  await va("entretien"); dire(m, "entretien sans leçon : invitation à commencer", await p.getByText("Termine d'abord une leçon").count() === 1); await va("");
+  await finir(["m1-l1", "m1-l2", "m1-l3", "m1-l4"]);
+  await clic(/^Entretien/); await visuel("entretien"); const vues = [], repondre = async t => { vues.push(await p.locator("h2").textContent()); await clic("J'ai répondu"); if (vues.length === 1) await visuel("entretien-reponse"); await clic(t); };
+  await repondre("À retravailler"); for (let i = 0; i < 4; i++) await repondre("À l'aise");
+  dire(m, "cinq questions différentes, une à retravailler", new Set(vues).size === 5 && await p.locator("h2", {hasText: "1 réponse à retravailler"}).count() === 1 && await p.getByRole("button", {name: /^Revoir/}).count() === 1); await visuel("entretien-fin");
+  await p.reload(); await va(""); await va("entretien"); const d = await p.evaluate(() => questionsEntretien().map(x => x.id)), rate = await p.evaluate(() => Object.keys(etat.oral).find(k => !etat.oral[k].ok));
+  dire(m, "la question ratée revient en premier", d[0] === rate);
+  dire(m, "questions sur le projet seulement quand le script avance", await p.evaluate(() => { const a = () => Array.from({length: 40}, questionsEntretien).flat().some(x => ["projet", "bloque", "suite"].includes(x.id)); const avant = a(); SCRIPT.slice(0, 6).forEach(x => { etat.script.fait[x.id] = true; }); return !avant && a(); }));
+  // De mémoire : une semaine après, page de départ, sans indice, puis comparaison.
+  const X = D.projets[1], offre = () => p.getByText(/^De mémoire :/).count();
+  await va("memoire/1"); await p.locator(".accueil").waitFor(); dire(m, "réécriture fermée tant que le projet n'est pas réussi", true); await va("");
+  await p.evaluate(code => { Object.assign(suiviExo("projet-1"), {code, reussi: true, maj: Date.now() - 6 * 864e5}); afficher(); }, X.solution + "\n# première version"); const tot = await offre() === 0;
+  await p.evaluate(() => { etat.exos["projet-1"].maj -= 864e5 * 2; sauver(); afficher(); }); dire(m, "proposée après une semaine, pas avant", tot && await offre() === 1); await visuel("accueil-memoire");
+  await clic("Réécrire"); await p.locator("h1", {hasText: "De mémoire"}).waitFor(); await p.locator(".ed textarea").waitFor({state: "attached"});
+  dire(m, "code de départ, ni mémo ni indice", await p.locator(".ed textarea").inputValue() === X.code && await p.getByRole("button", {name: "Mémo"}).count() === 0 && await p.getByText(/Voir l'indice/).count() === 0);
+  if (m === "tel") await p.locator(".onglets button").nth(1).click(); await p.locator(".ed textarea").fill(X.solution); await p.waitForFunction(() => py.etat === "pret", null, OUTILS); await clic("Valider"); await p.locator(".res .retour.ok").waitFor(OUTILS);
+  await p.locator(".res summary").click(); dire(m, "première version à comparer", (await p.locator(".res details").textContent()).includes("première version")); await visuel("memoire");
+  dire(m, "projet d'origine intact", (await p.evaluate(() => etat.exos["projet-1"].code)).endsWith("première version")); await clic("Retour à l'accueil"); await p.locator(".accueil").waitFor(); dire(m, "plus proposée une fois réussie", await offre() === 0);
+  dire(m, "import : réponses d'entretien gardées", await p.evaluate(() => { const b = JSON.parse(JSON.stringify(etat)); etat = {...vide(), mode: b.mode}; fusionner(b); return Object.keys(etat.oral).length === 5 && etat.exos["memoire-1"].reussi; }));
+  await c.close();
+}
+
+// V0.13 : hors ligne. Deux vrais serveurs, le site et Python, coupés en cours de test.
+async function horsligne(b, m, options) {
+  const page = fs.readFileSync(path.join(R, "index.html"), "utf8"), sw = fs.readFileSync(path.join(R, "sw.js"), "utf8"), CDN = "https://cdn.jsdelivr.net/pyodide/v0.29.4/full/";
+  let enLigne = page, cassee = "", vus = [];
+  const ouvrir = f => new Promise(ok => { const s = http.createServer(f); s.listen(0, "localhost", () => ok(s)); }), url = s => `http://localhost:${s.address().port}/`;
+  const python = await ouvrir((q, r) => { const n = path.basename(q.url), f = path.join(P, n); vus.push(n); if (n === cassee || !fs.existsSync(f)) { r.writeHead(404, {"access-control-allow-origin": "*"}); return r.end(); } r.writeHead(200, {"content-type": TYPES[path.extname(n)] || "application/octet-stream", "access-control-allow-origin": "*"}); fs.createReadStream(f).pipe(r); });
+  const local = t => t.replaceAll(CDN, url(python)), V = page.match(/name="version" content="([^"]+)"/)[1];
+  const site = await ouvrir((q, r) => { const n = q.url.split("?")[0].slice(1); const [corps, type] = !n ? [local(enLigne), "text/html; charset=utf-8"] : n === "sw.js" ? [local(sw), "text/javascript"] : n === "version.json" ? [`{"version":"${V}"}`, "application/json"] : fs.existsSync(path.join(R, n)) ? [fs.readFileSync(path.join(R, n)), n.endsWith("png") ? "image/png" : "application/manifest+json"] : [null]; r.writeHead(corps ? 200 : 404, {"content-type": type || "text/plain", "cache-control": "no-store"}); r.end(corps || ""); });
+  const c = await b.newContext(options), p = await c.newPage(); p.setDefaultTimeout(30000); p.on("pageerror", e => dire(m, "erreur JavaScript : " + e.message, false));
+  const clic = n => p.getByRole("button", {name: n, exact: true}).filter({visible: true}).first().click();
+  const visuel = async nom => { const r = await p.evaluate(controleVisuel); dire(m, "visuel " + nom + " " + r.join(" | "), !r.length); await p.screenshot({path: path.join(CAP, `${m}-${nom}.png`)}); };
+  const S = url(site);
+  await p.goto(S); await p.evaluate(m => { etat.mode = m; sauver(); location.hash = "#/installer"; }, m); await p.getByText("environ 30 Mo").waitFor();
+  const icones = await p.evaluate(async () => { const x = await (await fetch("manifest.webmanifest")).json(); return Promise.all(x.icons.map(async i => { const g = new Image(); g.src = i.src; await g.decode(); return `${g.naturalWidth}x${g.naturalHeight}` === i.sizes; })); }); dire(m, "manifeste et icônes", icones.length === 3 && icones.every(Boolean));
+  await visuel("installer-appli");
+  cassee = fs.readdirSync(P).find(n => n.startsWith("pytz")); await clic("Préparer le hors ligne"); await p.getByText("n'est pas allé au bout").waitFor(OUTILS); dire(m, "téléchargement incomplet signalé", !await p.evaluate(() => horsLignePret()));
+  cassee = ""; await clic("Préparer le hors ligne"); await p.getByText("Prêt. Ferme l'appli").waitFor(OUTILS); dire(m, "hors ligne prêt après un second essai", true);
+  // En ligne, une nouvelle version passe avant la copie.
+  enLigne = page.replace("<title>PyTerrain</title>", "<title>PyTerrain nouvelle</title>"); await p.reload(); dire(m, "en ligne : la nouvelle page passe avant la copie", await p.title() === "PyTerrain nouvelle" && await p.evaluate(() => !!navigator.serviceWorker.controller));
+  await p.waitForFunction(() => py.etat === "pret", null, OUTILS); vus = [];
+  for (const s of [site, python]) { s.closeAllConnections(); await new Promise(ok => s.close(ok)); }
+  await p.reload(); dire(m, "réseau coupé : la page s'ouvre", await p.title() === "PyTerrain nouvelle"); await p.waitForFunction(() => py.etat === "pret", null, OUTILS);
+  await p.evaluate(() => { location.hash = "#/installer"; }); await p.getByText("Prêt. Ferme l'appli").waitFor(); await clic("Lancer le test"); await p.getByRole("button", {name: "Copier le rapport"}).waitFor({timeout: 90000});
+  const rapport = await p.locator(".essais li").allTextContents(); dire(m, "réseau coupé : Python, pandas et graphique marchent " + rapport.filter(x => !x.startsWith("OK")).join(" | "), rapport.length === 6 && rapport.every(x => x.startsWith("OK"))); await visuel("appareil");
+  await c.close();
+}
+
 // Nouvelle version : le bandeau apparaît, se ferme, et recharge vraiment la nouvelle page.
 async function maj(b, m, options) {
   const c = await b.newContext(options), page = fs.readFileSync(path.join(R, "index.html"), "utf8"), V = page.match(/name="version" content="([^"]+)"/)[1];
@@ -341,7 +401,7 @@ async function maj(b, m, options) {
 (async () => {
   const b = await chromium.launch();
   // node tests/test_navigateur.js entrainement : une seule partie, pour aller plus vite.
-  const parties = Object.entries({parcours, affichage, entrainement, donnees, ergonomie, accueil, autonomie, maj}).filter(([n]) => !process.argv[2] || n === process.argv[2]).map(x => x[1]);
+  const parties = Object.entries({parcours, affichage, entrainement, donnees, ergonomie, accueil, autonomie, oral, horsligne, maj}).filter(([n]) => !process.argv[2] || n === process.argv[2]).map(x => x[1]);
   const r = await Promise.allSettled(parties.flatMap(f => [f(b, "pc", {viewport: {width: 1280, height: 800}}), f(b, "tel", devices["Pixel 7"])]));
   for (const x of r) if (x.status === "rejected") dire("", String(x.reason), false);
   await b.close(); console.log(echecs ? `${echecs} échec(s)` : "Tout passe."); process.exit(echecs ? 1 : 0);

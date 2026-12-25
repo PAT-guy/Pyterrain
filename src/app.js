@@ -1,6 +1,6 @@
 "use strict";
 const $ = (s, r = document) => r.querySelector(s);
-const {modules: MODULES, lecons: LECONS, reserve: RESERVE, projets: PROJETS, controles: CONTROLES, defis: DEFIS, memos: MEMOS, fiches: FICHES} = JSON.parse($("#contenu").textContent);
+const {modules: MODULES, lecons: LECONS, reserve: RESERVE, projets: PROJETS, controles: CONTROLES, defis: DEFIS, memos: MEMOS, fiches: FICHES, entretien: ENTRETIEN} = JSON.parse($("#contenu").textContent);
 const CLE = "pyterrain", DELAI = 5000, ESSAIS_AVANT_SOLUTION = 3;
 const ETAPES = [["cours", "Cours"], ["qcm", "QCM"], ["reparer", "Réparer"], ["ecrire", "Écrire"], ["bilan", "Bilan"]];
 const BUTS = {cours: "Comprends l'idée, puis essaie.", qcm: "Vérifie que tu as compris, sans écrire de code.", reparer: "Trouve ce qui cloche dans un code presque juste.", ecrire: "Écris le programme toi-même.", bilan: "Explique la notion avec tes mots."};
@@ -68,7 +68,7 @@ const lundi = j => { const [a, m, d] = j.split("-").map(Number); return plus(j, 
 
 /* ---------- Progression ---------- */
 const INTERVALLES = [1, 2, 4, 8, 16], SEUIL = 4;
-const vide = () => ({version: 1, mode: null, affichage: {}, echeance: "2027-02-28", copie: "", plusTard: "", lecons: {}, libre: {code: "", maj: 0}, exos: {}, cartes: {}, erreurs: [], jours: {}, controles: {}, defis: {}, script: {fait: {}, idee: "", oral: ""}});
+const vide = () => ({version: 1, mode: null, affichage: {}, echeance: "2027-02-28", copie: "", plusTard: "", lecons: {}, libre: {code: "", maj: 0}, exos: {}, cartes: {}, erreurs: [], jours: {}, controles: {}, defis: {}, script: {fait: {}, idee: "", oral: ""}, oral: {}});
 let etat = vide(), stockage = true;
 try { const s = JSON.parse(localStorage.getItem(CLE)); if (s && s.version === 1) etat = {...vide(), ...s}; } catch { stockage = false; }
 function sauver() {
@@ -162,6 +162,8 @@ function defiDispo() {
   const n = MODULES.map(m => m.n).find(n => DEFIS[n] && !etat.defis[n] && leconsDe(n).every(finie));
   return n ? {n, ...DEFIS[n]} : null;
 }
+// Une semaine après un mini-projet réussi, l'appli propose de le réécrire sans regarder.
+const memoireDispo = () => MODULES.map(m => m.n).find(n => projetFait(n) && !etat.exos["memoire-" + n]?.reussi && Date.now() - etat.exos["projet-" + n].maj >= 7 * 864e5);
 // Le parcours : leçons, mini-projet, contrôle, puis module suivant.
 function nouveaute() {
   for (const {n} of MODULES) {
@@ -206,6 +208,7 @@ function fusionner(b) {
   for (const [n, c] of Object.entries(b.controles || {})) { const z = etat.controles[n]; if (!z || (c.tentatives || 0) > z.tentatives || (c.meilleur || 0) > z.meilleur) etat.controles[n] = {...c, meilleur: Math.max(c.meilleur || 0, z?.meilleur || 0)}; }
   for (const [n, j] of Object.entries(b.defis || {})) if (estJour(j)) etat.defis[n] ??= j;
   if (b.libre && b.libre.maj > etat.libre.maj) etat.libre = {code: String(b.libre.code), maj: +b.libre.maj};
+  for (const [k, c] of Object.entries(b.oral || {})) if (c && !(etat.oral[k]?.maj >= c.maj)) etat.oral[k] = {ok: !!c.ok, maj: +c.maj || 0};
   if (b.script && typeof b.script === "object") {
     for (const {id} of SCRIPT) if (b.script.fait?.[id]) etat.script.fait[id] = true;
     for (const k of ["idee", "oral"]) if (String(b.script[k] || "").length > etat.script[k].length) etat.script[k] = String(b.script[k]);
@@ -312,7 +315,7 @@ const image = r => r.image && el("img", {class: "graphe", alt: "Graphique dessin
 /* ---------- Atelier ---------- */
 // À partir du module 3, l'erreur s'affiche comme sur un vrai ordinateur : en anglais, l'explication derrière un bouton.
 function moduleEnCours() {
-  const m = location.hash.match(/(?:\/m|projet\/|controle\/|defi\/)(\d)/);
+  const m = location.hash.match(/(?:\/m|projet\/|controle\/|defi\/|memoire\/)(\d)/);
   return m ? +m[1] : MODULES.find(m => !controleReussi(m.n))?.n ?? MODULES.length;
 }
 const anglaisDabord = e => moduleEnCours() >= 3 && !/^(TropDeTexte|InputIndisponible)/.test(e.brut);
@@ -490,10 +493,12 @@ function ecranAccueil() {
     copieConseillee() && el("section", {class: "carte-defi copie"}, el("div", {}, el("strong", {}, "Garde une copie de ta progression"), el("p", {class: "doux"}, "Elle n'existe que dans ce navigateur. Un nettoyage suffit à l'effacer.")),
       el("div", {class: "outils"}, el("button", {class: "btn", onclick: () => { exporter(); afficher(); avis("Copie enregistrée dans tes téléchargements."); }}, "Enregistrer"), el("button", {class: "lien", onclick: () => { etat.plusTard = auj(); sauver(); afficher(); }}, "Plus tard"))),
     defi && el("section", {class: "carte-defi"}, el("div", {}, el("strong", {}, `Défi de la semaine : ${defi.titre}`), el("p", {class: "doux"}, "45 min sur ordinateur, sans indice")), el("button", {class: "btn", onclick: () => aller(`#/defi/${defi.n}`)}, "Relever")),
+    memoireDispo() && el("section", {class: "carte-defi"}, el("div", {}, el("strong", {}, `De mémoire : ${PROJETS[memoireDispo()].titre}`), el("p", {class: "doux"}, "Tu l'as réussi il y a plus d'une semaine. Sais-tu le refaire ?")), el("button", {class: "btn", onclick: () => aller(`#/memoire/${memoireDispo()}`)}, "Réécrire")),
     LECONS.some(finie) && el("section", {}, el("h2", {style: "margin-bottom:10px"}, "S'entraîner"), el("div", {class: "aides"},
       outil("Express", "5 questions mélangées, 3 min", () => aller("#/express")),
       outil("Cartes à écrire", fichesDues().length ? `${fichesDues().length} à revoir aujourd'hui` : "À jour, entraînement libre", () => aller("#/cartes")),
-      outil("Remettre en ordre", "Un programme mélangé, 5 min", () => aller("#/ordre")))),
+      outil("Remettre en ordre", "Un programme mélangé, 5 min", () => aller("#/ordre")),
+      outil("Entretien", "Répondre à voix haute, 5 min", () => aller("#/entretien")))),
     el("section", {class: "parcours"}, el("div", {class: "titre"}, el("h2", {}, "Ton parcours"), el("span", {class: "doux"}, `${faites} étape${faites > 1 ? "s" : ""} sur ${PARCOURS}`)),
       rythme(PARCOURS - faites) && el("p", {class: "doux rythme"}, rythme(PARCOURS - faites)),
       MODULES.map(m => {
@@ -514,6 +519,7 @@ function ecranAccueil() {
     el("details", {class: "reglages"}, el("summary", {}, "Réglages et sauvegarde"), choixReglage("theme"), choixReglage("taille"), etat.mode === "pc" && choixReglage("colonnes"),
       el("div", {class: "reglage"}, el("label", {for: "echeance"}, "Échéance"), el("input", {type: "date", id: "echeance", value: etat.echeance, onchange: e => { etat.echeance = e.target.value; sauver(); const p = $(".rythme"), t = rythme(PARCOURS - faites); if (p && t) p.textContent = t; else afficher(); }})), el("div", {class: "outils"},
       el("button", {class: "lien", onclick: () => { etat.mode = etat.mode === "pc" ? "tel" : "pc"; sauver(); afficher(); avis(etat.mode === "pc" ? "Affichage ordinateur" : "Affichage téléphone"); }}, etat.mode === "pc" ? "Passer à l'affichage téléphone" : "Passer à l'affichage ordinateur"),
+      el("button", {class: "lien", onclick: () => aller("#/installer")}, "Installer l'appli et hors ligne"),
       el("button", {class: "lien", onclick: exporter}, "Exporter ma progression"),
       el("button", {class: "lien", onclick: () => importer.click()}, "Importer une progression"), importer,
       el("button", {class: "lien", onclick: async () => { if (await confirmer("Effacer toute ta progression sur cet appareil ? Exporte-la d'abord si tu veux la garder.")) { etat = {...vide(), mode: etat.mode, affichage: etat.affichage, echeance: etat.echeance}; sauver(); afficher(); } }}, "Tout effacer"))),
@@ -658,6 +664,44 @@ function ecranProjet(n) {
   ecranExo("Mini-projet", n, {titre: p.titre, intro: "Une étape à la fois. Exécute après chaque ligne importante.", x: p, m: suiviExo("projet-" + n), surReussite: () => noterJour("nouv"),
     bravo: "Garde ce programme : il prépare ton script final.",
     suite: () => el("div", {class: "outils"}, el("button", {class: "btn", onclick: () => telecharger(`projet_${n}.py`, etat.exos["projet-" + n].code, "text/x-python")}, "Enregistrer en .py"), bAccueil("Continuer", "btn fort"))});
+}
+function ecranMemoire(n) {
+  const p = PROJETS[n];
+  ecranExo("De mémoire", null, {titre: p.titre, intro: "Sans indice, sans mémo et sans relire ton ancien programme. Si tu bloques, c'est normal : cherche, c'est ce qui fixe la mémoire.", x: p, m: suiviExo("memoire-" + n), sansAide: true, surReussite: () => noterJour("actif"),
+    bravo: "Tu sais le refaire seul. Compare avec ta première version : qu'as-tu écrit plus simplement ?",
+    suite: () => el("div", {}, el("details", {}, el("summary", {}, "Voir ma première version"), extrait(etat.exos["projet-" + n].code || p.solution)), el("div", {class: "outils", style: "margin-top:10px"}, bAccueil()))});
+}
+/* Entretien : on répond à voix haute, on compare, on se juge. Ce qui coince revient en premier. */
+function questionsEntretien() {
+  const ouverte = q => q.apres === "script" ? etapesScript() >= 6 : finie(lecon(q.apres));
+  const rang = x => { const s = etat.oral[x.id]; return !s ? 1 : s.ok ? 2 : 0; };
+  const tirer = l => melanger(l).sort((a, b) => rang(a) - rang(b));
+  const cours = tirer(LECONS.filter(finie).map(l => ({id: l.id, question: l.oral.question, modele: l.oral.modele, l})));
+  const autres = tirer(ENTRETIEN.filter(ouverte)).slice(0, 2);
+  return [...cours.slice(0, 5 - autres.length), ...autres];
+}
+function ecranEntretien() {
+  const file = questionsEntretien(), rates = [];
+  if (!file.length) return page("Entretien", el("h2", {}, "Termine d'abord une leçon"), el("p", {}, "Les questions portent sur ce que tu as appris."), el("div", {}, bAccueil()));
+  const poser = i => {
+    if (i === file.length) {
+      noterJour("actif");
+      return page("Entretien", el("h2", {}, rates.length ? `${rates.length} réponse${rates.length > 1 ? "s" : ""} à retravailler` : "À l'aise partout"),
+        el("p", {}, rates.length ? "Ces questions reviendront en premier la prochaine fois." : "Recommence dans quelques jours, devant quelqu'un si tu peux."),
+        rates.length > 0 && el("ul", {class: "etapes-projet"}, rates.map(x => el("li", {}, fmt(x.question), x.l && [" ", el("button", {class: "lien", onclick: () => aller(`#/${x.l.id}/cours`)}, `Revoir « ${x.l.titre} »`)]))),
+        el("div", {class: "outils"}, bAccueil("Retour à l'accueil", "btn fort"), el("button", {class: "btn", onclick: ecranEntretien}, "Cinq autres questions")));
+    }
+    const x = file[i], debut = Date.now(), chrono = el("p", {class: "chrono"}, "0 s"), suite = el("div", {class: "reponse", "aria-live": "polite"});
+    const t = setInterval(() => { if (!chrono.isConnected) return clearInterval(t); const n = Math.round((Date.now() - debut) / 1000); chrono.textContent = n < 60 ? `${n} s` : `${n} s : conclus en une phrase`; }, 1000);
+    const noter = ok => { etat.oral[x.id] = {ok, maj: Date.now()}; sauver(); if (!ok) rates.push(x); poser(i + 1); };
+    const b = el("button", {class: "btn fort", onclick: () => {
+      clearInterval(t); b.remove();
+      suite.replaceChildren(el("div", {class: "indice"}, el("strong", {}, x.modele ? "Une réponse possible" : "Ce que ta réponse doit contenir"), x.modele ? el("p", {}, fmt(x.modele)) : el("ul", {class: "etapes-projet"}, x.points.map(q => el("li", {}, fmt(q))))),
+        el("p", {}, "As-tu dit l'essentiel, sans hésiter longtemps ?"), el("div", {class: "outils"}, el("button", {class: "btn", onclick: () => noter(true)}, "À l'aise"), el("button", {class: "btn", onclick: () => noter(false)}, "À retravailler")));
+    }}, "J'ai répondu");
+    page("Entretien", el("p", {class: "doux"}, `Question ${i + 1} sur ${file.length}`), el("h2", {}, fmt(x.question)), el("p", {}, "Réponds à voix haute, comme face à un recruteur. Vise 30 à 60 secondes."), chrono, el("div", {}, b), suite);
+  };
+  poser(0);
 }
 function ecranDefi(n) {
   const d = DEFIS[n];
@@ -904,6 +948,80 @@ function ecranScript() {
         el("div", {class: "outils"}, b, x.aide && el("button", {class: "lien", onclick: () => aller(`#/${x.aide}/cours`)}, `Revoir « ${lecon(x.aide).titre} »`)));
     }), el("div", {class: "outils"}, bAccueil(), el("button", {class: "lien", onclick: () => aller("#/ordinateur")}, "Ça plante sur mon ordinateur")));
 }
+/* ---------- Installer, hors ligne, tester l'appareil ---------- */
+const BASE_PYTHON = $("#worker-js").textContent.match(/BASE = "([^"]+)"/)[1], CACHE_PYTHON = "pyterrain-python " + BASE_PYTHON;
+const enLigneSur = location.protocol.startsWith("http") && window.isSecureContext;
+let invite = null;
+addEventListener("beforeinstallprompt", e => { e.preventDefault(); invite = e; if (location.hash === "#/installer") afficher(); });
+addEventListener("appinstalled", () => { invite = null; });
+if (enLigneSur) try { navigator.serviceWorker?.register("sw.js").catch(() => {}); } catch { /* navigation privée : pas de mode hors ligne */ }
+// Tous les fichiers de Python, pandas et matplotlib, d'après la liste publiée par Pyodide.
+async function fichiersPython(lire) {
+  const {packages} = await (await lire("pyodide-lock.json")).json(), noms = new Set();
+  const ajouter = n => { const p = packages[n]; if (!p || noms.has(p.file_name)) return; noms.add(p.file_name); p.depends.forEach(d => ajouter(d)); };
+  ajouter("pandas"); ajouter("matplotlib");
+  return ["pyodide.js", "pyodide.asm.js", "pyodide.asm.wasm", "python_stdlib.zip", ...noms];
+}
+async function horsLignePret() {
+  try {
+    if (!(await navigator.serviceWorker.getRegistration())?.active) return false;
+    const c = await caches.open(CACHE_PYTHON), lire = async n => { const r = await c.match(BASE_PYTHON + n); if (!r) throw 0; return r; };
+    for (const n of await fichiersPython(lire)) await lire(n);
+    return true;
+  } catch { return false; }
+}
+async function preparerHorsLigne(suivre) {
+  await navigator.serviceWorker.ready;
+  const c = await caches.open(CACHE_PYTHON);
+  const lire = async n => {
+    const url = BASE_PYTHON + n, deja = await c.match(url); if (deja) return deja;
+    const r = await fetch(url, {credentials: "omit"}); if (!r.ok) throw new Error(n);
+    await c.put(url, r.clone()); return r;
+  };
+  const noms = await fichiersPython(lire);
+  for (const [i, n] of noms.entries()) { suivre(`Fichier ${i + 1} sur ${noms.length}`); await lire(n); }
+  try { await navigator.storage?.persist?.(); } catch { /* facultatif */ }
+}
+const NAVIGATEUR = () => navigator.userAgent.replace(/^Mozilla\/5\.0 /, "");
+async function testerAppareil(noter) {
+  const essai = async (nom, f) => { let ok = false, d = ""; try { const r = await f(); ok = r === true; if (!ok) d = String(r ?? ""); } catch (e) { d = String(e?.message || e); } noter(nom, ok, d.slice(0, 160)); };
+  const attendre = async () => { for (let i = 0; py.etat !== "pret"; i++) { if (py.etat === "echec" || i > 450) throw new Error("Python : " + py.etat); await new Promise(r => setTimeout(r, 200)); } };
+  const lancer = async code => { await attendre(); const r = await py.lancer(code, null, () => {}); return {...r, dit: (r.sortie || "").trim() || r.erreur?.brut || r.interrompu || ""}; };
+  await essai("La progression est enregistrée", () => { sauver(); return JSON.parse(localStorage.getItem(CLE)).version === 1; });
+  await essai("Rien ne dépasse de l'écran", () => document.documentElement.scrollWidth <= innerWidth || `${document.documentElement.scrollWidth} pour ${innerWidth}`);
+  await essai("Python démarre et calcule", async () => { const r = await lancer("n = 6 * 7\nprint(f\"{n}\")"); return r.dit === "42" || r.dit; });
+  await essai("pandas lit un tableau", async () => { const r = await lancer("import pandas as pd\ndf = pd.DataFrame({'a': [1, 3]})\nprint(df['a'].mean())"); return r.dit === "2.0" || r.dit; });
+  await essai("matplotlib trace un graphique", async () => { const r = await lancer("import matplotlib.pyplot as plt\nplt.plot([1, 2], [3, 4])"); return !!r.image || r.dit; });
+  await essai("Mode hors ligne prêt", async () => await horsLignePret() || "pas encore préparé");
+}
+function ecranInstaller() {
+  const installee = matchMedia("(display-mode:standalone)").matches || navigator.standalone === true;
+  const etatHL = el("p", {"aria-live": "polite"}, "Vérification..."), bHL = el("button", {class: "btn", hidden: true, onclick: async () => {
+    bHL.disabled = true;
+    try { await preparerHorsLigne(t => { etatHL.textContent = t; }); } catch { /* le contrôle ci-dessous donne le vrai résultat */ }
+    bHL.disabled = false; montrer(true);
+  }}, "Préparer le hors ligne");
+  const montrer = async essaye => {
+    if (!enLigneSur || !("serviceWorker" in navigator) || !window.caches) { etatHL.textContent = "Ce navigateur ne permet pas le mode hors ligne ici."; return; }
+    const ok = await horsLignePret(); bHL.hidden = ok;
+    etatHL.textContent = ok ? "Prêt. Ferme l'appli, coupe la connexion et rouvre-la une fois pour vérifier." : essaye ? "Le téléchargement n'est pas allé au bout. Vérifie ta connexion et la place libre, puis réessaie." : "Télécharge Python et ses outils une fois, environ 30 Mo, de préférence en Wi-Fi.";
+  };
+  const liste = el("ul", {class: "essais", "aria-live": "polite"}), copier = el("div");
+  const bTest = el("button", {class: "btn", onclick: async () => {
+    const lignes = [`PyTerrain ${VERSION}, écran ${innerWidth} x ${innerHeight}`, NAVIGATEUR()]; bTest.disabled = true; liste.replaceChildren(); copier.replaceChildren();
+    await testerAppareil((nom, ok, d) => { lignes.push(`${ok ? "OK" : "NON"} ${nom}${d ? " : " + d : ""}`); liste.append(el("li", {class: ok ? "oui" : "a-voir"}, el("strong", {}, ok ? "OK" : "À voir"), ` ${nom}`, d && el("span", {class: "doux"}, ` (${d})`))); });
+    bTest.disabled = false;
+    copier.replaceChildren(el("button", {class: "btn", onclick: async () => { try { await navigator.clipboard.writeText(lignes.join("\n")); avis("Rapport copié."); } catch { avis("Copie refusée : fais plutôt une capture d'écran."); } }}, "Copier le rapport"));
+  }}, "Lancer le test");
+  page("Installer l'appli", el("h2", {}, "PyTerrain sur ton appareil"),
+    el("section", {class: "q"}, el("h3", {}, "Installer"), installee ? el("p", {}, "C'est fait : tu utilises l'appli installée.") : invite ? [el("p", {}, "PyTerrain aura son icône et s'ouvrira sans la barre du navigateur."), el("div", {}, el("button", {class: "btn fort", onclick: async () => { const i = invite; invite = null; i.prompt(); await i.userChoice; afficher(); }}, "Installer PyTerrain"))]
+      : el("ul", {class: "etapes-projet"}, ["Android, Chrome : menu ⋮, puis « Ajouter à l'écran d'accueil » ou « Installer ».", "iPhone, Safari : bouton Partager, puis « Sur l'écran d'accueil ».", "Ordinateur, Chrome ou Edge : icône d'installation dans la barre d'adresse."].map(t => el("li", {}, fmt(t)))),
+      el("p", {class: "doux"}, fmt("Sur iPhone, l'appli installée peut démarrer sans ta progression : exporte-la avant, puis importe-la dedans."))),
+    el("section", {class: "q"}, el("h3", {}, "Travailler hors ligne"), etatHL, el("div", {}, bHL)),
+    el("section", {class: "q"}, el("h3", {}, "Tester cet appareil"), el("p", {}, fmt("Six vérifications, environ une minute. Le rapport reste chez toi : copie-le si tu veux signaler un problème.")), el("div", {}, bTest), liste, copier),
+    el("div", {}, bAccueil()));
+  montrer();
+}
 function ecranMethode() {
   const bloc = (t, ...p) => el("section", {class: "q"}, el("h3", {}, t), p.map(x => Array.isArray(x) ? el("ol", {class: "etapes-projet"}, x.map(y => el("li", {}, fmt(y)))) : el("p", {}, fmt(x))));
   page("Méthode", el("h2", {}, "Comment travailler avec PyTerrain"),
@@ -942,6 +1060,9 @@ function afficher() {
   else if (a === "controle" && CONTROLES[b]) ecranControle(b);
   else if (a === "ordinateur") ecranOrdinateur();
   else if (a === "script") ecranScript();
+  else if (a === "memoire" && PROJETS[b] && projetFait(b)) ecranMemoire(b);
+  else if (a === "entretien") ecranEntretien();
+  else if (a === "installer") ecranInstaller();
   else ecranAccueil();
 }
 /* Clavier du téléphone : la hauteur suit la zone visible, la barre de symboles reste au-dessus. */
