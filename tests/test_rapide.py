@@ -2,6 +2,8 @@
 
 À installer une fois : python3 -m pip install pandas matplotlib"""
 import json
+import shutil
+import subprocess
 import sys
 from pathlib import Path
 
@@ -99,6 +101,13 @@ verifier("oubli du f devant le guillemet", "la lettre `f`" in r["controle"]["mes
 
 version, page = construire.assembler()
 verifier("index.html n'est pas à jour : lance construire.py", (RACINE / "index.html").read_text(encoding="utf-8") == page)
+if shutil.which("node"):
+    for nom in ("src/app.js", "src/worker.js", "sw.js"):
+        verifier(f"{nom} : erreur de syntaxe", subprocess.run(["node", "--check", str(RACINE / nom)], capture_output=True).returncode == 0)
+verifier("sw.js n'est pas à jour", (RACINE / "sw.js").read_text(encoding="utf-8") == construire.service() and "{{" not in construire.service())
+verifier("entretien : leçon inconnue ou doublon", all(q["apres"] == "script" or q["apres"] in lecons for q in C["entretien"]) and len({q["id"] for q in C["entretien"]} | lecons) == len(C["entretien"]) + len(lecons))
+manifeste = json.loads((RACINE / "manifest.webmanifest").read_text(encoding="utf-8"))
+verifier("icône absente", all((RACINE / i["src"]).is_file() for i in manifeste["icons"]))
 verifier("version.json n'est pas à jour", json.loads((RACINE / "version.json").read_text(encoding="utf-8")) == {"version": version})
 verifier("marqueur {{...}} oublié", "{{LOGO" not in page and "{{V" not in page)
 verifier("tiret cadratin", "\u2014" not in page)
