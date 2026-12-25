@@ -25,7 +25,7 @@
 .module summary h3{color:var(--m)}
 .module summary h3::before{color:var(--m);font-family:var(--mono)}
 .segments i.plein{background:var(--m)}
-.log button:nth-child(1){--v:#c98be0}.log button:nth-child(2){--v:#4cc9e0}.log button:nth-child(3){--v:#93d86a}.log button:nth-child(4){--v:#ffa964}.log button:nth-child(5){--v:#ffe14d}.log button:nth-child(6){--v:#d8c6b4}
+.log button:nth-child(1){--v:#c98be0}.log button:nth-child(2){--v:#4cc9e0}.log button:nth-child(3){--v:#93d86a}.log button:nth-child(4){--v:#ffa964}.log button:nth-child(5){--v:#f0a3c0}.log button:nth-last-child(2){--v:#ffe14d}.log button:nth-last-child(1){--v:#d8c6b4}
 .couche{background:color-mix(in srgb,var(--v) 20%,var(--carte))}
 .couche i{background-color:var(--v)}
 .log button.ici{box-shadow:inset 0 0 0 2px var(--action);background:var(--teinte)}
@@ -119,3 +119,10 @@ body{display:flex;flex-direction:column}
 .panne-ordi summary::before{content:"+";flex:none;width:22px;color:var(--action);font-weight:700}.panne-ordi[open] summary::before{content:"-"}
 .panne-ordi summary code{background:none;padding:0}
 .panne-ordi>:last-child{margin-bottom:14px}.panne-ordi>p{margin-bottom:8px}
+
+/* ---------- V0.12 ---------- */
+.res .trace{margin:0 0 10px;white-space:pre-wrap;opacity:1;font-size:calc(14px*var(--t))}
+.res .retour details>p{margin-top:8px}
+.diagnostic{border-left:4px solid var(--action);padding:8px 12px}
+.script{margin-top:14px}
+.etape-script{display:block}.etape-script[open]>*+*{margin-top:12px}.etape-script .outils{margin-bottom:14px}

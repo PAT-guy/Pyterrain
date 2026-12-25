@@ -47,7 +47,7 @@ for n, c in C["controles"].items():
 for l in C["lecons"]:
     verifier(l["id"] + " : exemple en erreur", jouer(l["exemple"], None, l.get("fichiers"))["erreur"] is None)
     if l.get("ordi", {}).get("code"):
-        verifier(l["id"] + " : programme à lancer sur l'ordinateur", jouer(l["ordi"]["code"], None, l["ordi"]["fichiers"])["erreur"] is None)
+        verifier(l["id"] + " : programme à lancer sur l'ordinateur", jouer(l["ordi"]["code"], None, l["ordi"].get("fichiers"))["erreur"] is None)
     for q in l["qcm"]:
         verifier(l["id"] + " : bonne réponse hors limites", 0 <= q["bonne"] < len(q["options"]))
 
@@ -89,7 +89,7 @@ for code, extrait in [
     ("t = [1]\nt = t.append(2)\nprint(t[0])", "`None`"), ("t = [1]\nt = t.append(2)\nt.append(3)", "`None`"),
     ("t = [1]\nt = t.append(2)\nfor x in t:\n    print(x)", "`None`"), ("t = [1]\nt.push(2)", "orthographe"),
     ('open("rien.txt")', "ne trouve pas ce fichier"), ('df = pd.read_csv("a.csv")', "import pandas as pd"), ("plt.plot([1], [2])", "import matplotlib"), ('t = 1\nprint(f"a {t")', "accolade"),
-    ('import pandas as pd\ndf = pd.DataFrame({"a": [1]})\nprint(df["A"])', "colonne"), ("import matplotlib.pyplot as plt\nplt.plot([1, 2], [1])", "même longueur"),
+    ('import pandas as pd\ndf = pd.DataFrame({"a": [1]})\nprint(df["A"])', "colonne"), ('import pandas as pd\ndf = pd.DataFrame({"a": ["2,5", None, "3,5"]})\nprint(df["a"].mean())', "decimal"), ("import matplotlib.pyplot as plt\nplt.plot([1, 2], [1])", "même longueur"),
 ]:
     e = jouer(code)["erreur"]
     verifier(f"explication de {code!r}", e and extrait in e["aide"])

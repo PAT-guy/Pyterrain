@@ -648,7 +648,21 @@
      "1",
      "Un nombre"
     ]
-   ]
+   ],
+   "ordi": {
+    "titre": "installe Python et lance ton premier programme",
+    "but": "Compte 20 à 30 minutes, sur un ordinateur. C'est le passage le plus pénible, et on ne le fait qu'une fois. Tu n'as pas d'ordinateur sous la main ? Continue, tu y reviendras.",
+    "etapes": [
+     "Va sur `python.org/downloads`, télécharge Python et installe-le. Sous Windows, si une case « Add python.exe to PATH » apparaît, coche-la.",
+     "Crée un dossier `pyterrain` dans tes documents. Enregistre dedans le fichier ci-dessous.",
+     "Ouvre un terminal dans ce dossier. Sous Windows : ouvre le dossier, clique dans la barre d'adresse, tape `cmd`, puis Entrée. Sur Mac : ouvre l'application Terminal, tape `cd` suivi d'une espace, fais glisser le dossier dans la fenêtre, puis Entrée.",
+     "Lance le programme. Sous Windows : `py premier.py`. Sur Mac : `python3 premier.py`.",
+     "Ouvre `premier.py` avec IDLE, l'éditeur fourni avec Python. Change la masse, enregistre et relance : le résultat doit changer.",
+     "Enlève un guillemet, relance et lis l'erreur : c'est la même que dans l'appli, en anglais. Remets-le ensuite."
+    ],
+    "nom": "premier.py",
+    "code": "masse = 540\nvolume = 200\ndensite = masse / volume\nprint(f\"Densité : {densite}\")\n"
+   }
   },
   {
    "id": "m2-l1",
@@ -1782,7 +1796,8 @@
      "On continue tant que la population est inférieure à l'objectif. Il faut aussi un compteur d'années.",
      "Prépare `annees = 0`. Dans `while population < objectif:`, ajoute 500 à la population et 1 aux années."
     ],
-    "solution": "population = 8200\nobjectif = 10000\nannees = 0\nwhile population < objectif:\n    population += 500\n    annees += 1\nprint(annees)\nprint(population)"
+    "solution": "population = 8200\nobjectif = 10000\nannees = 0\nwhile population < objectif:\n    population += 500\n    annees += 1\nprint(annees)\nprint(population)",
+    "aveugle": true
    },
    "retenir": "`while` tourne tant que la condition est vraie. Vérifie toujours ce qui, dans le bloc, la rendra fausse.",
    "oral": {
@@ -2262,7 +2277,8 @@
      "Le nombre de températures est donné par `len(temperatures)`.",
      "Prépare `total = 0`, ajoute chaque `t` dans la boucle, puis affiche `total / len(temperatures)`."
     ],
-    "solution": "temperatures = [12, 15, 18, 11]\ntotal = 0\nfor t in temperatures:\n    total += t\nprint(total / len(temperatures))"
+    "solution": "temperatures = [12, 15, 18, 11]\ntotal = 0\nfor t in temperatures:\n    total += t\nprint(total / len(temperatures))",
+    "aveugle": true
    },
    "retenir": "`for x in liste:` donne les éléments. `for i in range(len(liste)):` donne les positions.",
    "oral": {
@@ -2573,7 +2589,8 @@
      "La moyenne est la somme divisée par le nombre d'éléments.",
      "Utilise `min(durees)`, `max(durees)`, puis `sum(durees) / len(durees)`."
     ],
-    "solution": "durees = [32, 28, 45, 35]\nprint(min(durees))\nprint(max(durees))\nprint(sum(durees) / len(durees))"
+    "solution": "durees = [32, 28, 45, 35]\nprint(min(durees))\nprint(max(durees))\nprint(sum(durees) / len(durees))",
+    "aveugle": true
    },
    "retenir": "`t[a:b]` exclut `b`. `sum`, `min`, `max`, `len` et `sorted` résument une liste sans la modifier.",
    "oral": {
@@ -2773,17 +2790,16 @@
     "modele": "Parce que je lui donne seulement le nom du fichier. Python le cherche dans le dossier où le programme est lancé. Si le fichier est ailleurs, il ne le trouve pas."
    },
    "ordi": {
-    "titre": "lance ton premier programme",
-    "but": "Compte 20 à 30 minutes, installation comprise. C'est l'étape la plus pénible du module, et on ne la fait qu'une fois.",
+    "titre": "lis un fichier avec ton programme",
+    "but": "Compte 10 minutes si Python est déjà installé. Sinon, fais d'abord l'étape « Sur ton ordinateur » de la leçon « Texte ou nombre » : bouton Accueil, module 1, puis Bilan.",
     "etapes": [
-     "Va sur `python.org/downloads`, télécharge Python et installe-le. Sous Windows, si une case « Add python.exe to PATH » apparaît, coche-la.",
-     "Crée un dossier `pyterrain` dans tes documents. Enregistre dedans les deux fichiers ci-dessous.",
-     "Ouvre un terminal dans ce dossier. Sous Windows : ouvre le dossier, clique dans la barre d'adresse, tape `cmd`, puis Entrée. Sur Mac : ouvre l'application Terminal, tape `cd` suivi d'une espace, fais glisser le dossier dans la fenêtre, puis Entrée.",
-     "Lance le programme. Sous Windows : `py premier.py`. Sur Mac : `python3 premier.py`.",
+     "Enregistre les deux fichiers ci-dessous dans ton dossier `pyterrain`.",
+     "Ouvre un terminal dans ce dossier.",
+     "Lance le programme. Sous Windows : `py compter.py`. Sur Mac : `python3 compter.py`.",
      "Ajoute une ligne à `notes.txt`, enregistre et relance. Le nombre affiché doit changer.",
-     "Pour modifier un programme, ouvre-le avec IDLE, l'éditeur fourni avec Python."
+     "Déplace `notes.txt` ailleurs et relance : lis l'erreur, puis remets le fichier en place."
     ],
-    "nom": "premier.py",
+    "nom": "compter.py",
     "code": "texte = open(\"notes.txt\").read()\nlignes = texte.splitlines()\nprint(len(lignes))\nprint(lignes[0])\n",
     "fichiers": {
      "notes.txt": "sable\nargile\ncalcaire\n"
@@ -3130,7 +3146,8 @@
      "Pour les jours sans pluie, il faut un filtre avec `== 0`, puis `len`.",
      "`secs = df[df[\"pluie\"] == 0]`, puis `print(len(secs))`."
     ],
-    "solution": "import pandas as pd\n\ndf = pd.read_csv(\"meteo.csv\")\nprint(df[\"pluie\"].sum())\nprint(df[\"temperature\"].max())\nsecs = df[df[\"pluie\"] == 0]\nprint(len(secs))"
+    "solution": "import pandas as pd\n\ndf = pd.read_csv(\"meteo.csv\")\nprint(df[\"pluie\"].sum())\nprint(df[\"temperature\"].max())\nsecs = df[df[\"pluie\"] == 0]\nprint(len(secs))",
+    "aveugle": true
    },
    "retenir": "`df[\"col\"].mean()` résume une colonne. `df[df[\"col\"] > 5]` garde les lignes où la condition est vraie.",
    "oral": {
@@ -3146,6 +3163,188 @@
      "Ouvre-le avec un éditeur de texte pour voir le séparateur et le nom exact des colonnes.",
      "Écris `calcul.py` : lis le fichier, affiche une moyenne et le nombre de lignes au-dessus d'une limite de ton choix.",
      "Vérifie un des résultats à la main."
+    ]
+   }
+  },
+  {
+   "id": "m5-l5",
+   "module": 5,
+   "titre": "Nettoyer un fichier",
+   "essentiel": "Un vrai fichier a des trous et des virgules françaises. On le répare avant de calculer.",
+   "titres": [
+    "La virgule française",
+    "Les cases vides",
+    "Enlever les lignes à trous",
+    "Le bon réflexe"
+   ],
+   "notion": [
+    "Python attend `2.5`, mais un fichier français contient souvent `2,5`. Sans précision, pandas lit alors du texte et le calcul échoue. Ajoute `decimal=\",\"` dans `read_csv`.",
+    "Une case vide devient `NaN`, qui veut dire « pas de valeur ». `df[\"pluie\"].isna().sum()` compte les cases vides de la colonne.",
+    "`df.dropna()` renvoie un nouveau tableau sans les lignes qui ont un trou. Range-le dans une variable : `df` ne change pas.",
+    "`mean()`, `min()` et `max()` ignorent déjà les cases vides. Ne remplace jamais un trou par 0 sans raison : tu inventerais une mesure, et la moyenne serait fausse."
+   ],
+   "exemple": "import pandas as pd\n\ndf = pd.read_csv(\"station.csv\", sep=\";\", decimal=\",\")\nprint(len(df))\nprint(df[\"pluie\"].isna().sum())\n\npropre = df.dropna()\nprint(len(propre))\nprint(round(propre[\"pluie\"].mean(), 1))",
+   "fichiers": {
+    "station.csv": "jour;pluie\n1;2,5\n2;\n3;4,5\n4;0\n"
+   },
+   "essai": "Prédis les quatre lignes. Enlève ensuite `, decimal=\",\"` et exécute : lis l'erreur, tu la rencontreras souvent.",
+   "anatomie": [
+    [
+     "pd.read_csv(",
+     null
+    ],
+    [
+     "\"station.csv\"",
+     "Le fichier"
+    ],
+    [
+     ", ",
+     null
+    ],
+    [
+     "sep=\";\"",
+     "Ce qui sépare les colonnes"
+    ],
+    [
+     ", ",
+     null
+    ],
+    [
+     "decimal=\",\"",
+     "La virgule des nombres"
+    ],
+    [
+     ")",
+     null
+    ]
+   ],
+   "qcm": [
+    {
+     "question": "Une colonne contient `3,5` et `4,2`. Que faut-il ajouter dans `read_csv` ?",
+     "code": null,
+     "options": [
+      {
+       "texte": "`sep=\",\"`",
+       "retour": "`sep` indique ce qui sépare les colonnes, pas la virgule des nombres."
+      },
+      {
+       "texte": "`decimal=\",\"`",
+       "retour": "Oui : pandas comprend alors que ce sont des nombres."
+      },
+      {
+       "texte": "Rien, pandas devine",
+       "retour": "Non : il lit du texte, et la moyenne échoue."
+      }
+     ],
+     "bonne": 1
+    },
+    {
+     "question": "Un capteur est tombé en panne un jour, la case est vide. Que faire pour la moyenne ?",
+     "code": null,
+     "options": [
+      {
+       "texte": "Mettre 0 à la place",
+       "retour": "Tu inventerais une mesure, et la moyenne baisserait."
+      },
+      {
+       "texte": "Supprimer le fichier",
+       "retour": "Les autres jours restent valables."
+      },
+      {
+       "texte": "Ignorer ce jour",
+       "retour": "Oui : `mean()` le fait déjà, et `dropna()` enlève la ligne."
+      }
+     ],
+     "bonne": 2
+    },
+    {
+     "question": "Après `propre = df.dropna()`, que contient `df` ?",
+     "code": null,
+     "options": [
+      {
+       "texte": "Toutes les lignes, trous compris",
+       "retour": "Oui : le tableau nettoyé est dans `propre`."
+      },
+      {
+       "texte": "Seulement les lignes complètes",
+       "retour": "C'est `propre` qui les contient. `df` ne change pas."
+      },
+      {
+       "texte": "Des zéros à la place des trous",
+       "retour": "`dropna` enlève des lignes, il n'écrit aucune valeur."
+      }
+     ],
+     "bonne": 0
+    }
+   ],
+   "reparer": {
+    "consigne": "Le programme doit afficher le nombre de mesures valables, puis le niveau moyen arrondi à un chiffre. Le fichier `releves.csv` vient d'un tableur français.",
+    "code": "import pandas as pd\n\ndf = pd.read_csv(\"releves.csv\", sep=\";\")\npropre = df.dropna()\nprint(len(df))\nprint(round(propre[\"niveau\"].mean(), 1))",
+    "attendu": [
+     "3",
+     "3.6"
+    ],
+    "fichiers": {
+     "releves.csv": "heure;niveau\n8;3,2\n9;\n10;3,6\n11;\n12;4,1\n"
+    },
+    "controles": [
+     [
+      "lignes == ['3', '3.6']",
+      "L'affichage ne correspond pas à ce qui est demandé."
+     ],
+     [
+      "rejouer_fichier('releves.csv', 'heure;niveau\\n1;\\n2;1,5\\n3;2,5\\n') == ['2', '2.0']",
+      "Correct avec ce fichier, mais faux si son contenu change. Calcule les résultats à partir du fichier, sans les écrire à la main."
+     ]
+    ],
+    "indices": [
+     "Il y a deux erreurs. La première empêche le calcul : regarde comment les nombres sont écrits dans le fichier.",
+     "Ajoute `decimal=\",\"` dans `read_csv`.",
+     "Le nombre affiché compte aussi les lignes à trous. Les mesures valables sont dans `propre`."
+    ],
+    "solution": "import pandas as pd\n\ndf = pd.read_csv(\"releves.csv\", sep=\";\", decimal=\",\")\npropre = df.dropna()\nprint(len(propre))\nprint(round(propre[\"niveau\"].mean(), 1))"
+   },
+   "ecrire": {
+    "consigne": "Lis `stock.csv`. Affiche le nombre de cases vides dans la colonne `poids`, puis le nombre d'articles de plus de 1 kg.",
+    "code": "# Regarde bien le fichier avant de le lire",
+    "attendu": [
+     "1",
+     "2"
+    ],
+    "aveugle": true,
+    "fichiers": {
+     "stock.csv": "article;poids\nvis;1,5\nclou;\nbois;12,5\ncolle;0,8\n"
+    },
+    "controles": [
+     [
+      "lignes == ['1', '2']",
+      "L'affichage ne correspond pas à ce qui est demandé."
+     ],
+     [
+      "rejouer_fichier('stock.csv', 'article;poids\\na;\\nb;0,5\\nc;\\nd;2,5\\n') == ['2', '1']",
+      "Correct avec ce fichier, mais faux si son contenu change. Calcule les résultats à partir du fichier, sans les écrire à la main."
+     ]
+    ],
+    "indices": [
+     "Repère le séparateur et la virgule des nombres, puis règle `sep` et `decimal`.",
+     "Pour les cases vides : la colonne, puis `.isna().sum()`.",
+     "`lourds = df[df[\"poids\"] > 1]`, puis `print(len(lourds))`."
+    ],
+    "solution": "import pandas as pd\n\ndf = pd.read_csv(\"stock.csv\", sep=\";\", decimal=\",\")\nprint(df[\"poids\"].isna().sum())\nlourds = df[df[\"poids\"] > 1]\nprint(len(lourds))"
+   },
+   "retenir": "`decimal=\",\"` lit les nombres français, `isna().sum()` compte les trous, `dropna()` enlève les lignes incomplètes.",
+   "oral": {
+    "question": "Ton fichier a des cases vides. Que fais-tu, et pourquoi ne pas les remplacer par 0 ?",
+    "modele": "Je compte d'abord les cases vides pour savoir si le problème est important. Ensuite je les ignore ou j'enlève les lignes concernées. Je ne mets pas 0, car ce serait inventer une mesure, et la moyenne deviendrait fausse."
+   },
+   "ordi": {
+    "titre": "mets un vrai fichier en état",
+    "but": "Reprends le fichier `perso.csv` de la leçon précédente. Compte environ 15 minutes.",
+    "etapes": [
+     "Vide une case dans la colonne de nombres et enregistre le fichier.",
+     "Lance `calcul.py`. Lis l'erreur s'il y en a une, ou regarde ce qui change dans les résultats.",
+     "Ajoute une ligne qui affiche le nombre de cases vides.",
+     "Vérifie que la moyenne correspond à ton calcul à la main, sans la case vide."
     ]
    }
   },
@@ -4433,6 +4632,63 @@
    "solution": "import pandas as pd\n\ndf = pd.read_csv(\"meteo.csv\")\ndoux = df[df[\"temperature\"] > 12]\nprint(len(doux))\nprint(doux[\"pluie\"].sum())"
   },
   {
+   "id": "m5-l5-r1",
+   "lecon": "m5-l5",
+   "titre": "Compter les trous",
+   "consigne": "Affiche le nombre de lignes du fichier, puis le nombre de lignes complètes.",
+   "code": "import pandas as pd\n",
+   "attendu": [
+    "3",
+    "2"
+   ],
+   "fichiers": {
+    "arbres.csv": "nom;taille\nA;1,2\nB;\nC;1,8\n"
+   },
+   "controles": [
+    [
+     "lignes == ['3', '2']",
+     "L'affichage ne correspond pas à ce qui est demandé."
+    ],
+    [
+     "rejouer_fichier('arbres.csv', 'nom;taille\\nA;\\nB;\\nC;1,8\\nD;2,5\\nE;3,5\\n') == ['5', '3']",
+     "Correct avec ce fichier, mais faux si son contenu change. Calcule les résultats à partir du fichier, sans les écrire à la main."
+    ]
+   ],
+   "indices": [
+    "Il faut deux tableaux : l'entier et le nettoyé.",
+    "`dropna()` renvoie le tableau nettoyé."
+   ],
+   "solution": "import pandas as pd\n\ndf = pd.read_csv(\"arbres.csv\", sep=\";\", decimal=\",\")\nprint(len(df))\npropre = df.dropna()\nprint(len(propre))"
+  },
+  {
+   "id": "m5-l5-r2",
+   "lecon": "m5-l5",
+   "titre": "Une moyenne impossible",
+   "consigne": "Le programme doit afficher la taille moyenne, mais il s'arrête. Corrige la lecture du fichier.",
+   "code": "import pandas as pd\n\ndf = pd.read_csv(\"arbres.csv\", sep=\";\")\nmoyenne = df[\"taille\"].mean()\nprint(moyenne)",
+   "attendu": [
+    "1.5"
+   ],
+   "fichiers": {
+    "arbres.csv": "nom;taille\nA;1,2\nB;\nC;1,8\n"
+   },
+   "controles": [
+    [
+     "lignes == ['1.5']",
+     "L'affichage ne correspond pas à ce qui est demandé."
+    ],
+    [
+     "rejouer_fichier('arbres.csv', 'nom;taille\\nA;2,5\\nB;3,5\\n') == ['3.0']",
+     "Correct avec ce fichier, mais faux si son contenu change. Calcule les résultats à partir du fichier, sans les écrire à la main."
+    ]
+   ],
+   "indices": [
+    "Regarde comment les nombres sont écrits dans le fichier.",
+    "Il manque `decimal=\",\"`."
+   ],
+   "solution": "import pandas as pd\n\ndf = pd.read_csv(\"arbres.csv\", sep=\";\", decimal=\",\")\nmoyenne = df[\"taille\"].mean()\nprint(moyenne)"
+  },
+  {
    "id": "m5-l4-r1",
    "lecon": "m5-l4",
    "titre": "Des barres",
@@ -4722,8 +4978,8 @@
    ],
    "indices": [
     "Avance étape par étape et exécute à chaque fois. Commence par lire le fichier et afficher `len(df)`.",
-    "`str(...)` transforme un nombre en texte pour le coller avec `+`. La moyenne s'arrondit avec `round(..., 1)`.",
-    "`bas = df[df[\"niveau\"] < 7]`, puis `len(bas)`. Le graphique suit le modèle de la leçon 4."
+    "Glisse chaque valeur dans une phrase avec `f\"...\"`. La moyenne s'arrondit avec `round(..., 1)`.",
+    "`bas = df[df[\"niveau\"] < 7]`, puis `len(bas)`. Le graphique suit le modèle de la leçon « Tracer un graphique »."
    ],
    "solution": "import pandas as pd\nimport matplotlib.pyplot as plt\n\ndf = pd.read_csv(\"piezo.csv\", sep=\";\")\n\nprint(f\"Mesures : {len(df)}\")\nmoyenne = round(df[\"niveau\"].mean(), 1)\nprint(f\"Moyenne : {moyenne} m\")\nbas = df[df[\"niveau\"] < 7]\nprint(f\"Mois bas : {len(bas)}\")\n\nplt.plot(df[\"mois\"], df[\"niveau\"])\nplt.title(\"Niveau de la nappe sur un an\")\nplt.xlabel(\"Mois\")\nplt.ylabel(\"Niveau (m)\")\nplt.savefig(\"nappe.png\")",
    "visuel": "Et une courbe du niveau sur 12 mois, enregistrée sous `nappe.png`."
@@ -5767,6 +6023,10 @@
     "CSV à points-virgules"
    ],
    [
+    "pd.read_csv(\"a.csv\", decimal=\",\")",
+    "Nombres écrits `2,5`"
+   ],
+   [
     "df[\"prix\"]",
     "Une colonne"
    ],
@@ -5785,6 +6045,14 @@
    [
     "df[df[\"prix\"] > 5]",
     "Garde les lignes où c'est vrai"
+   ],
+   [
+    "df[\"prix\"].isna().sum()",
+    "Nombre de cases vides"
+   ],
+   [
+    "df.dropna()",
+    "Enlève les lignes à trous"
    ],
    [
     "import matplotlib.pyplot as plt",
@@ -5862,6 +6130,8 @@
   {"id": "m5-l3-f1", "lecon": "m5-l3", "consigne": "Affiche la moyenne de la colonne `pluie` du tableau `df`.", "reponses": ["print(df[\"pluie\"].mean())"]},
   {"id": "m5-l3-f2", "lecon": "m5-l3", "consigne": "Range dans `humides` les lignes de `df` où la colonne `pluie` dépasse 0.", "reponses": ["humides = df[df[\"pluie\"] > 0]"]},
   {"id": "m5-l3-f3", "lecon": "m5-l3", "consigne": "Affiche la plus grande valeur de la colonne `pluie` du tableau `df`.", "reponses": ["print(df[\"pluie\"].max())"]},
+  {"id": "m5-l5-f1", "lecon": "m5-l5", "consigne": "Affiche le nombre de cases vides de la colonne `pluie` du tableau `df`.", "reponses": ["print(df[\"pluie\"].isna().sum())"]},
+  {"id": "m5-l5-f2", "lecon": "m5-l5", "consigne": "Range dans `propre` les lignes complètes du tableau `df`.", "reponses": ["propre = df.dropna()"]},
   {"id": "m5-l4-f1", "lecon": "m5-l4", "consigne": "Importe l'outil de dessin de `matplotlib` sous son nom court habituel.", "reponses": ["import matplotlib.pyplot as plt", "from matplotlib import pyplot as plt"]},
   {"id": "m5-l4-f2", "lecon": "m5-l4", "consigne": "Trace la colonne `pluie` de `df` en fonction de la colonne `jour`.", "reponses": ["plt.plot(df[\"jour\"], df[\"pluie\"])"]},
   {"id": "m5-l4-f3", "lecon": "m5-l4", "consigne": "Donne au graphique le titre `Pluie`.", "reponses": ["plt.title(\"Pluie\")"]},

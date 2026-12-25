@@ -4,7 +4,7 @@ const {modules: MODULES, lecons: LECONS, reserve: RESERVE, projets: PROJETS, con
 const CLE = "pyterrain", DELAI = 5000, ESSAIS_AVANT_SOLUTION = 3;
 const ETAPES = [["cours", "Cours"], ["qcm", "QCM"], ["reparer", "Réparer"], ["ecrire", "Écrire"], ["bilan", "Bilan"]];
 const BUTS = {cours: "Comprends l'idée, puis essaie.", qcm: "Vérifie que tu as compris, sans écrire de code.", reparer: "Trouve ce qui cloche dans un code presque juste.", ecrire: "Écris le programme toi-même.", bilan: "Explique la notion avec tes mots."};
-const COULEURS = ["#812b92", "#34b2c9", "#7fc64e", "#fd9a52"];
+const COULEURS = ["#812b92", "#34b2c9", "#7fc64e", "#fd9a52", "#e58fb1"];
 
 /* ---------- Petits outils ---------- */
 function el(balise, props = {}, ...enfants) {
@@ -68,7 +68,7 @@ const lundi = j => { const [a, m, d] = j.split("-").map(Number); return plus(j, 
 
 /* ---------- Progression ---------- */
 const INTERVALLES = [1, 2, 4, 8, 16], SEUIL = 4;
-const vide = () => ({version: 1, mode: null, affichage: {}, echeance: "2027-02-28", copie: "", plusTard: "", lecons: {}, libre: {code: "", maj: 0}, exos: {}, cartes: {}, erreurs: [], jours: {}, controles: {}, defis: {}});
+const vide = () => ({version: 1, mode: null, affichage: {}, echeance: "2027-02-28", copie: "", plusTard: "", lecons: {}, libre: {code: "", maj: 0}, exos: {}, cartes: {}, erreurs: [], jours: {}, controles: {}, defis: {}, script: {fait: {}, idee: "", oral: ""}});
 let etat = vide(), stockage = true;
 try { const s = JSON.parse(localStorage.getItem(CLE)); if (s && s.version === 1) etat = {...vide(), ...s}; } catch { stockage = false; }
 function sauver() {
@@ -179,7 +179,7 @@ function nouveaute() {
 // L'import fusionne : on ne perd jamais une étape réussie, et le plus récent gagne.
 function fusionnerExo(z, y) {
   const ok = z.reussi || !!y.reussi;
-  if ((+y.maj || 0) > z.maj) Object.assign(z, {code: y.code == null ? null : String(y.code), essais: +y.essais || 0, indices: +y.indices || 0, solution: !!y.solution, maj: +y.maj});
+  if ((+y.maj || 0) > z.maj) Object.assign(z, {code: y.code == null ? null : String(y.code), essais: +y.essais || 0, indices: +y.indices || 0, solution: !!y.solution, prevu: String(y.prevu || ""), maj: +y.maj});
   z.reussi = ok;
 }
 const estJour = j => /^\d{4}-\d\d-\d\d$/.test(j);
@@ -206,6 +206,10 @@ function fusionner(b) {
   for (const [n, c] of Object.entries(b.controles || {})) { const z = etat.controles[n]; if (!z || (c.tentatives || 0) > z.tentatives || (c.meilleur || 0) > z.meilleur) etat.controles[n] = {...c, meilleur: Math.max(c.meilleur || 0, z?.meilleur || 0)}; }
   for (const [n, j] of Object.entries(b.defis || {})) if (estJour(j)) etat.defis[n] ??= j;
   if (b.libre && b.libre.maj > etat.libre.maj) etat.libre = {code: String(b.libre.code), maj: +b.libre.maj};
+  if (b.script && typeof b.script === "object") {
+    for (const {id} of SCRIPT) if (b.script.fait?.[id]) etat.script.fait[id] = true;
+    for (const k of ["idee", "oral"]) if (String(b.script[k] || "").length > etat.script[k].length) etat.script[k] = String(b.script[k]);
+  }
   creerCartes();
 }
 
@@ -306,6 +310,20 @@ const resultatAttendu = x => [x.attendu.length > 0 && sortie(x.attendu), x.visue
 const image = r => r.image && el("img", {class: "graphe", alt: "Graphique dessiné par ton programme", src: "data:image/png;base64," + r.image});
 
 /* ---------- Atelier ---------- */
+// À partir du module 3, l'erreur s'affiche comme sur un vrai ordinateur : en anglais, l'explication derrière un bouton.
+function moduleEnCours() {
+  const m = location.hash.match(/(?:\/m|projet\/|controle\/|defi\/)(\d)/);
+  return m ? +m[1] : MODULES.find(m => !controleReussi(m.n))?.n ?? MODULES.length;
+}
+const anglaisDabord = e => moduleEnCours() >= 3 && !/^(TropDeTexte|InputIndisponible)/.test(e.brut);
+const trace = e => (/^(SyntaxError|IndentationError|TabError)/.test(e.brut) ? "" : "Traceback (most recent call last):\n") + (e.ligne ? `  File "programme.py", line ${e.ligne}\n    ${e.texte}\n` : "") + e.brut;
+// Exercices sans résultat donné : l'élève le calcule à la main, et l'appli dit si l'erreur vient du calcul ou du code.
+const memeResultat = (a, b) => { const x = lignesDe(a), y = lignesDe(b), n = t => Number(t.replace(",", ".")); return x.length === y.length && x.every((l, i) => l === y[i] || n(l) === n(y[i])); };
+function aPrevoir(m) {
+  const t = el("textarea", {class: "libre-texte court", "aria-label": "Ton calcul à la main", placeholder: "Une ligne par résultat", oninput: () => { m.prevu = t.value; m.maj = Date.now(); sauver(); }});
+  t.value = m.prevu || "";
+  return [el("p", {}, "Il n'est pas donné, comme au travail. Calcule-le à la main et note-le ici avant de coder. Si ton programme est refusé, l'appli te dira si l'erreur vient de ton calcul ou de ton code."), t];
+}
 function atelier({code, depart, surChange, exercice, fichiers, surResultat, predire, unique, apres}) {
   let aPredire = !!predire, fige = false;
   const res = el("div", {class: "res", "aria-live": "polite"});
@@ -337,11 +355,13 @@ function atelier({code, depart, surChange, exercice, fichiers, surResultat, pred
       if (!r.sortie) pre.remove();
       ed.marquer(e.ligne);
       if (source !== depart) noterErreur(source, e);
-      res.append(el("div", {class: "retour non"}, el("p", {class: "tete"}, e.ligne ? `Python s'arrête à la ligne ${e.ligne}` : "Python s'est arrêté"), e.texte && extrait(e.texte), el("p", {}, fmt(e.aide)), el("details", {}, el("summary", {}, "Message d'origine, en anglais"), el("span", {class: "brut"}, e.brut))));
+      res.append(el("div", {class: "retour non"}, el("p", {class: "tete"}, e.ligne ? `Python s'arrête à la ligne ${e.ligne}` : "Python s'est arrêté"), anglaisDabord(e)
+        ? [el("pre", {class: "brut trace"}, trace(e)), el("p", {}, fmt("Lis la dernière ligne : le type d'erreur, puis ce qui bloque. Quelle est ton hypothèse ?")), el("details", {}, el("summary", {}, "Voir l'explication en français"), el("p", {}, fmt(e.aide)))]
+        : [e.texte && extrait(e.texte), el("p", {}, fmt(e.aide)), el("details", {}, el("summary", {}, "Message d'origine, en anglais"), el("span", {class: "brut"}, e.brut))]));
     } else if (valider) {
       const c = r.controle;
       if (!c.reussi) {
-        res.replaceChildren(el("div", {class: "retour non"}, el("p", {class: "tete"}, "Pas encore"), el("p", {}, fmt(c.message))), ...(exercice.attendu.length ? [comparer("Attendu", exercice.attendu.join("\n"), "Ton programme affiche", r.sortie)] : []));
+        res.replaceChildren(el("div", {class: "retour non"}, el("p", {class: "tete"}, "Pas encore"), el("p", {}, fmt(c.message))), ...(exercice.attendu.length && !exercice.aveugle ? [comparer("Attendu", exercice.attendu.join("\n"), "Ton programme affiche", r.sortie)] : []));
       }
     } else if (prediction != null && prediction.trim()) {
       const ok = memeTexte(prediction, r.sortie);
@@ -436,7 +456,7 @@ function ecranChoix() {
     el("p", {class: "doux"}, "Tu pourras changer depuis l'accueil.")));
 }
 const ouvrir = l => aller(`#/${l.id}/${finie(l) ? "cours" : suivi(l.id).derniere}`);
-const PARCOURS = MODULES.length * 6;
+const PARCOURS = LECONS.length + MODULES.length * 2;
 const segments = n => [...leconsDe(n).map(finie), projetFait(n), controleReussi(n)];
 function ecranAccueil() {
   const j = etat.jours[auj()] || {}, dues = cartesDues(), nouv = nouveaute(), defi = defiDispo(), s = serie();
@@ -454,7 +474,7 @@ function ecranAccueil() {
     nouv && !j.nouv && el("p", {class: "ensuite"}, "Ensuite : ", el("button", {onclick: nouv.aller}, nom))];
   else if (nouv && !j.nouv) une = [el("p", {}, j.rev ? "Séance du jour, étape 2 sur 2" : "Séance du jour"), el("h2", {}, nom), el("p", {}, `${genre}, ${nouv.duree}`), bPrincipal(nouv.commence ? "Reprendre" : "Commencer", nouv.aller)];
   else if (nouv) une = [el("p", {}, "Séance du jour"), el("h2", {}, "C'est fait pour aujourd'hui"), el("p", {}, "Reviens demain : c'est la régularité qui compte."), el("p", {class: "ensuite"}, "Envie de continuer ? ", el("button", {onclick: nouv.aller}, nom))];
-  else une = [el("p", {}, "Parcours terminé"), el("h2", {}, "À toi : ton propre script"), el("p", {}, "Choisis un CSV qui t'intéresse. Sur ton ordinateur, écris un programme qui le lit, calcule et trace un graphique, puis mets-le sur GitHub.")];
+  else une = [el("p", {}, "Parcours terminé"), el("h2", {}, "À toi : ton propre script"), el("p", {}, `${etapesScript()} étape${etapesScript() > 1 ? "s" : ""} sur ${SCRIPT.length}`), bPrincipal(etapesScript() ? "Reprendre" : "Commencer", () => aller("#/script"))];
   const courant = MODULES.find(m => !controleReussi(m.n))?.n;
   let ici = false;
   const rang = (motif, couleur, h, titre, detail, action) => {
@@ -478,12 +498,13 @@ function ecranAccueil() {
       rythme(PARCOURS - faites) && el("p", {class: "doux rythme"}, rythme(PARCOURS - faites)),
       MODULES.map(m => {
         const c = etat.controles[m.n], seg = segments(m.n);
-        return el("details", {class: "module", open: m.n === courant}, el("summary", {}, el("h3", {}, `${m.n}. ${m.titre}`), el("span", {class: "segments", role: "img", "aria-label": `${seg.filter(Boolean).length} étapes sur 6`}, seg.map(x => el("i", {class: x ? "plein" : null})))),
-          el("div", {class: "log"}, leconsDe(m.n).map((l, i) => { const a = avancee(l); return rang("motif" + i, COULEURS[i], a * 25, `Leçon ${i + 1} : ${l.titre}`, a === 4 ? "Terminée" : a ? `${a} étape${a > 1 ? "s" : ""} sur 4` : "10 à 15 min", () => ouvrir(l)); }),
+        return el("details", {class: "module", open: m.n === courant}, el("summary", {}, el("h3", {}, `${m.n}. ${m.titre}`), el("span", {class: "segments", role: "img", "aria-label": `${seg.filter(Boolean).length} étapes sur ${seg.length}`}, seg.map(x => el("i", {class: x ? "plein" : null})))),
+          el("div", {class: "log"}, leconsDe(m.n).map((l, i) => { const a = avancee(l); return rang("motif" + (i < 4 ? i : 6), COULEURS[i], a * 25, `Leçon ${i + 1} : ${l.titre}`, a === 4 ? "Terminée" : a ? `${a} étape${a > 1 ? "s" : ""} sur 4` : "10 à 15 min", () => ouvrir(l)); }),
             rang("motif4", "#ffe619", projetFait(m.n) ? 100 : 0, `Mini-projet : ${PROJETS[m.n].titre}`, projetFait(m.n) ? "Réussi" : "20 à 30 min, après les leçons", () => aller(`#/projet/${m.n}`)),
             rang("motif5", "#b9ada0", controleReussi(m.n) ? 100 : 0, "Contrôle sans aide", c?.dernier != null ? `Meilleur score : ${c.meilleur} sur 5` : `15 min, ${SEUIL} sur 5 pour valider`, () => aller(`#/controle/${m.n}`))));
       }),
-      el("p", {class: "doux"}, "On avance de haut en bas, comme un forage : chaque étape terminée remplit sa couche.")),
+      el("p", {class: "doux"}, "On avance de haut en bas, comme un forage : chaque étape terminée remplit sa couche."),
+      el("div", {class: "carte-defi script"}, el("div", {}, el("strong", {}, "Ton script final"), el("p", {class: "doux"}, etapesScript() ? `${etapesScript()} étape${etapesScript() > 1 ? "s" : ""} sur ${SCRIPT.length}` : "Le projet à montrer en entretien. Tu peux déjà choisir ton sujet.")), el("button", {class: "btn", onclick: () => aller("#/script")}, "Ouvrir"))),
     el("section", {}, el("h2", {style: "margin-bottom:10px"}, "Besoin d'aide ?"), el("div", {class: "aides"},
       outil("Mémo", "Retrouver une écriture ou un mot", () => ouvrirMemo(courant || MODULES.length)),
       outil("Méthode", "Que faire quand tu bloques", () => aller("#/methode")),
@@ -537,7 +558,9 @@ function panneauExo({but, titre, x, m, intro, sansAide, bravo, suite, surReussit
     surResultat(ok, source, res) {
       if (ok) { m.reussi = true; noterJour("actif"); surReussite?.(); res.prepend(el("div", {class: "retour ok"}, el("p", {class: "tete"}, "Réussi"), el("p", {}, bravo), suite())); }
       else {
-        if (source !== m.dernierRate) { m.essais++; m.dernierRate = source; } // revalider le même code ne compte pas
+        if (source !== m.dernierRate) { m.essais++; m.dernierRate = source; }
+        if (x.aveugle && !$(".brut", res)) res.append(el("p", {class: "diagnostic"}, !m.prevu?.trim() ? "Note d'abord ton calcul à la main dans la consigne : tu sauras si l'erreur vient de lui ou de ton code." : memeResultat(m.prevu, x.attendu.join("\n")) ? "Ton calcul à la main est juste. L'erreur est dans le code." : "Ton calcul à la main ne correspond pas non plus. Relis la consigne avant de toucher au code."));
+        // revalider le même code ne compte pas
         // L'aide est proposée là où on échoue, sans avoir à la chercher.
         if (!sansAide) res.append(el("div", {}, el("button", {class: "btn", onclick: () => {
           if (m.indices < x.indices.length) { m.indices++; m.maj = Date.now(); sauver(); }
@@ -548,7 +571,7 @@ function panneauExo({but, titre, x, m, intro, sansAide, bravo, suite, surReussit
     }});
   const d = double(el("div", {class: "texte"}, but, el("h2", {}, titre), intro && el("p", {class: "doux"}, intro), el("p", {}, fmt(x.consigne)),
     x.etapes && el("ol", {class: "etapes-projet"}, x.etapes.map(t => el("li", {}, fmt(t)))),
-    voirFichiers(x.fichiers), el("h3", {}, "Résultat attendu"), resultatAttendu(x), el("h3", {}, sansAide ? "Pas d'indice" : "Si tu bloques"), aide), at);
+    voirFichiers(x.fichiers), el("h3", {}, "Résultat attendu"), x.aveugle ? aPrevoir(m) : resultatAttendu(x), el("h3", {}, sansAide ? "Pas d'indice" : "Si tu bloques"), aide), at);
   return d;
 }
 const ecranExo = (titre, memo, o) => app.replaceChildren(haut(titre, memo), el("main", {class: "corps"}, panneauExo(o)));
@@ -618,7 +641,7 @@ function ecranLecon(l, etape) {
   }
   app.replaceChildren(haut(l.titre, l.module), nav, el("main", {class: "corps"}, corps));
 }
-// Module 5 : chaque leçon se termine par le même travail, hors de l'appli.
+// Fin du module 1, puis chaque leçon du module 5 : le même travail, hors de l'appli.
 function surOrdinateur(l, s) {
   const b = el("button", {class: "btn", "aria-pressed": s.ordi, onclick: () => { s.ordi = !s.ordi; sauver(); maj(); }}), maj = () => { b.textContent = s.ordi ? "Fait sur mon ordinateur ✓" : "Je l'ai fait sur mon ordinateur"; b.setAttribute("aria-pressed", !!s.ordi); };
   maj();
@@ -840,6 +863,7 @@ const PANNES = [
   ["can't open file 'premier.py': No such file or directory", "Python marche, mais ton programme n'est pas dans le dossier où se trouve le terminal.", ["Affiche le contenu du dossier : `dir` sous Windows, `ls` sur Mac.", "Si `premier.py` n'y est pas, rouvre le terminal dans le bon dossier.", "Si tu vois `premier.py.txt`, renomme le fichier : ton éditeur a ajouté une extension."]],
   ["FileNotFoundError: No such file or directory: 'meteo.csv'", "Ton programme se lance, mais il ne trouve pas le fichier de données.", ["Range le CSV dans le même dossier que le programme.", "Ouvre le terminal dans ce dossier avant de lancer.", "Compare le nom lettre par lettre, avec l'extension."]],
   ["ModuleNotFoundError: No module named 'pandas'", "L'outil n'est pas installé pour le Python que tu utilises.", ["Sous Windows : `py -m pip install pandas matplotlib`.", "Sur Mac : `python3 -m pip install pandas matplotlib`.", "Lance ensuite ton programme avec la même commande, `py` ou `python3`."]],
+  ["TypeError sur une ligne avec .mean() ou .sum()", "La colonne contient du texte. Souvent, ses nombres sont écrits `2,5` au lieu de `2.5`.", ["Ajoute `decimal=\",\"` dans `pd.read_csv(...)`.", "Si l'erreur reste, ouvre le CSV et cherche un mot ou une unité au milieu des nombres."]],
   ["AttributeError: module 'pandas' has no attribute 'read_csv'", "Un de tes fichiers s'appelle sans doute `pandas.py`. Python l'ouvre à la place du vrai outil.", ["Renomme ton fichier, par exemple en `calcul.py`.", "Ne donne jamais à un programme le nom d'un outil : ni `pandas.py`, ni `matplotlib.py`."]],
   ["UnicodeDecodeError: 'utf-8' codec can't decode byte...", "Le CSV vient souvent d'Excel, qui a enregistré les accents autrement.", ["Ajoute `encoding=\"cp1252\"` dans `pd.read_csv(...)`.", "Ou enregistre de nouveau le fichier depuis Excel, au format « CSV UTF-8 »."]],
   [">>> py premier.py puis SyntaxError", "Les trois chevrons `>>>` indiquent que tu es déjà dans Python. La commande `py premier.py` s'écrit dans le terminal, pas ici.", ["Tape `exit()`, puis Entrée.", "Relance ta commande."]],
@@ -850,6 +874,35 @@ function ecranOrdinateur() {
   page("Sur mon ordinateur", el("h2", {}, "Quand ça plante hors de l'appli"), el("p", {}, "Lis d'abord la dernière ligne du message : c'est elle qui nomme l'erreur. Cherche-la ensuite ci-dessous."),
     PANNES.map(([m, cause, quoi]) => el("details", {class: "panne-ordi"}, el("summary", {}, el("code", {}, m)), el("p", {}, fmt(cause)), el("ol", {class: "etapes-projet"}, quoi.map(x => el("li", {}, fmt(x)))))),
     el("p", {class: "doux"}, "Ton erreur n'est pas là ? Copie la dernière ligne dans un moteur de recherche, sans le nom de tes fichiers."), el("div", {}, bAccueil()));
+}
+/* Projet final : des étapes, un critère pour chacune, mais jamais le code. */
+const SCRIPT = [
+  {id: "sujet", titre: "Choisis une question et un fichier", quoi: ["Pars d'une question à laquelle un graphique peut répondre, comme « pleut-il plus en hiver ? ».", "Cherche un CSV sur `data.gouv.fr`, ou prends le tien.", "Prends petit : moins de 5 000 lignes et une colonne de nombres au moins."], ok: "Tu peux dire ta question en une phrase, et le fichier est dans ton dossier."},
+  {id: "regarder", titre: "Regarde le fichier avant de coder", quoi: ["Ouvre-le avec un éditeur de texte.", "Note le séparateur, la virgule ou le point des nombres, et le nom exact de deux colonnes."], ok: "Tu sais quoi écrire dans `sep` et `decimal`.", aide: "m5-l2"},
+  {id: "lire", titre: "Lis-le avec Python", quoi: ["Crée un nouveau fichier `.py`, sans recopier un ancien programme.", "Affiche le nombre de lignes et une colonne."], ok: "Le nombre de lignes correspond à celui du fichier, sans compter l'en-tête.", aide: "m5-l2"},
+  {id: "nettoyer", titre: "Compte les trous", quoi: ["Affiche le nombre de cases vides de ta colonne.", "Décide quoi en faire et écris ta raison dans un commentaire."], ok: "Tu peux expliquer ton choix.", aide: "m5-l5"},
+  {id: "calculer", titre: "Calcule deux chiffres", quoi: ["Une moyenne ou un maximum, puis un nombre obtenu avec un filtre.", "Affiche-les dans une phrase."], ok: "Tu as vérifié un résultat à la main, sur quelques lignes.", aide: "m5-l3"},
+  {id: "tracer", titre: "Trace le graphique", quoi: ["Un titre qui répond à ta question, un nom et une unité sur chaque axe.", "Enregistre l'image."], ok: "Une personne qui ne connaît pas ton sujet comprend l'image sans toi.", aide: "m5-l4"},
+  {id: "publier", titre: "Publie sur GitHub", quoi: ["Enregistre le modèle de `README.md` ci-dessous et complète-le.", "Sur `github.com`, crée un dépôt public, puis ajoute tes fichiers avec « Add file » et « Upload files » : le programme, le CSV, l'image et le README.", "Ne publie aucune donnée personnelle : tout le monde pourra lire ces fichiers."], ok: "Le lien s'ouvre dans une fenêtre de navigation privée."},
+  {id: "raconter", titre: "Prépare-toi à en parler", quoi: ["Réécris le programme de mémoire, sans regarder la première version.", "Réponds à voix haute : quelle était ta question ? Qu'est-ce qui a bloqué ? Que ferais-tu avec une semaine de plus ?"], ok: "Tu expliques chaque ligne sans la lire."}
+];
+const etapesScript = () => SCRIPT.filter(x => etat.script.fait[x.id]).length;
+const README = "# Titre du projet\n\nMa question : ...\n\n![Graphique](graphique.png)\n\n## Réponse\n\nCe que montre le graphique, en deux phrases.\n\n## Données\n\nSource : ... (lien et date de téléchargement)\nNettoyage : ce que j'ai fait des cases vides, et pourquoi.\n\n## Lancer le programme\n\n    python -m pip install pandas matplotlib\n    python mon_script.py\n";
+function ecranScript() {
+  const compte = el("p", {class: "doux", "aria-live": "polite"}), maj = () => { compte.textContent = `${etapesScript()} étape${etapesScript() > 1 ? "s" : ""} sur ${SCRIPT.length}`; };
+  const note = (k, nom, ex) => { const t = el("textarea", {class: "libre-texte", "aria-label": nom, placeholder: ex, oninput: () => { etat.script[k] = t.value; sauver(); }}); t.value = etat.script[k]; return t; };
+  const suivante = SCRIPT.find(x => !etat.script.fait[x.id])?.id;
+  maj();
+  page("Ton script final", el("h2", {}, "Un fichier, une question, un graphique"), el("p", {}, fmt("Ce projet se fait sur ton ordinateur. L'appli te guide, mais n'affiche jamais le code : c'est ce qui le rendra défendable en entretien.")), compte,
+    SCRIPT.map((x, i) => {
+      const b = el("button", {class: "btn", onclick: () => { etat.script.fait[x.id] = !etat.script.fait[x.id]; if (etat.script.fait[x.id]) noterJour("actif"); sauver(); etatB(); maj(); }}), etatB = () => { const f = !!etat.script.fait[x.id]; b.textContent = f ? "Fait ✓" : "Marquer comme fait"; b.setAttribute("aria-pressed", f); };
+      etatB();
+      return el("details", {class: "panne-ordi etape-script", open: x.id === suivante}, el("summary", {}, el("strong", {}, `${i + 1}. ${x.titre}`)), el("ol", {class: "etapes-projet"}, x.quoi.map(t => el("li", {}, fmt(t)))),
+        x.id === "sujet" && note("idee", "Ma question et mon fichier", "Ma question, et où j'ai trouvé le fichier"), x.id === "raconter" && note("oral", "Mes réponses", "Tes réponses, en quelques mots"),
+        x.id === "publier" && el("div", {}, el("button", {class: "lien", onclick: () => telecharger("README.md", README, "text/markdown")}, "Enregistrer README.md")),
+        el("p", {class: "critere"}, el("strong", {}, "C'est bon quand : "), fmt(x.ok)),
+        el("div", {class: "outils"}, b, x.aide && el("button", {class: "lien", onclick: () => aller(`#/${x.aide}/cours`)}, `Revoir « ${lecon(x.aide).titre} »`)));
+    }), el("div", {class: "outils"}, bAccueil(), el("button", {class: "lien", onclick: () => aller("#/ordinateur")}, "Ça plante sur mon ordinateur")));
 }
 function ecranMethode() {
   const bloc = (t, ...p) => el("section", {class: "q"}, el("h3", {}, t), p.map(x => Array.isArray(x) ? el("ol", {class: "etapes-projet"}, x.map(y => el("li", {}, fmt(y)))) : el("p", {}, fmt(x))));
@@ -888,6 +941,7 @@ function afficher() {
   else if (a === "defi" && DEFIS[b]) ecranDefi(b);
   else if (a === "controle" && CONTROLES[b]) ecranControle(b);
   else if (a === "ordinateur") ecranOrdinateur();
+  else if (a === "script") ecranScript();
   else ecranAccueil();
 }
 /* Clavier du téléphone : la hauteur suit la zone visible, la barre de symboles reste au-dessus. */
